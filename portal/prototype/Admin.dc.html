@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Astoundz access manager</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B21E24}a:hover{color:#26272B}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F6; font-family: Inter, system-ui, sans-serif; color: #26272B">
+  <header style="background: #26272B; color: #FFFFFF; padding: 12px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+      <span style="background: #FFFFFF; border-radius: 8px; padding: 6px 10px; display: flex"><img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 120px; height: auto"></span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">Access manager</span>
+      <span style="font-size: 12px; font-weight: 600; background: {{accent}}; border-radius: 999px; padding: 3px 10px">Agency staff only</span>
+    </div>
+    <span style="font-size: 13px; color: #D6D7DB">Jessica Morales · Account manager</span>
+  </header>
+
+  <main style="max-width: 1280px; margin: 0 auto; padding: 26px clamp(16px, 3vw, 40px) 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <section aria-label="Summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px">
+      <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5F6168">{{s.label}}</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">{{s.value}}</span><span style="font-size: 12px; color: #5F6168">{{s.sub}}</span></div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="clients-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; flex-wrap: wrap">
+        <h2 id="clients-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Client portals</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end">
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="q" style="font-size: 12px; color: #5F6168">Search</label><input id="q" type="search" placeholder="Client or person" onChange="{{noop}}" style="min-height: 40px; width: 220px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="flt" style="font-size: 12px; color: #5F6168">Show</label><select id="flt" value="mine" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px; font: 500 14px Inter, sans-serif; background: #FFFFFF"><option value="mine">My clients</option><option value="all">All clients (admin)</option><option value="attention">Needs attention</option></select></div>
+          <button type="button" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: {{accent}}; color: #FFFFFF; font: 600 13px Inter, sans-serif; cursor: pointer">+ Create client portal</button>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="text-align: left; color: #5F6168; font-size: 12px">
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Client</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Portal</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Users</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">2-step</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Last client login</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">WhatsApp assistant</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Manager</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600"><span style="position: absolute; left: -9999px">Open</span></th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{clients}}" as="c" hint-placeholder-count="5">
+              <tr style="{{c.rowStyle}}">
+                <th scope="row" style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: left; font-weight: 600">{{c.name}}</th>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1"><span style="{{c.statusStyle}}">{{c.status}}</span></td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1">{{c.users}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1">{{c.mfa}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; color: #3E4047">{{c.last}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1">{{c.wa}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1">{{c.mgr}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: right"><button type="button" onClick="{{c.open}}" aria-label="{{c.openLabel}}" style="min-height: 36px; padding: 0 12px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 13px Inter, sans-serif; color: #26272B; cursor: pointer">Manage</button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px">
+      <section aria-labelledby="detail-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap"><h2 id="detail-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">{{selName}}: people</h2><span style="font-size: 12px; color: #5F6168">Client-side owners can also manage these</span></div>
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="5">
+          <div style="display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EFEFF1; flex-wrap: wrap">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14px">{{p.name}} <span style="font-weight: 500; color: #5F6168">· {{p.role}}</span></span><span style="font-size: 12px; color: #5F6168">{{p.meta}}</span></div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{p.actions}}" as="a" hint-placeholder-count="2"><button type="button" style="min-height: 34px; padding: 0 10px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 12px Inter, sans-serif; color: #26272B; cursor: pointer">{{a}}</button></sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px">
+          <button type="button" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Invite person</button>
+          <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">View portal as client (read-only)</button>
+          <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #A11B20; font: 600 14px Inter, sans-serif; cursor: pointer">Suspend portal</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="policy-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+        <h2 id="policy-h" style="margin: 0 0 8px; font-family: 'Space Grotesk', sans-serif; font-size: 19px">{{selName}}: security policy</h2>
+        <sc-for list="{{policies}}" as="po" hint-placeholder-count="6">
+          <div style="display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EFEFF1">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{po.label}}</span><span style="font-size: 12px; color: #5F6168">{{po.hint}}</span></div>
+            <span style="flex: none; font-size: 13px; font-weight: 600">{{po.value}}</span>
+          </div>
+        </sc-for>
+        <button type="button" style="align-self: flex-start; margin-top: 10px; min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">Edit policy</button>
+      </section>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px">
+      <section aria-labelledby="staff-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="staff-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Astoundz team roles</h2>
+        <sc-for list="{{staff}}" as="st" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EFEFF1; align-items: center"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14px">{{st.name}}</span><span style="font-size: 12px; color: #5F6168">{{st.scope}}</span></div><span style="{{st.roleStyle}}">{{st.role}}</span></div>
+        </sc-for>
+        <span style="font-size: 12px; color: #5F6168; line-height: 1.5">Super admin: everything. Account manager: only assigned clients. Analyst: read-only on assigned clients. Removing a staff member revokes every session immediately.</span>
+      </section>
+      <section aria-labelledby="audit-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><h2 id="audit-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Audit log</h2><a href="#" style="font-size: 13px; font-weight: 600">Export</a></div>
+        <sc-for list="{{audit}}" as="au" hint-placeholder-count="6">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EFEFF1"><span style="font-size: 13px; line-height: 1.45">{{au.what}}</span><span style="flex: none; font-size: 12px; color: #5F6168">{{au.when}}</span></div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D3262C","options":["#D3262C","#26272B","#1F7A8C"]},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'bayou' }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#D3262C';
+    const chip = (bg, fg) => 'display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: ' + bg + '; color: ' + fg;
+    const active = chip('#E7F5EC', '#15803D'), invited = chip('#EDEEF0', '#3E4047'), off = chip('#FCE8E8', '#A11B20');
+    const C = [
+      { id: 'bayou', name: 'Bayou City Roofing', status: 'Active', statusStyle: active, users: '4 + 1 invited', mfa: '3 of 4', last: 'Today, 8:40 AM', wa: 'Live', mgr: 'Jessica M.' },
+      { id: 'lakeside', name: 'Lakeside Dental', status: 'Active', statusStyle: active, users: '2', mfa: '2 of 2', last: 'Yesterday', wa: 'Shadow', mgr: 'Jessica M.' },
+      { id: 'bayoulaw', name: 'Bayou Law Group', status: 'Invited', statusStyle: invited, users: '0 + 2 invited', mfa: '—', last: 'Never', wa: 'Off', mgr: 'Jessica M.' },
+      { id: 'gulf', name: 'Gulf Coast Pools', status: 'Active', statusStyle: active, users: '3', mfa: '1 of 3', last: 'Nov 9 (17 days)', wa: 'Live', mgr: 'Ryan P.' },
+      { id: 'texmex', name: 'El Rancho Kitchen', status: 'Suspended', statusStyle: off, users: '2', mfa: '2 of 2', last: 'Oct 30', wa: 'Off', mgr: 'Ryan P.' }
+    ];
+    const clients = C.map((c) => Object.assign({}, c, { open: () => this.setState({ sel: c.id }), openLabel: 'Manage ' + c.name,
+      rowStyle: this.state.sel === c.id ? 'background: #FAF1F1' : '' }));
+    const sel = C.find((c) => c.id === this.state.sel);
+    const P = {
+      bayou: [
+        { name: 'Mark Ellison', role: 'Owner', meta: '2-step on · last active today · all locations', actions: ['Edit', 'Reset password'] },
+        { name: 'Lisa Tran', role: 'Approver', meta: '2-step on · yesterday · all locations', actions: ['Edit', 'Sign out everywhere'] },
+        { name: 'Carlos Ruiz', role: 'Viewer', meta: '2-step off · Nov 20 · Katy only · no money figures', actions: ['Edit', 'Require 2-step'] },
+        { name: 'Dana Brooks (CPA)', role: 'Reports only', meta: '2-step on · Nov 3 · access ends Dec 31, 2026', actions: ['Edit', 'Remove'] },
+        { name: 'ops@bayoucityroofing.com', role: 'Viewer (invited)', meta: 'Invite sent Nov 24 · expires Dec 1', actions: ['Resend', 'Revoke'] }
+      ]
+    };
+    const people = P[sel.id] || [{ name: 'Sample', role: 'Owner', meta: 'Select Bayou City Roofing to see the full example', actions: ['Edit'] }];
+    return {
+      accent, noop: () => {}, clients, selName: sel.name, people,
+      stats: [
+        { label: 'Client portals', value: '42', sub: '38 active · 3 invited · 1 suspended' },
+        { label: 'People with access', value: '117', sub: '9 pending invites' },
+        { label: 'Using 2-step', value: '81%', sub: '22 people without it' },
+        { label: 'Not logged in for 14+ days', value: '6 clients', sub: 'Good moment for a check-in' }
+      ],
+      policies: [
+        { label: 'Require 2-step verification', hint: 'For Owners and Approvers', value: 'On' },
+        { label: 'Session length', hint: 'Sign people out after inactivity', value: '12 hours' },
+        { label: 'Allowed email domains for invites', hint: 'Others need agency approval', value: 'bayoucityroofing.com' },
+        { label: 'Invite link expiry', hint: 'Unused invites expire', value: '7 days' },
+        { label: 'Money figures visible to Viewers', hint: 'Spend, revenue, cost per lead', value: 'Owner decides' },
+        { label: 'Client can approve in portal', hint: 'Budget and page approvals', value: 'Owners & Approvers' }
+      ],
+      staff: [
+        { name: 'Tony A.', scope: 'All clients', role: 'Super admin', roleStyle: chip('#26272B', '#FFFFFF') },
+        { name: 'Jessica Morales', scope: '14 assigned clients', role: 'Account manager', roleStyle: chip('#FCE8E8', '#A11B20') },
+        { name: 'Ryan Patel', scope: '11 assigned clients', role: 'Account manager', roleStyle: chip('#FCE8E8', '#A11B20') },
+        { name: 'Priya Shah', scope: '25 clients, read-only', role: 'Analyst', roleStyle: chip('#EDEEF0', '#26272B') }
+      ],
+      audit: [
+        { what: 'Jessica Morales viewed Bayou City Roofing as client (read-only, 6 min)', when: 'Today, 10:14 AM' },
+        { what: 'Lisa Tran (Bayou City Roofing) approved budget change #R2D8X', when: 'Today, 9:02 AM' },
+        { what: 'Password reset requested for carlos@bayoucityroofing.com', when: 'Nov 25' },
+        { what: 'Ryan Patel suspended El Rancho Kitchen portal (contract paused)', when: 'Nov 1' },
+        { what: 'Failed sign-in attempts (5) for gulfcoastpools.com account, locked 15 min', when: 'Oct 28' },
+        { what: 'Tony A. changed Priya Shah from Account manager to Analyst', when: 'Oct 20' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

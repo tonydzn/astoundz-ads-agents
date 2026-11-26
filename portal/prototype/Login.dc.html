@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client portal sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B21E24}a:hover{color:#26272B}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #F5F5F6; font-family: Inter, system-ui, sans-serif; color: #26272B; display: flex; flex-direction: column">
+
+  <div role="group" aria-label="Preview screen (review only)" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 16px; background: #26272B">
+    <span style="font-size: 12px; color: #D6D7DB; margin-right: 6px">Review screens:</span>
+    <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+      <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="{{s.style}}">{{s.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1 1 auto; display: flex; flex-wrap: wrap">
+    <section aria-label="About the portal" style="flex: 1 1 420px; background: #FFFFFF; padding: clamp(28px, 5vw, 72px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; border-right: 1px solid #E2E3E6">
+      <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 240px; height: auto">
+      <div style="display: flex; flex-direction: column; gap: 18px; max-width: 460px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.12">Your ads, results and team activity in one place.</h1>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{perks}}" as="p" hint-placeholder-count="3">
+            <div style="display: flex; gap: 10px; align-items: flex-start"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M20 6 9 17l-5-5"></path></svg><span style="font-size: 15px; line-height: 1.45; color: #3E4047">{{p}}</span></div>
+          </sc-for>
+        </div>
+      </div>
+      <span style="font-size: 12px; color: #5F6168">Need access? Ask your Astoundz account manager for an invite.</span>
+    </section>
+
+    <section style="flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: clamp(24px, 5vw, 64px); box-sizing: border-box">
+      <div style="width: 100%; max-width: 400px; background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 18px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+
+        <sc-if value="{{isSignin}}" hint-placeholder-val="{{ true }}">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Sign in to your portal</h2>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="email" style="font-size: 13px; font-weight: 600">Email</label><input id="email" type="email" autocomplete="email" value="mark@bayoucityroofing.com" onChange="{{noop}}" style="min-height: 46px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 500 15px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><label for="pw" style="font-size: 13px; font-weight: 600">Password</label><button type="button" onClick="{{goForgot}}" style="border: 0; background: none; padding: 0; font: 600 13px Inter, sans-serif; color: #B21E24; cursor: pointer; min-height: 32px">Forgot password?</button></div>
+            <div style="display: flex; gap: 6px"><input id="pw" type="{{pwType}}" autocomplete="current-password" value="correct-horse-42" onChange="{{noop}}" style="flex: 1 1 auto; min-width: 0; min-height: 46px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 500 15px Inter, sans-serif"><button type="button" onClick="{{togglePw}}" aria-label="{{pwLabel}}" style="flex: none; width: 46px; min-height: 46px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E4047" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 32px"><input type="checkbox" checked onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: {{accent}}">Keep me signed in on this device</label>
+          <button type="button" onClick="{{goMfa}}" style="min-height: 48px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Sign in</button>
+          <div style="display: flex; align-items: center; gap: 10px; color: #5F6168; font-size: 12px"><span style="flex: 1; height: 1px; background: #E2E3E6"></span>or<span style="flex: 1; height: 1px; background: #E2E3E6"></span></div>
+          <button type="button" onClick="{{goSent}}" style="min-height: 48px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 15px Inter, sans-serif; cursor: pointer">Email me a sign-in link</button>
+        </sc-if>
+
+        <sc-if value="{{isForgot}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Reset your password</h2>
+          <p style="margin: 0; font-size: 14px; color: #3E4047; line-height: 1.5">Enter the email you use for the portal. We'll send you a secure link to choose a new password. The link expires in 1 hour.</p>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="email2" style="font-size: 13px; font-weight: 600">Email</label><input id="email2" type="email" autocomplete="email" value="mark@bayoucityroofing.com" onChange="{{noop}}" style="min-height: 46px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 500 15px Inter, sans-serif"></div>
+          <button type="button" onClick="{{goSent}}" style="min-height: 48px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Send reset link</button>
+          <button type="button" onClick="{{goSignin}}" style="min-height: 44px; border: 0; background: none; font: 600 14px Inter, sans-serif; color: #B21E24; cursor: pointer">Back to sign in</button>
+        </sc-if>
+
+        <sc-if value="{{isSent}}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 50%; background: #E7F5EC; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span>
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Check your email</h2>
+          <p style="margin: 0; font-size: 14px; color: #3E4047; line-height: 1.5">If <strong>mark@bayoucityroofing.com</strong> has portal access, a secure link is on its way. It works once and expires in 1 hour.</p>
+          <button type="button" onClick="{{goReset}}" style="min-height: 48px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 15px Inter, sans-serif; cursor: pointer">Open the link (demo)</button>
+          <span style="font-size: 13px; color: #5F6168">Didn't get it? Check spam, or <button type="button" onClick="{{goForgot}}" style="border: 0; background: none; padding: 0; font: 600 13px Inter, sans-serif; color: #B21E24; cursor: pointer">send it again</button> in 60 seconds.</span>
+        </sc-if>
+
+        <sc-if value="{{isReset}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{resetTitle}}</h2>
+          <sc-if value="{{isInvite}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #3E4047; line-height: 1.5">Jessica Morales invited you to the <strong>Bayou City Roofing</strong> portal as <strong>Approver</strong>. Choose a password to finish.</p></sc-if>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="np" style="font-size: 13px; font-weight: 600">New password</label><input id="np" type="password" autocomplete="new-password" value="Bayou-Roof-2026!" onChange="{{noop}}" style="min-height: 46px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 500 15px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #5F6168">Password strength: <strong style="color: #15803D">Strong</strong></span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px"><span style="height: 6px; border-radius: 3px; background: #15803D"></span><span style="height: 6px; border-radius: 3px; background: #15803D"></span><span style="height: 6px; border-radius: 3px; background: #15803D"></span><span style="height: 6px; border-radius: 3px; background: #15803D"></span></div></div>
+          <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #3E4047; line-height: 1.7"><li>At least 12 characters</li><li>Not found in known data breaches</li><li>Different from your last password</li></ul>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="np2" style="font-size: 13px; font-weight: 600">Confirm new password</label><input id="np2" type="password" autocomplete="new-password" value="Bayou-Roof-2026!" onChange="{{noop}}" style="min-height: 46px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 500 15px Inter, sans-serif"></div>
+          <button type="button" onClick="{{goMfaSetup}}" style="min-height: 48px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">{{resetCta}}</button>
+          <span style="font-size: 12px; color: #5F6168">For your security, you'll be signed out of other devices.</span>
+        </sc-if>
+
+        <sc-if value="{{isMfa}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{mfaTitle}}</h2>
+          <sc-if value="{{isMfaSetup}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; font-size: 14px; color: #3E4047; line-height: 1.5">Scan this code with an authenticator app (Google Authenticator, 1Password, Authy), then enter the 6-digit code.</p>
+            <div role="img" aria-label="QR code placeholder" style="align-self: center; width: 148px; height: 148px; border-radius: 12px; border: 1px solid #E2E3E6; background: repeating-linear-gradient(0deg, #26272B 0 8px, #FFFFFF 8px 16px), #FFFFFF; opacity: 0.85"></div>
+          </sc-if>
+          <sc-if value="{{isMfaLogin}}" hint-placeholder-val="{{ true }}">
+            <p style="margin: 0; font-size: 14px; color: #3E4047; line-height: 1.5">Enter the 6-digit code from your authenticator app.</p>
+          </sc-if>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="otp" style="font-size: 13px; font-weight: 600">Verification code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" value="482 913" onChange="{{noop}}" style="min-height: 52px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 600 22px 'Space Grotesk', sans-serif; letter-spacing: 0.2em; text-align: center"></div>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 32px"><input type="checkbox" onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: {{accent}}">Trust this device for 30 days</label>
+          <button type="button" onClick="{{goSignin}}" style="min-height: 48px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Verify and continue</button>
+          <span style="font-size: 13px; color: #5F6168">Lost your device? Use a recovery code or contact your account manager.</span>
+        </sc-if>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D3262C","options":["#D3262C","#26272B","#1F7A8C"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: props.initialStep || 'signin', showPw: false }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#D3262C';
+    const st = this.state.step;
+    const go = (s) => () => this.setState({ step: s });
+    const defs = [['signin', 'Sign in'], ['forgot', 'Forgot password'], ['sent', 'Email sent'], ['reset', 'New password'], ['mfa', '2-step code'], ['invite', 'Accept invite']];
+    const steps = defs.map(([id, label]) => ({ label, pressed: st === id ? 'true' : 'false', pick: go(id),
+      style: 'min-height: 32px; padding: 0 10px; border-radius: 7px; cursor: pointer; font: 600 12px Inter, sans-serif; ' + (st === id ? 'border: 1px solid #FFFFFF; background: #FFFFFF; color: #26272B' : 'border: 1px solid #5F6168; background: transparent; color: #FFFFFF') }));
+    return {
+      accent, steps, noop: () => {},
+      perks: ['See what you invest and what it brings back, updated every morning', 'Every optimization your team makes, as it happens', 'Approve changes and request new ones in one click'],
+      isSignin: st === 'signin', isForgot: st === 'forgot', isSent: st === 'sent', isReset: st === 'reset' || st === 'invite', isInvite: st === 'invite',
+      isMfa: st === 'mfa' || st === 'mfasetup', isMfaSetup: st === 'mfasetup', isMfaLogin: st === 'mfa',
+      resetTitle: st === 'invite' ? 'Welcome! Set up your account' : 'Choose a new password',
+      resetCta: st === 'invite' ? 'Create account' : 'Save new password',
+      mfaTitle: st === 'mfasetup' ? 'Protect your account' : '2-step verification',
+      pwType: this.state.showPw ? 'text' : 'password', pwLabel: this.state.showPw ? 'Hide password' : 'Show password',
+      togglePw: () => this.setState({ showPw: !this.state.showPw }),
+      goForgot: go('forgot'), goSent: go('sent'), goReset: go('reset'), goSignin: go('signin'), goMfa: go('mfa'),
+      goMfaSetup: () => this.setState({ step: st === 'invite' ? 'mfasetup' : 'signin' })
+    };
+  }
+}
+</script>
+</body>
+</html>

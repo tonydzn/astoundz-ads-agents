@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client portal overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B21E24}a:hover{color:#26272B}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F6; font-family: Inter, system-ui, sans-serif; color: #26272B; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <nav aria-label="Portal sections" style="flex: 1 1 240px; max-width: 100%; background: #FFFFFF; border-right: 1px solid #E2E3E6; padding: 24px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 190px; height: auto; display: block">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="10">
+        <a href="#" style="{{n.style}}">{{n.label}}</a>
+      </sc-for>
+    </div>
+    <div style="margin-top: auto; background: #F5F5F6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; color: #5F6168">Your account manager</span>
+      <span style="font-weight: 600; font-size: 15px">Jessica Morales</span>
+      <span style="font-size: 12px; color: #5F6168">Replies within 1 business hour</span>
+      <button type="button" style="margin-top: 6px; min-height: 44px; border: 0; border-radius: 10px; background: #26272B; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Message Jessica</button>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1260px">
+
+    <header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #5F6168">Good morning, Mark</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.15">Bayou City Roofing</h1>
+        <span style="font-size: 13px; color: #5F6168">Client since March 2026 · data updated today at 6:12 AM CT</span>
+      </div>
+      <sc-if value="{{multi}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span id="lbl-loc" style="font-size: 12px; font-weight: 600; color: #5F6168">Location</span>
+          <div role="group" aria-labelledby="lbl-loc" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{locBtns}}" as="l" hint-placeholder-count="3">
+              <button type="button" onClick="{{l.pick}}" aria-pressed="{{l.pressed}}" style="{{l.style}}">{{l.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </header>
+
+    <section aria-label="Filters" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px 26px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span id="lbl-platform" style="font-size: 12px; font-weight: 600; color: #5F6168">Platform</span>
+          <div role="group" aria-labelledby="lbl-platform" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{platformBtns}}" as="p" hint-placeholder-count="4">
+              <button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="{{p.style}}"><span aria-hidden="true" style="{{p.dot}}"></span>{{p.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span id="lbl-range" style="font-size: 12px; font-weight: 600; color: #5F6168">Date range</span>
+          <div role="group" aria-labelledby="lbl-range" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{rangeBtns}}" as="r" hint-placeholder-count="4">
+              <button type="button" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="{{r.style}}">{{r.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span id="lbl-compare" style="font-size: 12px; font-weight: 600; color: #5F6168">Compare</span>
+          <div role="group" aria-labelledby="lbl-compare" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{compareBtns}}" as="c" hint-placeholder-count="2">
+              <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}">{{c.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <button type="button" style="margin-left: auto; min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: #26272B; color: #FFFFFF; font: 600 13px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>Download PDF
+        </button>
+      </div>
+      <sc-if value="{{isCustom}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; padding-top: 12px; border-top: 1px solid #EFEFF1">
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="d-from" style="font-size: 12px; color: #5F6168">From</label><input id="d-from" type="date" value="2026-11-01" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="d-to" style="font-size: 12px; color: #5F6168">To</label><input id="d-to" type="date" value="2026-11-25" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-from" style="font-size: 12px; color: #5F6168">Compare from</label><input id="c-from" type="date" value="2026-10-01" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-to" style="font-size: 12px; color: #5F6168">Compare to</label><input id="c-to" type="date" value="2026-10-25" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <button type="button" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #26272B; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Apply</button>
+        </div>
+      </sc-if>
+      <span style="font-size: 13px; color: #3E4047">Showing <strong>{{platformName}}</strong> · <strong>{{locName}}</strong> · <strong>{{rangeLabel}}</strong>{{compareText}}</span>
+    </section>
+
+    <sc-if value="{{crm}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Value generated" style="background: #26272B; color: #FFFFFF; border-radius: 18px; padding: 26px 28px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 14px; color: #D6D7DB">Your ads generated</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 46px; font-weight: 700; line-height: 1">{{valueRevenue}}</span>
+          <span style="font-size: 14px; color: #D6D7DB">in revenue · {{rangeLabel}} · reported by your CRM</span>
+        </div>
+        <div style="display: flex; gap: 28px; flex-wrap: wrap">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600">{{valueRoas}}</span><span style="font-size: 13px; color: #D6D7DB">back for every $1 invested</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600">{{valueJobs}}</span><span style="font-size: 13px; color: #D6D7DB">jobs won</span></div>
+        </div>
+      </section>
+    </sc-if>
+
+    <section aria-label="Account status" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #E7F5EC; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-weight: 600; font-size: 16px">{{optTitle}}</span>
+          <span style="font-size: 13px; color: #5F6168">{{optDetail}}</span>
+        </div>
+      </div>
+      <a href="#activity" style="font-weight: 600; font-size: 14px">See every optimization →</a>
+    </section>
+
+    <section aria-label="Key results" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+        <div style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; color: #5F6168; font-weight: 500">{{k.label}}</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 29px; font-weight: 600; line-height: 1.1">{{k.value}}</span>
+          <span style="{{k.deltaStyle}}">{{k.delta}}</span>
+          <span style="font-size: 12px; color: #5F6168">{{k.sub}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="since-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="since-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Since you joined Astoundz</h2>
+        <span style="font-size: 13px; color: #5F6168">March 2026 (first month) vs. October 2026 (last full month)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+        <sc-for list="{{since}}" as="s" hint-placeholder-count="3">
+          <div style="background: #F5F5F6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; color: #5F6168">{{s.label}}</span>
+            <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+              <span style="font-size: 15px; color: #5F6168">{{s.before}}</span>
+              <span aria-hidden="true" style="color: #5F6168">→</span>
+              <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">{{s.after}}</span>
+            </div>
+            <span style="font-size: 12px; font-weight: 600; color: #15803D">{{s.change}}</span>
+            <div aria-hidden="true" style="display: flex; align-items: flex-end; gap: 4px; height: 40px">
+              <sc-for list="{{s.bars}}" as="b" hint-placeholder-count="8"><div style="{{b}}"></div></sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="trend-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="trend-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Leads per day</h2>
+        <div style="display: flex; gap: 16px; font-size: 12px; color: #3E4047; flex-wrap: wrap">
+          <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #3E4047"></span>{{rangeLabel}}</span>
+          <sc-if value="{{compareOn}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #D3D5DA"></span>{{prevLabel}}</span></sc-if>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <div role="img" aria-label="{{chartAria}}" style="min-width: 600px; height: 176px; display: flex; align-items: flex-end; gap: 8px; border-bottom: 1px solid #E2E3E6">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="25">
+            <div style="flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px">
+              <span style="font-size: 10px; color: #5F6168">{{d.v}}</span>
+              <div style="display: flex; align-items: flex-end; gap: 2px; width: 100%; justify-content: center"><div style="{{d.ghost}}"></div><div style="{{d.bar}}"></div></div>
+            </div>
+          </sc-for>
+        </div>
+        <div aria-hidden="true" style="min-width: 600px; display: flex; justify-content: space-between; font-size: 11px; color: #5F6168; padding-top: 6px"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="5"><span>{{t}}</span></sc-for></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ads-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="ads-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Top performing ads</h2>
+        <span style="font-size: 13px; color: #5F6168">Ranked by leads · click an ad for details</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+        <sc-for list="{{ads}}" as="ad" hint-placeholder-count="5">
+          <button type="button" onClick="{{ad.open}}" aria-label="{{ad.aria}}" style="{{ad.cardStyle}}">
+            <div style="position: relative; height: 140px; background: {{ad.bg}}; display: flex; align-items: center; justify-content: center">
+              <span style="position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; background: #FFFFFF; color: #26272B; border-radius: 6px; padding: 3px 7px">#{{ad.rank}}</span>
+              <span style="position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 600; background: rgba(38,39,43,0.88); color: #FFFFFF; border-radius: 6px; padding: 3px 7px">{{ad.format}}</span>
+              <svg aria-hidden="true" width="64" height="44" viewBox="0 0 44 30" fill="none" stroke="{{ad.stroke}}" stroke-width="2" stroke-linejoin="round"><path d="M4 16 22 4l18 12"></path><path d="M9 13v13h26V13"></path><path d="M19 26v-7h6v7"></path></svg>
+            </div>
+            <span style="padding: 12px 14px 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #3E4047"><span aria-hidden="true" style="{{ad.dot}}"></span>{{ad.platform}}</span>
+            <span style="padding: 6px 14px 0; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left">{{ad.name}}</span>
+            <span style="margin: 10px 14px 14px; padding-top: 8px; border-top: 1px solid #EFEFF1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: left">
+              <span style="display: flex; flex-direction: column"><span style="font-size: 11px; color: #5F6168">Leads</span><span style="font-weight: 700; font-size: 15px">{{ad.leads}}</span></span>
+              <span style="display: flex; flex-direction: column"><span style="font-size: 11px; color: #5F6168">Per lead</span><span style="font-weight: 700; font-size: 15px">{{ad.cpl}}</span></span>
+              <span style="display: flex; flex-direction: column"><span style="font-size: 11px; color: #5F6168">CTR</span><span style="font-weight: 700; font-size: 15px">{{ad.ctr}}</span></span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{adOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="region" aria-label="Ad details" style="border: 1px solid #C9CBD1; border-radius: 14px; padding: 18px; display: flex; flex-wrap: wrap; gap: 20px; background: #FAFAFB">
+          <div style="flex: 0 1 220px; height: 220px; border-radius: 12px; background: {{sel.bg}}; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="110" height="76" viewBox="0 0 44 30" fill="none" stroke="{{sel.stroke}}" stroke-width="1.6" stroke-linejoin="round"><path d="M4 16 22 4l18 12"></path><path d="M9 13v13h26V13"></path><path d="M19 26v-7h6v7"></path></svg>
+          </div>
+          <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
+              <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5F6168">{{sel.platform}} · {{sel.format}} · {{sel.note}}</span><span style="font-size: 18px; font-weight: 700">{{sel.name}}</span></div>
+              <button type="button" onClick="{{closeAd}}" aria-label="Close ad details" style="flex: none; width: 44px; height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#26272B" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.5"><span style="font-size: 12px; color: #5F6168; display: block; margin-bottom: 4px">Ad text</span>{{sel.copy}}</div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+              <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #5F6168">Leads</span><span style="font-weight: 700; font-size: 18px">{{sel.leads}}</span></div>
+              <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #5F6168">Invested</span><span style="font-weight: 700; font-size: 18px">{{sel.spend}}</span></div>
+              <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #5F6168">Per lead</span><span style="font-weight: 700; font-size: 18px">{{sel.cpl}}</span></div>
+              <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #5F6168">CTR</span><span style="font-weight: 700; font-size: 18px">{{sel.ctr}}</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #5F6168">Leads per week</span>
+              <div aria-hidden="true" style="display: flex; align-items: flex-end; gap: 8px; height: 56px"><sc-for list="{{sel.weeks}}" as="w" hint-placeholder-count="4"><div style="{{w}}"></div></sc-for></div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <span style="font-size: 12px; color: #5F6168">Thumbnails are placeholders in this sample. The live portal shows each ad's real image or video frame.</span>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <sc-if value="{{crm}}" hint-placeholder-val="{{ true }}">
+        <section aria-labelledby="area-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <h2 id="area-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Leads by area</h2>
+            <span style="font-size: 12px; color: #5F6168">From lead ZIP codes in your CRM</span>
+          </div>
+          <svg role="img" aria-label="Map of the Houston area with lead counts: Katy 64, Sugar Land 51, The Heights 44, Pearland 39, Cypress 33, Humble 22" viewBox="0 0 400 220" style="width: 100%; height: auto; background: #F5F5F6; border-radius: 12px">
+            <path d="M40 60 C120 20 280 20 360 60 L370 170 C280 205 120 205 30 170 Z" fill="#ECECEF" stroke="#D3D5DA"></path>
+            <path d="M70 120 C150 100 250 140 340 110" fill="none" stroke="#D3D5DA" stroke-width="3"></path>
+            <circle cx="92" cy="110" r="26" fill="{{accentSoft}}" stroke="{{accent}}"></circle><text x="92" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#26272B">64</text><text x="92" y="150" text-anchor="middle" font-size="11" fill="#3E4047">Katy</text>
+            <circle cx="150" cy="160" r="22" fill="{{accentSoft}}" stroke="{{accent}}"></circle><text x="150" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#26272B">51</text><text x="150" y="196" text-anchor="middle" font-size="11" fill="#3E4047">Sugar Land</text>
+            <circle cx="215" cy="100" r="20" fill="{{accentSoft}}" stroke="{{accent}}"></circle><text x="215" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#26272B">44</text><text x="215" y="134" text-anchor="middle" font-size="11" fill="#3E4047">The Heights</text>
+            <circle cx="250" cy="170" r="19" fill="{{accentSoft}}" stroke="{{accent}}"></circle><text x="250" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#26272B">39</text><text x="250" y="204" text-anchor="middle" font-size="11" fill="#3E4047">Pearland</text>
+            <circle cx="160" cy="62" r="17" fill="{{accentSoft}}" stroke="{{accent}}"></circle><text x="160" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#26272B">33</text><text x="160" y="40" text-anchor="middle" font-size="11" fill="#3E4047">Cypress</text>
+            <circle cx="300" cy="72" r="14" fill="{{accentSoft}}" stroke="{{accent}}"></circle><text x="300" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#26272B">22</text><text x="300" y="52" text-anchor="middle" font-size="11" fill="#3E4047">Humble</text>
+          </svg>
+          <span style="font-size: 13px; color: #3E4047">Katy and Sugar Land bring 28% of your leads. We give those areas a little more budget.</span>
+        </section>
+      </sc-if>
+
+      <section aria-labelledby="sim-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="sim-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Budget simulator</h2>
+        <label for="sim" style="font-size: 14px">Extra monthly budget: <strong>{{simAmount}}</strong></label>
+        <input id="sim" type="range" min="0" max="5000" step="250" value="{{simValue}}" onChange="{{onSim}}" onInput="{{onSim}}" style="width: 100%; accent-color: {{accent}}">
+        <div style="background: #F5F5F6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; color: #5F6168">Estimated extra leads per month</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600">{{simLeads}}</span>
+          <span style="font-size: 13px; color: #3E4047">{{simNote}}</span>
+        </div>
+        <span style="font-size: 12px; color: #5F6168; line-height: 1.5">Estimate based on your last 90 days and how extra budget usually performs in your account (extra leads tend to cost a bit more). A range, not a guarantee.</span>
+        <button type="button" onClick="{{requestBudget}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Talk to Jessica about this budget</button>
+      </section>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <section aria-labelledby="budget-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <h2 id="budget-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Budget this month</h2>
+          <span style="font-size: 12px; font-weight: 600; color: #15803D; background: #E7F5EC; border-radius: 999px; padding: 4px 10px">On pace</span>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600">$11,840</span><span style="font-size: 14px; color: #5F6168">invested of your $15,000 plan</span></div>
+        <div style="position: relative; height: 14px; background: #EFEFF1; border-radius: 999px"><div style="width: 79%; height: 14px; background: {{accent}}; border-radius: 999px"></div><div aria-hidden="true" style="position: absolute; left: 83.3%; top: -5px; width: 2px; height: 24px; background: #26272B"></div></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5F6168">Planned by today</span><span style="font-weight: 600">$12,500</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5F6168">Month-end forecast</span><span style="font-weight: 600">$14,650</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5F6168">Monthly limit</span><span style="font-weight: 600">$15,500</span></div>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #5F6168; line-height: 1.5">Your budget can never go above the monthly limit. If it gets close, campaigns pause automatically and Jessica lets you know.</p>
+      </section>
+
+      <section aria-labelledby="funnel-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <h2 id="funnel-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">From click to customer</h2>
+          <span style="font-size: 12px; color: #5F6168">{{platformName}} · {{rangeLabel}}</span>
+        </div>
+        <sc-for list="{{funnel}}" as="f" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{f.label}}</span><span style="font-weight: 600">{{f.value}}</span></div>
+            <div style="height: 10px; background: #EFEFF1; border-radius: 999px"><div style="{{f.bar}}"></div></div>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <section aria-labelledby="channels-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="channels-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Results by channel</h2>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="text-align: left; color: #5F6168; font-size: 12px">
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Channel</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600; text-align: right">Invested</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600; text-align: right">Leads</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600; text-align: right">Cost per lead</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">What we're doing</th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{channels}}" as="c" hint-placeholder-count="3">
+              <tr>
+                <th scope="row" style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: left; font-weight: 600">{{c.name}}</th>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: right">{{c.spend}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: right">{{c.leads}} <span style="{{c.deltaStyle}}">{{c.delta}}</span></td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: right">{{c.cpl}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; color: #3E4047">{{c.note}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <section id="activity" aria-labelledby="activity-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="activity-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Optimizations by your team</h2><a href="#" style="font-size: 13px; font-weight: 600">Full log</a></div>
+        <sc-for list="{{activity}}" as="a" hint-placeholder-count="5">
+          <div style="display: flex; gap: 12px; align-items: flex-start">
+            <span style="{{a.badgeStyle}}">{{a.badge}}</span>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 1.45">{{a.text}}</span><span style="font-size: 12px; color: #5F6168">{{a.when}}</span></div>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="approvals-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="approvals-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Waiting for your OK</h2><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #26272B; border-radius: 999px; padding: 4px 10px">2</span></div>
+        <div style="border: 1px solid #E2E3E6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-weight: 600; font-size: 15px">Increase Google Search budget from $300 to $360 per day</span>
+          <span style="font-size: 13px; color: #3E4047; line-height: 1.5">Your Google leads cost $26.57, well below your $40 target, and the campaign is limited by budget. Stays within your $15,500 monthly limit.</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #26272B; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Approve</button><button type="button" style="min-height: 44px; padding: 0 18px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">Talk to Jessica</button></div>
+        </div>
+        <div style="border: 1px solid #E2E3E6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-weight: 600; font-size: 15px">New landing page: "Free roof inspection within 24 hours"</span>
+          <span style="font-size: 13px; color: #3E4047; line-height: 1.5">Preview ready. We'd test it against your current page with 50% of the traffic for 2 weeks.</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="#" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border: 1px solid #C9CBD1; border-radius: 10px; color: #26272B; font-weight: 600; font-size: 14px; text-decoration: none">Preview page</a><button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #26272B; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Approve</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <section aria-labelledby="req-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="req-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Request a change</h2><span style="font-size: 12px; color: #5F6168">Goes straight to Jessica</span></div>
+        <sc-if value="{{reqForm}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <label for="req-type" style="font-size: 13px; font-weight: 600">What do you need?</label>
+            <select id="req-type" value="{{reqType}}" onChange="{{onReqType}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif; color: #26272B; background: #FFFFFF">
+              <option value="promo">Run a new promotion</option><option value="pause">Pause a service or area</option><option value="budget">Change my budget</option><option value="location">Add a new location</option><option value="other">Something else</option>
+            </select>
+            <label for="req-msg" style="font-size: 13px; font-weight: 600">Details</label>
+            <textarea id="req-msg" rows="3" placeholder="e.g. 10% off gutter cleaning in December" onChange="{{noop}}" style="border: 1px solid #C9CBD1; border-radius: 10px; padding: 10px; font: 400 14px Inter, sans-serif; resize: vertical"></textarea>
+            <div style="display: flex; gap: 8px"><button type="button" onClick="{{sendReq}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Send request</button><button type="button" onClick="{{cancelReq}}" style="min-height: 44px; padding: 0 18px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">Cancel</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{reqClosed}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{openReq}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">New request</button>
+        </sc-if>
+        <sc-if value="{{reqSent}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 600; color: #15803D">Sent to Jessica. You'll hear back within 1 business hour.</span></sc-if>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; color: #5F6168">Your recent requests</span>
+          <sc-for list="{{requests}}" as="rq" hint-placeholder-count="2">
+            <div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EFEFF1">
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">{{rq.text}}</span><span style="font-size: 12px; color: #5F6168">{{rq.when}}</span></div>
+              <span style="{{rq.chip}}">{{rq.status}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="alerts-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="alerts-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Account monitoring log</h2><a href="#" style="font-size: 13px; font-weight: 600">All events</a></div>
+        <sc-for list="{{alerts}}" as="al" hint-placeholder-count="3">
+          <div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #EFEFF1">
+            <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">{{al.title}}</span><span style="font-size: 13px; color: #3E4047; line-height: 1.45">{{al.detail}}</span><span style="font-size: 12px; color: #5F6168">{{al.when}}</span></div>
+            <span style="{{al.chip}}">{{al.status}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <section aria-labelledby="wa-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="wa-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">WhatsApp assistant</h2><a href="#" style="font-size: 13px; font-weight: 600">Conversation history</a></div>
+        <div style="background: #EFEAE2; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="align-self: flex-end; max-width: 80%; background: #D9FDD3; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.45">How much did we spend on Facebook this week?</div>
+          <div style="align-self: flex-start; max-width: 85%; background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.45">Hi Mark! This week Meta Ads (Facebook &amp; Instagram) invested $1,105 and brought 38 leads at $29.08 each, below your $40 target. Yesterday's daily optimization refreshed two ads to keep results strong. 🙂</div>
+          <span style="align-self: flex-start; font-size: 11px; color: #5F6168">Today, 8:41 AM</span>
+        </div>
+        <a href="#" style="font-size: 13px; font-weight: 600">Notification preferences</a>
+      </section>
+
+      <section aria-labelledby="csat-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="csat-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">How is November going?</h2>
+        <sc-if value="{{csatOpen}}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 14px; color: #3E4047">Your answer goes only to Jessica and helps us serve you better.</span>
+          <div role="group" aria-label="Rate this month from 1 to 5" style="display: flex; gap: 8px; flex-wrap: wrap">
+            <sc-for list="{{csat}}" as="cs" hint-placeholder-count="5">
+              <button type="button" onClick="{{cs.pick}}" aria-label="{{cs.aria}}" style="width: 52px; height: 52px; border: 1px solid #C9CBD1; border-radius: 12px; background: #FFFFFF; font: 700 18px 'Space Grotesk', sans-serif; color: #26272B; cursor: pointer">{{cs.n}}</button>
+            </sc-for>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #5F6168; max-width: 300px"><span>Not happy</span><span>Very happy</span></div>
+        </sc-if>
+        <sc-if value="{{csatDone}}" hint-placeholder-val="{{ false }}">
+          <span role="status" style="font-size: 15px; font-weight: 600">Thanks, Mark! You rated November {{csatScore}}/5.</span>
+          <span style="font-size: 13px; color: #3E4047">Jessica will reach out if there's anything we can do better.</span>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #EFEFF1">
+          <span style="font-size: 12px; font-weight: 600; color: #5F6168">Reports</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <a href="#" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid #C9CBD1; border-radius: 10px; color: #26272B; font-weight: 600; font-size: 14px; text-decoration: none">October report (PDF)</a>
+            <a href="#" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid #C9CBD1; border-radius: 10px; color: #26272B; font-weight: 600; font-size: 14px; text-decoration: none">Book a call</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer style="font-size: 12px; color: #5F6168; line-height: 1.6">Numbers are reported by Google, Meta and TikTok and can be updated by the platforms for a few days. Leads, jobs and revenue come from your CRM. Indicators without data are hidden. Sample data shown for layout review.</footer>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D3262C","options":["#D3262C","#26272B","#1F7A8C"]},"crm":{"editor":"boolean","default":true,"section":"Demo data"},"multiLocation":{"editor":"boolean","default":true,"section":"Demo data"},"$preview":{"width":1440,"height":4700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { platform: 'all', range: 'month', compare: true, loc: 'all', ad: props.initialAd || null, sim: 1500, req: 'closed', reqType: 'promo', csat: null };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#D3262C';
+    const crm = this.props.crm ?? true;
+    const multi = this.props.multiLocation ?? true;
+    const { platform, range, compare } = this.state;
+    const loc = multi ? this.state.loc : 'all';
+    const P = ['google', 'meta', 'tiktok'];
+    const PN = { all: 'All platforms', google: 'Google Ads', meta: 'Meta Ads', tiktok: 'TikTok Ads' };
+    const PC = { all: '#26272B', google: '#2F6FD6', meta: '#6A4FD6', tiktok: '#111318' };
+    const m = (spend, leads, clicks, jobs, revenue) => ({ spend, leads, clicks, jobs, revenue });
+    const monthCur = { google: m(7120, 268, 6120, 29, 131400), meta: m(3980, 128, 3240, 11, 48600), tiktok: m(740, 16, 500, 1, 4200) };
+    const monthPrev = { google: m(6890, 226, 5600, 24, 113400), meta: m(4150, 123, 3600, 9, 38400), tiktok: m(0, 0, 0, 0, 0) };
+    const nov = [12, 14, 15, 13, 16, 18, 11, 14, 17, 19, 16, 15, 18, 20, 17, 14, 16, 19, 21, 18, 17, 15, 19, 19, 19];
+    const oct = [12, 13, 14, 11, 15, 14, 10, 13, 15, 16, 14, 13, 15, 16, 14, 12, 14, 15, 16, 15, 14, 13, 15, 16, 14];
+    const wk = ['Nov 19', 'Nov 20', 'Nov 21', 'Nov 22', 'Nov 23', 'Nov 24', 'Nov 25'];
+    const D = {
+      yesterday: { label: 'Yesterday (Wed, Nov 25)', prev: 'Tue, Nov 24', cur: { google: m(300, 13, 280, 2, 9800), meta: m(160, 5, 135, 0, 0), tiktok: m(30, 1, 22, 0, 0) }, prv: { google: m(295, 12, 270, 1, 4500), meta: m(170, 6, 140, 0, 0), tiktok: m(25, 1, 20, 0, 0) }, series: nov.slice(18), prevSeries: nov.slice(11, 18), ticks: wk, hl: 6, opt: [1, 2] },
+      week: { label: 'Last 7 days (Nov 19–25)', prev: 'Nov 12–18', cur: { google: m(2030, 84, 1760, 8, 36200), meta: m(1105, 38, 905, 3, 13400), tiktok: m(210, 6, 160, 0, 0) }, prv: { google: m(1990, 78, 1700, 7, 31800), meta: m(1120, 37, 880, 3, 12900), tiktok: m(190, 4, 130, 0, 0) }, series: nov.slice(18), prevSeries: nov.slice(11, 18), ticks: wk, hl: -1, opt: [7, 5] },
+      month: { label: 'This month (Nov 1–25)', prev: 'Oct 1–25', cur: monthCur, prv: monthPrev, series: nov, prevSeries: oct, ticks: ['Nov 1', 'Nov 7', 'Nov 13', 'Nov 19', 'Nov 25'], hl: 18, opt: [25, 16] },
+      custom: { label: 'Custom (Nov 1–25)', prev: 'Oct 1–25', cur: monthCur, prv: monthPrev, series: nov, prevSeries: oct, ticks: ['Nov 1', 'Nov 7', 'Nov 13', 'Nov 19', 'Nov 25'], hl: 18, opt: [25, 16] }
+    };
+    const d = D[range];
+    const LOC = { all: { name: 'All locations', f: 1 }, katy: { name: 'Katy', f: 0.56 }, sugarland: { name: 'Sugar Land', f: 0.44 } };
+    const lf = LOC[loc].f;
+    const hasData = (x) => d.cur[x].spend > 0 || d.cur[x].leads > 0 || d.prv[x].spend > 0;
+    const avail = P.filter(hasData);
+    const sel = (platform === 'all' ? avail : [platform]).filter((x) => avail.includes(x));
+    const sc = (o) => m(o.spend * lf, Math.round(o.leads * lf), Math.round(o.clicks * lf), Math.round(o.jobs * lf), o.revenue * lf);
+    const sum = (obj) => sel.reduce((a, k) => { const o = sc(obj[k]); return m(a.spend + o.spend, a.leads + o.leads, a.clicks + o.clicks, a.jobs + o.jobs, a.revenue + o.revenue); }, m(0, 0, 0, 0, 0));
+    const cur = sum(d.cur), prv = sum(d.prv);
+    const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const usd2 = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const good = 'font-size: 12px; font-weight: 600; color: #15803D';
+    const neutral = 'font-size: 12px; font-weight: 500; color: #5F6168';
+    const delta = (c, p, lower) => {
+      if (!compare || !p) return { t: compare && c ? 'New this period' : '', s: neutral };
+      const pct = (c / p - 1) * 100;
+      return { t: (pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '') + Math.abs(pct).toFixed(1) + '% vs ' + d.prev, s: (lower ? pct < 0 : pct > 0) ? good : neutral };
+    };
+    const cpl = cur.leads ? cur.spend / cur.leads : null;
+    const cplPrev = prv.leads ? prv.spend / prv.leads : 0;
+    const kp = [
+      { label: 'Invested', value: cur.spend ? usd(cur.spend) : null, dl: delta(cur.spend, prv.spend, false), sub: 'Within your monthly plan' },
+      { label: 'Leads', value: cur.leads ? cur.leads.toLocaleString('en-US') : null, dl: delta(cur.leads, prv.leads, false), sub: cur.clicks ? cur.clicks.toLocaleString('en-US') + ' clicks' : '' },
+      { label: 'Cost per lead', value: cpl ? usd2(cpl) : null, dl: delta(cpl || 0, cplPrev, true), sub: cpl && cpl < 40 ? Math.round((1 - cpl / 40) * 100) + '% below your $40 target' : 'Target: $40' },
+      { label: 'Jobs won', value: crm && cur.jobs ? String(cur.jobs) : null, dl: delta(cur.jobs, prv.jobs, false), sub: 'From your CRM' },
+      { label: 'Revenue from ads', value: crm && cur.revenue ? usd(cur.revenue) : null, dl: delta(cur.revenue, prv.revenue, false), sub: 'From your CRM' }
+    ];
+    const kpis = kp.filter((x) => x.value !== null).map((x) => ({ label: x.label, value: x.value, delta: x.dl.t, deltaStyle: x.dl.s, sub: x.sub }));
+    const totC = P.reduce((a, x) => a + d.cur[x].leads, 0), totP = P.reduce((a, x) => a + d.prv[x].leads, 0);
+    const shC = totC ? cur.leads / totC : 0, shP = totP ? prv.leads / totP : 0;
+    const sCur = d.series.map((v) => Math.round(v * shC)), sPrv = d.prevSeries.map((v) => Math.round(v * shP));
+    const max = Math.max(1, ...sCur, ...(compare ? sPrv : [0]));
+    const barColor = platform === 'all' ? '#3E4047' : PC[platform];
+    const days = sCur.map((v, i) => ({ v,
+      bar: 'width: 46%; max-width: 22px; border-radius: 5px 5px 0 0; height: ' + Math.max(2, Math.round(v / max * 130)) + 'px; background: ' + (i === d.hl ? accent : barColor),
+      ghost: compare ? 'width: 30%; max-width: 14px; border-radius: 4px 4px 0 0; height: ' + Math.max(2, Math.round((sPrv[i] || 0) / max * 130)) + 'px; background: #D3D5DA' : 'display: none' }));
+    const fr = [['Clicks', cur.clicks, 100, true], ['Leads', cur.leads, 62, true], ['Qualified leads', Math.round(cur.leads * 0.65), 44, crm], ['Inspections booked', Math.round(cur.leads * 0.235), 26, crm], ['Jobs won', cur.jobs, 14, crm]];
+    const funnel = fr.filter((f) => f[3] && f[1]).map(([label, v, w]) => ({ label, value: v.toLocaleString('en-US'), bar: 'height: 10px; border-radius: 999px; width: ' + w + '%; background: ' + (label === 'Jobs won' ? accent : '#3E4047') }));
+    const notes = { google: 'Daily optimization of bids and search terms near you', meta: 'Fresh before/after creatives every 2 weeks', tiktok: 'Testing new hooks; review on Dec 1' };
+    const channels = sel.map((x) => { const c = sc(d.cur[x]), p = sc(d.prv[x]); const dl = delta(c.leads, p.leads, false);
+      return { name: PN[x] + (x === 'tiktok' ? ' (test)' : ''), spend: usd(c.spend), leads: String(c.leads), delta: dl.t.replace(' vs ' + d.prev, ''), deltaStyle: dl.s, cpl: c.leads ? usd2(c.spend / c.leads) : '—', note: notes[x] }; });
+    const adDefs = [
+      { id: 'a1', p: 'google', name: 'Roof Repair Houston: Free Inspection', format: 'Search ad', leads: 142, spend: 3610, ctr: '8.4%', bg: '#E8EEF8', stroke: '#2F6FD6', note: 'Running since Mar 12', copy: 'Roof Repair in Houston | Free Inspection in 24h. Licensed & insured local roofers. Written quote the same day. Call now.', weeks: [30, 34, 38, 40] },
+      { id: 'a2', p: 'google', name: 'Free inspection offer (image set)', format: 'Performance Max', leads: 74, spend: 2050, ctr: '1.9%', bg: '#E4EFF1', stroke: '#1F7A8C', note: 'Running since Oct 3', copy: 'Storm damage? Get a free roof inspection with photos. Insurance claim help included.', weeks: [16, 18, 19, 21] },
+      { id: 'a3', p: 'meta', name: 'Before/after: storm-damaged roof fixed in 1 day', format: 'Reel 9:16', leads: 61, spend: 1720, ctr: '2.1%', bg: '#ECE8FA', stroke: '#6A4FD6', note: 'Best Meta ad this month', copy: 'Watch this Katy roof go from storm-damaged to brand new in one day. Book your free inspection.', weeks: [12, 15, 16, 18] },
+      { id: 'a4', p: 'meta', name: '3 signs your roof needs repair', format: 'Carousel', leads: 41, spend: 1310, ctr: '1.6%', bg: '#F4F0E8', stroke: '#9A6B12', note: 'New version launched Nov 24', copy: 'Missing shingles, leaks after rain, granules in gutters? Swipe to see the 3 signs, then get a free inspection.', weeks: [9, 10, 10, 12] },
+      { id: 'a5', p: 'tiktok', name: 'Roofer reacts: hail damage close-up', format: 'Video 9:16', leads: 11, spend: 420, ctr: '1.3%', bg: '#E8E8EB', stroke: '#26272B', note: 'Best TikTok hook so far', copy: 'Our roofer reacts to the worst hail damage we saw this year. Free inspections across Houston.', weeks: [2, 3, 3, 3] }
+    ];
+    const f = (x) => (monthCur[x].leads ? d.cur[x].leads / monthCur[x].leads : 0) * lf;
+    const adsAll = adDefs.filter((a) => sel.includes(a.p)).map((a) => { const k = f(a.p); const leads = Math.round(a.leads * k); return Object.assign({}, a, { leadsN: leads, spendN: a.spend * k }); })
+      .filter((a) => a.leadsN > 0).sort((x, y) => y.leadsN - x.leadsN).slice(0, 5);
+    const ads = adsAll.map((a, i) => ({ rank: i + 1, name: a.name, format: a.format, bg: a.bg, stroke: a.stroke, platform: PN[a.p], dot: 'width: 8px; height: 8px; border-radius: 50%; background: ' + PC[a.p],
+      leads: String(a.leadsN), cpl: usd2(a.spendN / a.leadsN), ctr: a.ctr, aria: 'Open details for ' + a.name,
+      cardStyle: 'padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: #FFFFFF; border: ' + (this.state.ad === a.id ? '2px solid ' + accent : '1px solid #E2E3E6'),
+      open: () => this.setState({ ad: a.id }) }));
+    const s = adsAll.find((a) => a.id === this.state.ad);
+    const wmax = s ? Math.max(...s.weeks) : 1;
+    const selAd = s ? { name: s.name, format: s.format, platform: PN[s.p], note: s.note, copy: s.copy, bg: s.bg, stroke: s.stroke, leads: String(s.leadsN), spend: usd(s.spendN), cpl: usd2(s.spendN / s.leadsN), ctr: s.ctr,
+      weeks: s.weeks.map((w) => 'width: 36px; border-radius: 6px 6px 0 0; height: ' + Math.round(w / wmax * 52) + 'px; background: ' + accent) } : { weeks: [] };
+    const badge = (daily) => 'flex: none; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 7px; margin-top: 1px; ' + (daily ? 'background: #EDEEF0; color: #26272B' : 'background: #FCE8E8; color: #A11B20');
+    const act = [
+      { p: 'all', daily: true, text: 'Reviewed budgets, bids, search terms and ad performance on Google, Meta and TikTok', when: 'Today, 7:18 AM' },
+      { p: 'google', daily: false, text: 'Blocked 6 irrelevant searches (like "roofing jobs") to focus budget on homeowners', when: 'Yesterday, 2:40 PM' },
+      { p: 'all', daily: true, text: 'Shifted $20/day to the best-performing Google campaign and paused 2 underperforming keywords', when: 'Yesterday, 7:05 AM' },
+      { p: 'meta', daily: false, text: 'Refreshed 2 Facebook ads with new before/after photos', when: 'Nov 24' },
+      { p: 'tiktok', daily: false, text: 'Launched 3 new video hooks for the TikTok test', when: 'Nov 23' }
+    ];
+    const activity = act.filter((a) => a.p === 'all' || sel.includes(a.p)).map((a) => ({ text: a.text, when: a.when, badge: a.daily ? 'Daily optimization' : 'Optimization', badgeStyle: badge(a.daily) }));
+    const chip = (bg, fg) => 'flex: none; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; background: ' + bg + '; color: ' + fg;
+    const alerts = [
+      { title: 'Form tracking interruption', detail: 'Detected automatically, fixed by our team in 38 minutes. No leads were lost; all 14 reached your CRM.', when: 'Nov 21, 2:05 PM', status: 'Resolved', chip: chip('#E7F5EC', '#15803D') },
+      { title: 'Two ads paused by Meta review', detail: 'We adjusted the wording and both ads were approved again the same day.', when: 'Nov 12, 10:40 AM', status: 'Resolved', chip: chip('#E7F5EC', '#15803D') },
+      { title: 'Monthly budget at 79%', detail: 'On pace for the month. We keep monitoring daily.', when: 'Today, 6:12 AM', status: 'Watching', chip: chip('#EDEEF0', '#3E4047') }
+    ];
+    const requests = [
+      { text: 'Pause ads in Humble for 2 weeks (crew booked)', when: 'Nov 18', status: 'Done', chip: chip('#E7F5EC', '#15803D') },
+      { text: 'Holiday promo: 10% off gutter guards', when: 'Nov 24', status: 'In progress', chip: chip('#EDEEF0', '#3E4047') }
+    ].concat(this.state.req === 'sent' ? [{ text: 'New request: ' + { promo: 'run a new promotion', pause: 'pause a service or area', budget: 'change my budget', location: 'add a new location', other: 'something else' }[this.state.reqType], when: 'Just now', status: 'Received', chip: chip('#FCE8E8', '#A11B20') }] : []);
+    const simV = this.state.sim;
+    const lo = Math.round(simV / 46), hi = Math.round(simV / 34);
+    const since = [
+      { label: 'Leads per month', before: '176', after: '421', change: '▲ 139% since March', series: [176, 205, 238, 262, 301, 344, 380, 421], show: true },
+      { label: 'Cost per lead', before: '$48.10', after: '$31.20', change: '▼ 35% since March', series: [48.1, 45.2, 41.8, 38.9, 36.4, 34.1, 32.6, 31.2], show: true },
+      { label: 'Jobs won per month', before: '9', after: '38', change: '▲ 322% since March', series: [9, 13, 17, 21, 25, 29, 33, 38], show: crm }
+    ].filter((x) => x.show).map((x) => { const mx = Math.max(...x.series); return Object.assign({}, x, { bars: x.series.map((v, i) => 'flex: 1 1 0; border-radius: 3px 3px 0 0; height: ' + Math.round(v / mx * 40) + 'px; background: ' + (i === x.series.length - 1 ? accent : '#C9CBD1')) }); });
+    const navItems = ['Overview', 'Top ads', 'Performance', 'Leads by area', 'Optimizations', 'Approvals', 'Requests', 'Reports', 'WhatsApp assistant', 'Settings & access'];
+    const nav = navItems.filter((n) => crm || n !== 'Leads by area').map((label, i) => ({ label,
+      style: 'display: flex; align-items: center; min-height: 42px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: ' + (i === 0 ? '600; color: #26272B; background: #F1F1F3; box-shadow: inset 3px 0 0 ' + accent : '500; color: #3E4047; background: transparent') }));
+    const pill = (on) => 'min-height: 40px; padding: 0 14px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font: 600 13px Inter, sans-serif; ' + (on ? 'border: 1px solid #26272B; background: #26272B; color: #FFFFFF' : 'border: 1px solid #C9CBD1; background: #FFFFFF; color: #3E4047');
+    const platformBtns = ['all'].concat(avail).map((id) => ({ label: id === 'all' ? 'All' : PN[id].replace(' Ads', ''), pressed: platform === id ? 'true' : 'false', style: pill(platform === id),
+      dot: id === 'all' ? 'display: none' : 'width: 8px; height: 8px; border-radius: 50%; background: ' + (platform === id ? '#FFFFFF' : PC[id]), pick: () => this.setState({ platform: id, ad: null }) }));
+    const rangeBtns = [['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'This month'], ['custom', 'Custom']].map(([id, label]) => ({ label, pressed: range === id ? 'true' : 'false', style: pill(range === id), pick: () => this.setState({ range: id }) }));
+    const compareBtns = [[false, 'Off'], [true, 'Previous period']].map(([v, label]) => ({ label, pressed: compare === v ? 'true' : 'false', style: pill(compare === v), pick: () => this.setState({ compare: v }) }));
+    const locBtns = Object.keys(LOC).map((id) => ({ label: LOC[id].name, pressed: loc === id ? 'true' : 'false', style: pill(loc === id), pick: () => this.setState({ loc: id }) }));
+    const [daily, changes] = d.opt;
+    const hex = accent.replace('#', '');
+    return {
+      accent, accentSoft: 'rgba(' + parseInt(hex.slice(0, 2), 16) + ',' + parseInt(hex.slice(2, 4), 16) + ',' + parseInt(hex.slice(4, 6), 16) + ',0.16)',
+      crm, multi, nav, platformBtns, rangeBtns, compareBtns, locBtns, isCustom: range === 'custom', compareOn: compare, noop: () => {},
+      platformName: PN[platform], locName: LOC[loc].name, rangeLabel: d.label, prevLabel: d.prev, compareText: compare ? ' · compared with ' + d.prev : '',
+      valueRevenue: usd(cur.revenue), valueRoas: cur.spend ? '$' + (cur.revenue / cur.spend).toFixed(2) : '$0', valueJobs: String(cur.jobs),
+      optTitle: (daily + changes) + ' optimizations ' + (range === 'yesterday' ? 'yesterday' : range === 'week' ? 'in the last 7 days' : 'this month') + ', your account is improved every day',
+      optDetail: daily + ' daily optimization review' + (daily > 1 ? 's' : '') + ' + ' + changes + ' targeted change' + (changes > 1 ? 's' : '') + ' · last one today at 7:18 AM',
+      kpis, since, days, ticks: d.ticks, chartAria: 'Bar chart of leads per day for ' + PN[platform] + ', ' + d.label + (compare ? ', compared with ' + d.prev : ''),
+      ads, adOpen: !!s, sel: selAd, closeAd: () => this.setState({ ad: null }),
+      funnel, channels, activity, alerts, requests,
+      simValue: String(simV), simAmount: usd(simV), onSim: (e) => this.setState({ sim: Number(e.target.value) }),
+      simLeads: simV ? lo + '–' + hi + ' leads' : '0 leads', simNote: simV ? 'At an estimated $34–$46 per extra lead. Stays within a new limit you approve.' : 'Move the slider to see an estimate.',
+      requestBudget: () => this.setState({ req: 'open', reqType: 'budget' }),
+      reqForm: this.state.req === 'open', reqClosed: this.state.req !== 'open', reqSent: this.state.req === 'sent', reqType: this.state.reqType,
+      onReqType: (e) => this.setState({ reqType: e.target.value }), openReq: () => this.setState({ req: 'open' }), cancelReq: () => this.setState({ req: 'closed' }), sendReq: () => this.setState({ req: 'sent' }),
+      csat: [1, 2, 3, 4, 5].map((n) => ({ n: String(n), aria: 'Rate ' + n + ' out of 5', pick: () => this.setState({ csat: n }) })),
+      csatOpen: this.state.csat === null, csatDone: this.state.csat !== null, csatScore: String(this.state.csat || '')
+    };
+  }
+}
+</script>
+</body>
+</html>

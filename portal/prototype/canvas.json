@@ -1,0 +1,34 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-26T15:40:00Z"},
+  "title": "Astoundz Client Portal",
+  "launch": {"view": "canvas", "page": "all"},
+  "pages": [{"id": "all", "name": "Todas as telas"}],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 4700, "title": "1. Portal do cliente - visão geral (com CRM)", "expand": "fill", "is_interactive": true, "page": "all"},
+    "ReviewMainNoCRM.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 4300, "title": "2. Portal do cliente - sem CRM (indicadores sem dados escondidos) + anúncio aberto", "page": "all"},
+    "Mobile.dc.html": {"x": 3040, "y": 0, "w": 390, "h": 2760, "title": "3. Portal do cliente - celular", "page": "all"},
+    "ReviewLogin.dc.html": {"x": 0, "y": 5200, "w": 1440, "h": 6700, "title": "4. Login - todos os 7 estados", "page": "all"},
+    "ReviewClientTabs.dc.html": {"x": 1520, "y": 5200, "w": 1440, "h": 7500, "title": "5. Ficha do cliente (gestor) - todas as 6 abas", "page": "all"},
+    "ReviewWizard.dc.html": {"x": 3040, "y": 5200, "w": 1440, "h": 6300, "title": "6. Cadastro de cliente novo - todas as 6 etapas", "page": "all"},
+    "AdminHome.dc.html": {"x": 0, "y": 13100, "w": 1440, "h": 1900, "title": "7. Painel do gestor", "expand": "fill", "is_interactive": true, "page": "all"},
+    "ChangeHistory.dc.html": {"x": 1520, "y": 13100, "w": 1440, "h": 1500, "title": "8. Histórico de alterações", "expand": "fill", "is_interactive": true, "page": "all"},
+    "AdminSettings.dc.html": {"x": 3040, "y": 13100, "w": 1440, "h": 1500, "title": "9. Configurações da agência (cofre de credenciais)", "expand": "fill", "is_interactive": true, "page": "all"},
+    "Admin.dc.html": {"x": 4560, "y": 13100, "w": 1440, "h": 1900, "title": "10. Gerenciador de acessos (agência)", "expand": "fill", "is_interactive": true, "page": "all"},
+    "Settings.dc.html": {"x": 6080, "y": 13100, "w": 1440, "h": 2000, "title": "11. Configurações do cliente (notificações, equipe, segurança)", "expand": "fill", "is_interactive": true, "page": "all"},
+    "Login.dc.html": {"x": 0, "y": 15500, "w": 1440, "h": 900, "title": "Componente: login (interativo)", "expand": "fill", "is_interactive": true, "page": "all"},
+    "AdminClient.dc.html": {"x": 1520, "y": 15500, "w": 1440, "h": 1700, "title": "Componente: ficha do cliente (interativo)", "expand": "fill", "is_interactive": true, "page": "all"},
+    "AdminNewClient.dc.html": {"x": 3040, "y": 15500, "w": 1440, "h": 1200, "title": "Componente: cadastro (interativo)", "expand": "fill", "is_interactive": true, "page": "all"}
+  },
+  "order": ["Main.dc.html", "ReviewMainNoCRM.dc.html", "Mobile.dc.html", "ReviewLogin.dc.html", "ReviewClientTabs.dc.html", "ReviewWizard.dc.html", "AdminHome.dc.html", "ChangeHistory.dc.html", "AdminSettings.dc.html", "Admin.dc.html", "Settings.dc.html", "Login.dc.html", "AdminClient.dc.html", "AdminNewClient.dc.html"],
+  "notes": {
+    "tA": {"x": 0, "y": -300, "text": "Portal do cliente", "kind": "title1", "maxW": 3430, "page": "all"},
+    "tB": {"x": 0, "y": 4900, "text": "Todos os estados: login, ficha do cliente, cadastro", "kind": "title1", "maxW": 4480, "page": "all"},
+    "tC": {"x": 0, "y": 12800, "text": "Gestão da agência", "kind": "title1", "maxW": 7520, "page": "all"},
+    "tD": {"x": 0, "y": 15200, "text": "Componentes interativos (use o Play)", "kind": "title1", "maxW": 4480, "page": "all"},
+    "about": {"x": 3520, "y": 0, "w": 400, "text": "Dados fictícios (cliente inventado). No portal real cada número vem do Google, Meta, TikTok e do CRM, sincronizados todo dia. Indicador sem dados fica escondido: compare as telas 1 e 2.", "fill": "orange", "size": "s", "page": "all"},
+    "access": {"x": 4560, "y": 15500, "w": 400, "text": "Login: Supabase (senha, link por e-mail, recuperação de senha, convites, verificação em 2 etapas). Ações de administrador rodam no servidor; a chave mestra nunca vai ao navegador.", "fill": "blue", "size": "s", "page": "all"},
+    "secrets": {"x": 4560, "y": 16200, "w": 400, "text": "Chaves de API: login oficial da plataforma (OAuth) sempre que possível. Chaves coladas ficam criptografadas no servidor, aparecem mascaradas, nunca voltam ao navegador e toda mudança vai para a auditoria.", "fill": "blue", "size": "s", "page": "all"}
+  },
+  "designSystems": []
+}

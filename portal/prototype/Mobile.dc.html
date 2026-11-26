@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client portal on mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F8}
+a{color:#1F5F8B}a:hover{color:#14213D}
+</style>
+</helmet>
+<div style="width: 390px; height: 2760px; box-sizing: border-box; background: #F4F5F8; font-family: Inter, system-ui, sans-serif; color: #14213D; display: flex; flex-direction: column">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E2E3E6; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto; display: block">
+    <button type="button" aria-label="Open menu" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #F1F1F3; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26272B" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </button>
+  </header>
+
+  <div style="padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #5B6170">Good morning, Mark</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">Bayou City Roofing</h1>
+      <span style="font-size: 12px; color: #5B6170">Updated today 6:12 AM CT</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div role="group" aria-label="Platform" style="display: flex; gap: 6px; overflow-x: auto">
+        <button type="button" aria-pressed="true" style="flex: none; min-height: 40px; padding: 0 14px; border: 1px solid #14213D; border-radius: 999px; background: #26272B; color: #FFFFFF; font: 600 13px Inter, sans-serif">All</button>
+        <button type="button" aria-pressed="false" style="flex: none; min-height: 40px; padding: 0 14px; border: 1px solid #C5CBD6; border-radius: 999px; background: #FFFFFF; color: #3D4452; font: 600 13px Inter, sans-serif">Google</button>
+        <button type="button" aria-pressed="false" style="flex: none; min-height: 40px; padding: 0 14px; border: 1px solid #C5CBD6; border-radius: 999px; background: #FFFFFF; color: #3D4452; font: 600 13px Inter, sans-serif">Meta</button>
+        <button type="button" aria-pressed="false" style="flex: none; min-height: 40px; padding: 0 14px; border: 1px solid #C5CBD6; border-radius: 999px; background: #FFFFFF; color: #3D4452; font: 600 13px Inter, sans-serif">TikTok</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button type="button" aria-label="Date range: This month" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border: 1px solid #C5CBD6; border-radius: 10px; background: #FFFFFF; color: #14213D; font: 600 13px Inter, sans-serif">This month
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3D4452" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
+        </button>
+        <button type="button" aria-label="Compare: vs Oct 1 to 25" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border: 1px solid #C5CBD6; border-radius: 10px; background: #FFFFFF; color: #14213D; font: 600 13px Inter, sans-serif">vs Oct 1–25
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3D4452" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+      <span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #E7F5EC; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+      </span>
+      <span style="font-size: 14px; line-height: 1.4"><strong>41 optimizations this month.</strong> 25 daily optimization reviews + 16 targeted changes.</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: #5B6170; font-weight: 500">{{k.label}}</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">{{k.value}}</span>
+          <span style="{{k.noteStyle}}">{{k.note}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <section aria-labelledby="m-ads" style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="m-ads" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px">Top performing ads</h2>
+      <sc-for list="{{ads}}" as="ad" hint-placeholder-count="3">
+        <div style="display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #EEF0F4">
+          <div aria-hidden="true" style="flex: none; width: 72px; height: 72px; border-radius: 10px; background: {{ad.bg}}; display: flex; align-items: center; justify-content: center">
+            <svg width="36" height="26" viewBox="0 0 44 30" fill="none" stroke="{{ad.stroke}}" stroke-width="2.2" stroke-linejoin="round"><path d="M4 16 22 4l18 12"></path><path d="M9 13v13h26V13"></path><path d="M19 26v-7h6v7"></path></svg>
+          </div>
+          <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 12px; color: #5B6170">#{{ad.rank}} · {{ad.platform}} · {{ad.format}}</span>
+            <span style="font-size: 14px; font-weight: 600; line-height: 1.3">{{ad.name}}</span>
+            <span style="font-size: 13px; color: #3D4452"><strong>{{ad.leads}}</strong> leads · {{ad.cpl}} each</span>
+          </div>
+        </div>
+      </sc-for>
+      <a href="#" style="font-size: 13px; font-weight: 600">See all ads</a>
+    </section>
+
+    <section aria-labelledby="m-budget" style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 id="m-budget" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px">Budget</h2>
+        <span style="font-size: 12px; font-weight: 600; color: #15803D; background: #E7F5EC; border-radius: 999px; padding: 4px 10px">On pace</span>
+      </div>
+      <span style="font-size: 14px"><strong>$11,840</strong> of $15,000 plan</span>
+      <div style="height: 12px; background: #EEF0F4; border-radius: 999px"><div style="width: 79%; height: 12px; background: {{accent}}; border-radius: 999px"></div></div>
+      <span style="font-size: 12px; color: #5B6170">Forecast $14,650 · never above your $15,500 limit</span>
+    </section>
+
+    <section aria-labelledby="m-approve" style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 id="m-approve" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px">Waiting for your OK</h2>
+        <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #14213D; border-radius: 999px; padding: 3px 9px">2</span>
+      </div>
+      <span style="font-weight: 600; font-size: 14px">Google Search budget $300 → $360/day</span>
+      <span style="font-size: 13px; color: #3D4452; line-height: 1.45">Leads cost $26.57, below your $40 target. Stays within your monthly limit.</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button type="button" style="min-height: 44px; border: 0; border-radius: 10px; background: #14213D; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Approve</button>
+        <button type="button" style="min-height: 44px; border: 1px solid #C5CBD6; border-radius: 10px; background: #FFFFFF; color: #14213D; font: 600 14px Inter, sans-serif; cursor: pointer">Talk to Jessica</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="m-channels" style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+      <h2 id="m-channels" style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 17px">By channel</h2>
+      <sc-for list="{{channels}}" as="c" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EEF0F4">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14px">{{c.name}}</span><span style="font-size: 12px; color: #5B6170">{{c.spend}} invested</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px; text-align: right"><span style="font-weight: 600; font-size: 14px">{{c.leads}} leads</span><span style="{{c.deltaStyle}}">{{c.delta}}</span></div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="m-activity" style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="m-activity" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px">Optimizations by your team</h2>
+      <sc-for list="{{activity}}" as="a" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="{{a.badgeStyle}}">{{a.badge}}</span>
+          <span style="font-size: 14px; line-height: 1.4">{{a.text}}</span>
+          <span style="font-size: 12px; color: #5B6170">{{a.when}}</span>
+        </div>
+      </sc-for>
+      <a href="#" style="font-size: 13px; font-weight: 600">Full log</a>
+    </section>
+
+    <section aria-labelledby="m-monitor" style="background: #FFFFFF; border: 1px solid #DDE1E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <h2 id="m-monitor" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px">Monitoring log</h2>
+      <div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14px">Form tracking interruption</span><span style="font-size: 13px; color: #3D4452; line-height: 1.4">Fixed in 38 minutes. No leads were lost.</span><span style="font-size: 12px; color: #5B6170">Nov 21</span></div>
+        <span style="flex: none; font-size: 12px; font-weight: 600; color: #15803D; background: #E7F5EC; border-radius: 999px; padding: 4px 10px">Resolved</span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <a href="#" style="min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #0F7A6E; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none">Ask the WhatsApp assistant</a>
+      <a href="#" style="min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid #C5CBD6; background: #FFFFFF; color: #14213D; font-weight: 600; font-size: 15px; text-decoration: none">Book a call with Jessica</a>
+    </div>
+
+    <span style="font-size: 11px; color: #5B6170; line-height: 1.5">Platform-reported numbers; jobs and revenue from your CRM. Sample data and placeholder thumbnails for layout review.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D3262C","options":["#D3262C","#26272B","#1F7A8C"]},"$preview":{"width":390,"height":2760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#D3262C';
+    const up = 'font-size: 12px; font-weight: 600; color: #15803D';
+    const badge = (daily) => 'align-self: flex-start; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 7px; ' +
+      (daily ? 'background: #E3F1F4; color: #155E6C' : 'background: #FDEBE4; color: #9A3412');
+    return {
+      accent,
+      kpis: [
+        { label: 'Leads', value: '412', note: '▲ 18.1% vs Oct 1–25', noteStyle: up },
+        { label: 'Cost per lead', value: '$28.74', note: '▼ 9.1% vs Oct 1–25', noteStyle: up },
+        { label: 'Jobs won', value: '41', note: '▲ 24.2% vs Oct 1–25', noteStyle: up },
+        { label: 'Revenue', value: '$184,200', note: '$15.56 back per $1', noteStyle: up }
+      ],
+      ads: [
+        { rank: 1, platform: 'Google', format: 'Search ad', name: 'Roof Repair Houston: Free Inspection', leads: '142', cpl: '$25.42', bg: '#E8EEF8', stroke: '#2F6FD6' },
+        { rank: 2, platform: 'Google', format: 'PMax', name: 'Free inspection offer (image set)', leads: '74', cpl: '$27.70', bg: '#DDEFF2', stroke: '#1F7A8C' },
+        { rank: 3, platform: 'Meta', format: 'Reel 9:16', name: 'Before/after: storm-damaged roof fixed in 1 day', leads: '61', cpl: '$28.20', bg: '#E9E4FA', stroke: '#6A4FD6' }
+      ],
+      channels: [
+        { name: 'Google Ads', spend: '$7,120', leads: '268', delta: '▲ 18.6%', deltaStyle: up },
+        { name: 'Meta Ads', spend: '$3,980', leads: '128', delta: '▲ 4.1%', deltaStyle: up },
+        { name: 'TikTok (test)', spend: '$740', leads: '16', delta: 'New this period', deltaStyle: 'font-size: 12px; color: #5B6170' }
+      ],
+      activity: [
+        { badge: 'Daily optimization', badgeStyle: badge(true), text: 'Reviewed budgets, bids, search terms and ad performance on all platforms', when: 'Today, 7:18 AM' },
+        { badge: 'Optimization', badgeStyle: badge(false), text: 'Blocked 6 irrelevant searches to focus budget on homeowners', when: 'Yesterday, 2:40 PM' },
+        { badge: 'Daily optimization', badgeStyle: badge(true), text: 'Shifted $20/day to the best-performing Google campaign', when: 'Yesterday, 7:05 AM' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

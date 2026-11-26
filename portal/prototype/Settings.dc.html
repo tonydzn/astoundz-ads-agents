@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client settings and access</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B21E24}a:hover{color:#26272B}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F6; font-family: Inter, system-ui, sans-serif; color: #26272B">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E2E3E6; padding: 14px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap"><img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto"><span style="font-size: 14px; color: #5F6168">Bayou City Roofing · Settings &amp; access</span></div>
+    <a href="#" style="font-size: 14px; font-weight: 600">← Back to overview</a>
+  </header>
+
+  <main style="max-width: 1180px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 40px) 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px">Settings &amp; access</h1>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <section aria-labelledby="notif-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 6px">
+        <h2 id="notif-h" style="margin: 0 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Your notifications</h2>
+        <span style="font-size: 13px; color: #5F6168; margin-bottom: 8px">Only for you, Mark. Each person on your team sets their own.</span>
+        <sc-for list="{{notifs}}" as="n" hint-placeholder-count="6">
+          <div style="display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EFEFF1">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{n.label}}</span><span style="font-size: 12px; color: #5F6168">{{n.hint}}</span></div>
+            <button type="button" role="switch" aria-checked="{{n.checked}}" aria-label="{{n.label}}" onClick="{{n.toggle}}" style="{{n.track}}"><span aria-hidden="true" style="{{n.knob}}"></span></button>
+          </div>
+        </sc-for>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-top: 10px">
+          <label for="quiet" style="font-size: 14px; font-weight: 600">Recap time</label>
+          <select id="quiet" value="8" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px; font: 500 14px Inter, sans-serif; background: #FFFFFF"><option value="7">7:00 AM</option><option value="8">8:00 AM</option><option value="9">9:00 AM</option></select>
+          <span style="font-size: 12px; color: #5F6168">Central Time</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="sec-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Security</h2>
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EFEFF1">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">2-step verification</span><span style="font-size: 12px; color: #5F6168">Authenticator app · 6 recovery codes left</span></div>
+          <span style="font-size: 12px; font-weight: 600; color: #15803D; background: #E7F5EC; border-radius: 999px; padding: 4px 10px">On</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EFEFF1">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Require 2-step for everyone on my team</span><span style="font-size: 12px; color: #5F6168">Recommended for anyone who can approve changes</span></div>
+          <button type="button" role="switch" aria-checked="{{req2faChecked}}" aria-label="Require 2-step for everyone" onClick="{{toggle2fa}}" style="{{req2faTrack}}"><span aria-hidden="true" style="{{req2faKnob}}"></span></button>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">Change password</button><button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">New recovery codes</button></div>
+        <span style="font-size: 13px; font-weight: 600; padding-top: 6px">Where you're signed in</span>
+        <sc-for list="{{sessions}}" as="s" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #EFEFF1">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">{{s.device}}</span><span style="font-size: 12px; color: #5F6168">{{s.where}}</span></div>
+            <span style="{{s.actionStyle}}">{{s.action}}</span>
+          </div>
+        </sc-for>
+        <button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #26272B; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Sign out of all other devices</button>
+      </section>
+    </div>
+
+    <section aria-labelledby="team-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap">
+        <h2 id="team-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Team &amp; access</h2>
+        <span style="font-size: 13px; color: #5F6168">You're an <strong>Owner</strong>: you can invite people and choose what they see.</span>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="text-align: left; color: #5F6168; font-size: 12px">
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Person</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Role</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Locations</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Sees money</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">2-step</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Last active</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600">Access ends</th>
+            <th scope="col" style="padding: 10px 8px; border-bottom: 1px solid #E2E3E6; font-weight: 600"><span style="position: absolute; left: -9999px">Actions</span></th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{people}}" as="p" hint-placeholder-count="4">
+              <tr>
+                <th scope="row" style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: left; font-weight: 500"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{p.name}}</span><span style="font-size: 12px; color: #5F6168">{{p.email}}</span></span></th>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1"><span style="{{p.roleStyle}}">{{p.role}}</span></td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1">{{p.locs}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1">{{p.money}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1">{{p.mfa}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; color: #3E4047">{{p.last}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; color: #3E4047">{{p.ends}}</td>
+                <td style="padding: 12px 8px; border-bottom: 1px solid #EFEFF1; text-align: right"><button type="button" aria-label="{{p.editLabel}}" style="min-height: 36px; padding: 0 12px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 13px Inter, sans-serif; color: #26272B; cursor: pointer">{{p.actionText}}</button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="background: #F5F5F6; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 15px; font-weight: 700">Invite someone</span>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end">
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="inv-email" style="font-size: 13px; font-weight: 600">Email</label><input id="inv-email" type="email" placeholder="name@company.com" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 500 14px Inter, sans-serif; background: #FFFFFF"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="inv-role" style="font-size: 13px; font-weight: 600">Role</label><select id="inv-role" value="{{invRole}}" onChange="{{onInvRole}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif; background: #FFFFFF"><option value="approver">Approver</option><option value="viewer">Viewer</option><option value="reports">Reports only</option><option value="owner">Owner</option></select></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="inv-loc" style="font-size: 13px; font-weight: 600">Locations</label><select id="inv-loc" value="all" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif; background: #FFFFFF"><option value="all">All locations</option><option value="katy">Katy only</option><option value="sugarland">Sugar Land only</option></select></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="inv-end" style="font-size: 13px; font-weight: 600">Access ends (optional)</label><input id="inv-end" type="date" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 12px; font: 500 14px Inter, sans-serif; background: #FFFFFF"></div>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 32px"><input type="checkbox" checked onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: {{accent}}">Can see spend, revenue and cost figures</label>
+        <span style="font-size: 13px; color: #3E4047">{{roleHelp}}</span>
+        <button type="button" onClick="{{sendInvite}}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Send invite</button>
+        <sc-if value="{{invited}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; font-weight: 600; color: #15803D">Invite sent. The link expires in 7 days. Your account manager is notified.</span></sc-if>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px">
+        <sc-for list="{{roles}}" as="r" hint-placeholder-count="4">
+          <div style="border: 1px solid #E2E3E6; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 14px">{{r.name}}</span><span style="font-size: 13px; color: #3E4047; line-height: 1.45">{{r.desc}}</span></div>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <section aria-labelledby="log-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="log-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Access history</h2>
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="5">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EFEFF1"><span style="font-size: 14px">{{l.what}}</span><span style="flex: none; font-size: 12px; color: #5F6168">{{l.when}}</span></div>
+        </sc-for>
+      </section>
+      <section aria-labelledby="data-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="data-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Your data</h2>
+        <p style="margin: 0; font-size: 14px; color: #3E4047; line-height: 1.5">Download everything in your portal: results, optimization log, approvals, requests and WhatsApp conversations.</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">Export (CSV)</button><button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; color: #26272B; font: 600 14px Inter, sans-serif; cursor: pointer">Download all reports (PDF)</button></div>
+        <span style="font-size: 12px; color: #5F6168; line-height: 1.5">Lead names, emails and phone numbers never appear in the portal. They stay in your CRM.</span>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D3262C","options":["#D3262C","#26272B","#1F7A8C"]},"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { n: { daily: true, weekly: true, monthly: true, approvals: true, monitor: false, requests: true }, req2fa: true, invRole: 'approver', invited: false }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#D3262C';
+    const sw = (on) => ({ track: 'flex: none; position: relative; width: 52px; height: 30px; border: 0; border-radius: 999px; cursor: pointer; padding: 0; background: ' + (on ? accent : '#C9CBD1'),
+      knob: 'position: absolute; top: 3px; left: ' + (on ? '25px' : '3px') + '; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.25)' });
+    const defs = [['daily', 'Daily recap on WhatsApp', "Yesterday's results every morning"], ['weekly', 'Weekly summary by email', 'Mondays at 8:00 AM'], ['monthly', 'Monthly report by email', 'PDF on the 3rd of each month'],
+      ['approvals', 'Approval requests', 'WhatsApp and email when something needs your OK'], ['requests', 'Updates on my requests', 'When Jessica starts or finishes a request'], ['monitor', 'Monitoring updates', 'Issues we found and fixed (also in the portal log)']];
+    const notifs = defs.map(([id, label, hint]) => { const on = this.state.n[id]; const s = sw(on); return { label, hint, checked: on ? 'true' : 'false', track: s.track, knob: s.knob,
+      toggle: () => this.setState({ n: Object.assign({}, this.state.n, { [id]: !on }) }) }; });
+    const r2 = sw(this.state.req2fa);
+    const chip = (bg, fg) => 'display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: ' + bg + '; color: ' + fg;
+    const people = [
+      { name: 'Mark Ellison (you)', email: 'mark@bayoucityroofing.com', role: 'Owner', roleStyle: chip('#26272B', '#FFFFFF'), locs: 'All', money: 'Yes', mfa: 'On', last: 'Now', ends: '—', actionText: 'Edit', editLabel: 'Edit Mark Ellison' },
+      { name: 'Lisa Tran', email: 'lisa@bayoucityroofing.com', role: 'Approver', roleStyle: chip('#FCE8E8', '#A11B20'), locs: 'All', money: 'Yes', mfa: 'On', last: 'Yesterday', ends: '—', actionText: 'Edit', editLabel: 'Edit Lisa Tran' },
+      { name: 'Carlos Ruiz', email: 'carlos@bayoucityroofing.com', role: 'Viewer', roleStyle: chip('#EDEEF0', '#26272B'), locs: 'Katy', money: 'No', mfa: 'Off', last: 'Nov 20', ends: '—', actionText: 'Edit', editLabel: 'Edit Carlos Ruiz' },
+      { name: 'Dana Brooks (CPA)', email: 'dana@brookscpa.com', role: 'Reports only', roleStyle: chip('#EDEEF0', '#26272B'), locs: 'All', money: 'Yes', mfa: 'On', last: 'Nov 3', ends: 'Dec 31, 2026', actionText: 'Edit', editLabel: 'Edit Dana Brooks' },
+      { name: 'ops@bayoucityroofing.com', email: 'Invite sent Nov 24 · expires Dec 1', role: 'Viewer', roleStyle: chip('#EDEEF0', '#26272B'), locs: 'All', money: 'No', mfa: '—', last: 'Pending', ends: '—', actionText: 'Resend', editLabel: 'Resend invite to ops' }
+    ];
+    const help = { approver: 'Approvers see everything and can approve or reject changes your team proposes.', viewer: "Viewers see results and the optimization log, but can't approve or invite.", reports: 'Reports only: can download PDF reports. Good for accountants and partners.', owner: 'Owners can do everything, including managing your team and security settings.' };
+    return {
+      accent, noop: () => {}, notifs, sessions: [
+        { device: 'Chrome on MacBook (this device)', where: 'Houston, TX · now', action: 'This device', actionStyle: 'flex: none; font-size: 12px; color: #5F6168' },
+        { device: 'Safari on iPhone', where: 'Houston, TX · 2 hours ago', action: 'Sign out', actionStyle: 'flex: none; font-size: 13px; font-weight: 600; color: #B21E24' },
+        { device: 'Edge on Windows', where: 'Katy, TX · Nov 21', action: 'Sign out', actionStyle: 'flex: none; font-size: 13px; font-weight: 600; color: #B21E24' }
+      ],
+      req2faChecked: this.state.req2fa ? 'true' : 'false', req2faTrack: r2.track, req2faKnob: r2.knob, toggle2fa: () => this.setState({ req2fa: !this.state.req2fa }),
+      people, invRole: this.state.invRole, onInvRole: (e) => this.setState({ invRole: e.target.value }), roleHelp: help[this.state.invRole],
+      sendInvite: () => this.setState({ invited: true }), invited: this.state.invited,
+      roles: [
+        { name: 'Owner', desc: 'Everything, plus team, roles and security. At least one per company.' },
+        { name: 'Approver', desc: 'Sees everything and approves or rejects proposed changes.' },
+        { name: 'Viewer', desc: 'Sees results and activity. No approvals, no invites.' },
+        { name: 'Reports only', desc: 'Downloads PDF reports. Ideal for accountants. Can expire on a date.' }
+      ],
+      log: [
+        { what: 'Lisa Tran approved: Google Search budget $300 → $360/day', when: 'Today, 9:02 AM' },
+        { what: 'Mark Ellison invited ops@bayoucityroofing.com as Viewer', when: 'Nov 24' },
+        { what: 'Carlos Ruiz signed in from a new device (Katy, TX)', when: 'Nov 20' },
+        { what: 'Jessica Morales (Astoundz) changed Carlos Ruiz to Katy only', when: 'Nov 14' },
+        { what: 'Dana Brooks downloaded the October report', when: 'Nov 3' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

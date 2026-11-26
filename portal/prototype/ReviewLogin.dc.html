@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Login, all states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E9EC}
+</style>
+</helmet>
+<div style="width: 1440px; display: flex; flex-direction: column; gap: 0; font-family: Inter, system-ui, sans-serif; background: #E9E9EC">
+  <sc-for list="{{states}}" as="s" hint-placeholder-count="7">
+    <div style="display: flex; flex-direction: column">
+      <div style="height: 48px; display: flex; align-items: center; padding: 0 20px; background: #D3262C; color: #FFFFFF; font-weight: 700; font-size: 16px">{{s.label}}</div>
+      <div style="height: 900px; overflow: hidden; position: relative">
+        <dc-import name="Login" initial-step="{{s.id}}" hint-size="1440px,900px"></dc-import>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { states: [
+      { id: 'signin', label: '4.1 Entrar (senha ou link por e-mail)' },
+      { id: 'forgot', label: '4.2 Esqueci a senha' },
+      { id: 'sent', label: '4.3 E-mail enviado' },
+      { id: 'reset', label: '4.4 Nova senha' },
+      { id: 'mfa', label: '4.5 Código de verificação (2 etapas)' },
+      { id: 'invite', label: '4.6 Aceitar convite' },
+      { id: 'mfasetup', label: '4.7 Ativar verificação em 2 etapas (primeiro acesso)' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

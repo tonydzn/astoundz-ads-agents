@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agency settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B21E24}a:hover{color:#26272B}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F6; font-family: Inter, system-ui, sans-serif; color: #26272B">
+  <header style="background: #26272B; color: #FFFFFF; padding: 12px clamp(16px, 3vw, 40px); display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: space-between">
+    <div style="display: flex; gap: 14px; align-items: center"><span style="background: #FFFFFF; border-radius: 8px; padding: 6px 10px; display: flex"><img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 120px; height: auto"></span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">Agency settings</span></div>
+    <span style="font-size: 12px; font-weight: 600; background: #D3262C; border-radius: 999px; padding: 3px 10px">Super admin only</span>
+  </header>
+  <main style="max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <section aria-labelledby="vault-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap"><h2 id="vault-h" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Credentials vault</h2><span style="font-size: 12px; color: #5F6168">Write-only · encrypted on the server · never shown again after saving</span></div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="text-align: left; color: #5F6168; font-size: 12px"><th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Credential</th><th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Used by</th><th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Value</th><th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Status</th><th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Last rotated</th><th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6"><span style="position: absolute; left: -9999px">Actions</span></th></tr></thead>
+          <tbody><sc-for list="{{creds}}" as="c" hint-placeholder-count="9"><tr>
+            <th scope="row" style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; text-align: left; font-weight: 600">{{c.name}}</th>
+            <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; color: #3E4047">{{c.used}}</td>
+            <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; font-family: ui-monospace, Menlo, monospace; font-size: 13px">{{c.value}}</td>
+            <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1"><span style="{{c.chip}}">{{c.status}}</span></td>
+            <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; color: #3E4047">{{c.rotated}}</td>
+            <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; text-align: right; white-space: nowrap"><button type="button" style="min-height: 36px; padding: 0 10px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 12px Inter, sans-serif; cursor: pointer">Test</button> <button type="button" style="min-height: 36px; padding: 0 10px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 12px Inter, sans-serif; cursor: pointer">Replace</button></td>
+          </tr></sc-for></tbody>
+        </table>
+      </div>
+      <span style="font-size: 12px; color: #5F6168; line-height: 1.5">Per-client tokens (Meta system user, CRM, WordPress) live on each client's Connections tab. Rotation reminders every 90 days; every view, test and change is in the audit log.</span>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+      <section aria-labelledby="def-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+        <h2 id="def-h" style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 19px">Defaults for new clients</h2>
+        <sc-for list="{{defaults}}" as="d" hint-placeholder-count="7"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EFEFF1"><span style="font-size: 14px">{{d.label}}</span><span style="flex: none; font-size: 14px; font-weight: 600">{{d.value}}</span></div></sc-for>
+        <button type="button" style="align-self: flex-start; margin-top: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Edit defaults</button>
+      </section>
+      <section aria-labelledby="health-h" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+        <h2 id="health-h" style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 19px">System health</h2>
+        <sc-for list="{{health}}" as="h" hint-placeholder-count="7"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EFEFF1; align-items: center"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{h.name}}</span><span style="font-size: 12px; color: #5F6168">{{h.detail}}</span></div><span style="{{h.chip}}">{{h.status}}</span></div></sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = (bg, fg) => 'display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: ' + bg + '; color: ' + fg;
+    const ok = chip('#E7F5EC', '#15803D'), warn = chip('#FFF4E0', '#8A5300');
+    return {
+      creds: [
+        { name: 'Google Ads developer token', used: 'Google Ads MCP, builders', value: '•••• •••• 9fQ2', status: 'Basic access', chip: ok, rotated: 'Mar 2, 2026' },
+        { name: 'Google Ads MCC ID', used: 'All Google clients', value: '412-883-1907', status: 'Valid', chip: ok, rotated: '—' },
+        { name: 'Google OAuth client', used: 'Google Ads, GA4', value: '•••• 3a1e.apps…', status: 'Valid', chip: ok, rotated: 'Mar 2, 2026' },
+        { name: 'Meta app + Business Manager', used: 'Meta clients', value: 'App 8841… · BM 1029…', status: 'Valid', chip: ok, rotated: 'Sep 12, 2026' },
+        { name: 'TikTok developer app', used: 'TikTok clients', value: '•••• •••• b7c0', status: 'Review pending', chip: warn, rotated: 'Nov 20, 2026' },
+        { name: 'Anthropic API key', used: 'WhatsApp assistant', value: 'sk-ant-•••• 4Lq8', status: 'Valid', chip: ok, rotated: 'Oct 1, 2026' },
+        { name: 'Evolution API key', used: 'Alerts + client WhatsApp', value: '•••• •••• 71de', status: 'Valid', chip: ok, rotated: 'Nov 15, 2026' },
+        { name: 'n8n webhook secrets', used: 'Alerts, assistant, leads', value: '3 secrets', status: 'Valid', chip: ok, rotated: 'Nov 15, 2026' },
+        { name: 'SMTP (portal emails)', used: 'Invites, password reset', value: 'smtp.postmarkapp.com · ••••', status: 'Valid', chip: ok, rotated: 'Jul 9, 2026' }
+      ],
+      defaults: [
+        { label: 'Max automatic daily budget change', value: '20%' }, { label: 'Auto-pause at monthly cap', value: '100% (locked)' },
+        { label: 'Alert thresholds', value: 'Catalog v1.2' }, { label: 'WhatsApp assistant for new clients', value: 'Shadow, 14 days' },
+        { label: 'Require 2-step for client Owners/Approvers', value: 'On' }, { label: 'Portal session length', value: '12 hours' },
+        { label: 'Conversation retention', value: '12 months' }
+      ],
+      health: [
+        { name: 'Data sync (n8n workflow 5)', detail: 'Last run 3:00–3:07 AM · 42 clients', status: 'OK', chip: ok },
+        { name: 'Alerts WhatsApp (astoundz-alerts)', detail: 'Connected · 11 messages today', status: 'OK', chip: ok },
+        { name: 'Client WhatsApp (astoundz-clients)', detail: 'Official Cloud API · recap template approved', status: 'OK', chip: ok },
+        { name: 'Client assistant service', detail: 'p95 reply 6.2 s · 0 errors today', status: 'OK', chip: ok },
+        { name: 'Portal', detail: 'portal.astoundz.com · 38 sign-ins today', status: 'OK', chip: ok },
+        { name: 'Backups', detail: 'Supabase + n8n + Evolution · last restore test Nov 3', status: 'OK', chip: ok },
+        { name: 'Meta tokens expiring in 30 days', detail: '3 clients', status: 'Action needed', chip: warn }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

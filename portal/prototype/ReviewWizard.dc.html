@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New client wizard, all steps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E9EC}
+</style>
+</helmet>
+<div style="width: 1440px; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; background: #E9E9EC">
+  <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+    <div style="display: flex; flex-direction: column">
+      <div style="height: 48px; display: flex; align-items: center; padding: 0 20px; background: #D3262C; color: #FFFFFF; font-weight: 700; font-size: 16px">{{s.label}}</div>
+      <div style="height: 1000px; overflow: hidden">
+        <dc-import name="AdminNewClient" initial-step="{{s.n}}" hint-size="1440px,1000px"></dc-import>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { steps: [
+      { n: '1', label: '6.1 Dados do negócio' }, { n: '2', label: '6.2 Verba, limites e metas' }, { n: '3', label: '6.3 Conectar plataformas' },
+      { n: '4', label: '6.4 Pessoas e telefones' }, { n: '5', label: '6.5 Alertas e assistente' }, { n: '6', label: '6.6 Revisão e criação' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

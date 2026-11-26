@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New client wizard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B21E24}a:hover{color:#26272B}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F6; font-family: Inter, system-ui, sans-serif; color: #26272B">
+  <header style="background: #26272B; color: #FFFFFF; padding: 12px clamp(16px, 3vw, 40px); display: flex; gap: 14px; align-items: center; flex-wrap: wrap">
+    <span style="background: #FFFFFF; border-radius: 8px; padding: 6px 10px; display: flex"><img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 120px; height: auto"></span>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">New client</span>
+  </header>
+  <main style="max-width: 1100px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+        <li><button type="button" onClick="{{s.pick}}" aria-current="{{s.current}}" style="{{s.style}}"><span style="{{s.numStyle}}">{{s.n}}</span>{{s.label}}</button></li>
+      </sc-for>
+    </ol>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{title}}</h1>
+      <p style="margin: 0; font-size: 14px; color: #3E4047; line-height: 1.5">{{intro}}</p>
+
+      <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+          <sc-for list="{{basics}}" as="f" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 6px"><label for="{{f.id}}" style="font-size: 13px; font-weight: 600">{{f.label}}</label><input id="{{f.id}}" value="{{f.value}}" placeholder="{{f.ph}}" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div></sc-for>
+        </div>
+        <label style="display: flex; gap: 8px; align-items: center; font-size: 14px; min-height: 32px"><input type="checkbox" onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: #26272B">Housing, employment, credit or political ads (Meta special ad category)</label>
+      </sc-if>
+
+      <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+          <sc-for list="{{limits}}" as="f" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 6px"><label for="{{f.id}}" style="font-size: 13px; font-weight: 600">{{f.label}}</label><input id="{{f.id}}" value="{{f.value}}" placeholder="{{f.ph}}" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif"><span style="font-size: 12px; color: #5F6168">{{f.hint}}</span></div></sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+          <sc-for list="{{connect}}" as="c" hint-placeholder-count="6"><div style="border: 1px solid #E2E3E6; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 700">{{c.name}}</span><span style="font-size: 13px; color: #3E4047; line-height: 1.45">{{c.how}}</span><button type="button" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 13px Inter, sans-serif; cursor: pointer">{{c.cta}}</button></div></sc-for>
+        </div>
+        <span style="font-size: 12px; color: #5F6168">You can skip any platform and connect it later from the client's Connections tab.</span>
+      </sc-if>
+
+      <sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end">
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="p-name" style="font-size: 13px; font-weight: 600">Name</label><input id="p-name" value="Mark Ellison" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="p-email" style="font-size: 13px; font-weight: 600">Email (portal login)</label><input id="p-email" type="email" value="mark@bayoucityroofing.com" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="p-phone" style="font-size: 13px; font-weight: 600">WhatsApp</label><input id="p-phone" type="tel" value="+1 713 555 0100" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="p-role" style="font-size: 13px; font-weight: 600">Portal role</label><select id="p-role" value="owner" onChange="{{noop}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 8px; font: 500 14px Inter, sans-serif; background: #FFFFFF"><option value="owner">Owner</option><option value="approver">Approver</option><option value="viewer">Viewer</option><option value="reports">Reports only</option></select></div>
+        </div>
+        <label style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45"><input type="checkbox" checked onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: #26272B">Send portal invite now (link expires in 7 days)</label>
+        <label style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45"><input type="checkbox" onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: #26272B">The client confirmed this person agreed to receive WhatsApp messages</label>
+        <button type="button" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 13px Inter, sans-serif; cursor: pointer">+ Add another person</button>
+        <div style="border-top: 1px solid #EFEFF1; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><label for="mgr" style="font-size: 13px; font-weight: 600">Account manager (receives this client's alerts)</label><select id="mgr" value="jm" onChange="{{noop}}" style="max-width: 320px; min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 8px; font: 500 14px Inter, sans-serif; background: #FFFFFF"><option value="jm">Jessica Morales</option><option value="rp">Ryan Patel</option></select></div>
+      </sc-if>
+
+      <sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="radio" name="tpl" checked onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: #26272B">Use agency default alert thresholds (recommended; adjust after 4 weeks)</label>
+          <label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="radio" name="tpl" onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: #26272B">Copy thresholds from a similar client</label>
+          <span style="font-size: 13px; font-weight: 600; padding-top: 8px">WhatsApp assistant</span>
+          <label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="radio" name="wa" onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: #26272B">Off</label>
+          <label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="radio" name="wa" checked onChange="{{noop}}" style="width: 18px; height: 18px; accent-color: #26272B">Shadow for 2 weeks (drafts to the account manager)</label>
+          <span style="font-size: 12px; color: #5F6168">Live mode can only be turned on later, after the shadow review.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{s6}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{review}}" as="r" hint-placeholder-count="7"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EFEFF1; align-items: center"><span style="font-size: 14px">{{r.label}}</span><span style="{{r.chip}}">{{r.status}}</span></div></sc-for>
+        </div>
+        <span style="font-size: 13px; color: #3E4047">Creating the client also creates its folder for the agents (clients/bayou-city-roofing), runs the A1 onboarding audit and schedules the first daily check.</span>
+      </sc-if>
+
+      <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #EFEFF1">
+        <button type="button" onClick="{{back}}" style="min-height: 44px; padding: 0 18px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Back</button>
+        <div style="display: flex; gap: 8px"><button type="button" style="min-height: 44px; padding: 0 18px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Save draft</button><button type="button" onClick="{{next}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #D3262C; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">{{nextLabel}}</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: Number(props.initialStep) || 1 }; }
+  renderVals() {
+    const st = this.state.step;
+    const L = ['Business', 'Budget & goals', 'Connect platforms', 'People', 'Alerts & assistant', 'Review'];
+    const steps = L.map((label, i) => { const n = i + 1, on = n === st, done = n < st; return { n: done ? '✓' : String(n), label, current: on ? 'step' : 'false', pick: () => this.setState({ step: n }),
+      style: 'width: 100%; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; cursor: pointer; font: 600 13px Inter, sans-serif; text-align: left; ' + (on ? 'border: 2px solid #26272B; background: #FFFFFF; color: #26272B' : 'border: 1px solid #E2E3E6; background: #FFFFFF; color: #5F6168'),
+      numStyle: 'flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; ' + (on || done ? 'background: #26272B; color: #FFFFFF' : 'background: #EDEEF0; color: #3E4047') }; });
+    const T = [
+      ['Business details', 'The basics every agent reads first. You can refine them later in the client context.'],
+      ['Budget, limits and goals', 'The monthly cap is a hard limit: agents can never spend above it, and campaigns pause automatically at 100%.'],
+      ['Connect the ad platforms', "Each connection uses the platform's official login. The client approves access in their own account; no passwords are shared with Astoundz."],
+      ['People and phones', 'Portal logins, WhatsApp contacts and the account manager who receives alerts.'],
+      ['Alerts and WhatsApp assistant', 'Start with the agency defaults. Every new client starts the assistant in shadow mode.'],
+      ['Review and create', 'Everything below can be changed later from the client page.']
+    ];
+    const chip = (ok) => 'flex: none; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; ' + (ok ? 'background: #E7F5EC; color: #15803D' : 'background: #FFF4E0; color: #8A5300');
+    return {
+      noop: () => {}, steps, title: T[st - 1][0], intro: T[st - 1][1],
+      s1: st === 1, s2: st === 2, s3: st === 3, s4: st === 4, s5: st === 5, s6: st === 6,
+      back: () => this.setState({ step: Math.max(1, st - 1) }), next: () => this.setState({ step: Math.min(6, st + 1) }), nextLabel: st === 6 ? 'Create client' : 'Continue',
+      basics: [
+        { id: 'b1', label: 'Business name', value: 'Bayou City Roofing', ph: '' }, { id: 'b2', label: 'Short code (campaign names)', value: 'BAYOU', ph: '3–8 letters' },
+        { id: 'b3', label: 'Website', value: 'https://bayoucityroofing.com', ph: '' }, { id: 'b4', label: 'Industry', value: 'Home services · roofing', ph: '' },
+        { id: 'b5', label: 'Service area', value: 'Greater Houston', ph: 'Cities or ZIP codes' }, { id: 'b6', label: 'Locations', value: 'Katy, Sugar Land', ph: 'Leave blank if one location' },
+        { id: 'b7', label: 'Time zone', value: 'America/Chicago', ph: '' }, { id: 'b8', label: 'Language for client messages', value: 'English (US)', ph: '' }
+      ],
+      limits: [
+        { id: 'g1', label: 'Monthly plan (USD)', value: '15,000', ph: '', hint: 'Planned investment' }, { id: 'g2', label: 'Monthly cap (USD)', value: '15,500', ph: '', hint: 'Hard limit, all platforms' },
+        { id: 'g3', label: 'Primary goal', value: 'Leads (cost per lead)', ph: '', hint: 'Leads, sales or revenue' }, { id: 'g4', label: 'Target cost per lead (USD)', value: '40', ph: '', hint: 'Optional for sales clients' },
+        { id: 'g5', label: 'Target ROAS', value: '', ph: 'e.g. 4.0', hint: 'E-commerce only' }, { id: 'g6', label: 'Max automatic daily change', value: '20%', ph: '', hint: 'Agency default' }
+      ],
+      connect: [
+        { name: 'Google Ads', how: 'Link the customer ID to the Astoundz MCC. The client accepts the link in Google Ads.', cta: 'Send link request' },
+        { name: 'Meta Ads', how: 'Request partner access to the ad account, Page and Pixel from the Astoundz Business Manager.', cta: 'Request partner access' },
+        { name: 'TikTok Ads', how: 'Request access to the advertiser account through the Astoundz Business Center.', cta: 'Request access' },
+        { name: 'Google Analytics 4', how: 'Give the Astoundz service account Viewer access to the property.', cta: 'Copy service account email' },
+        { name: 'CRM', how: 'HubSpot, GoHighLevel or Salesforce: connect with the CRM login (OAuth). API key only if the CRM has no login option.', cta: 'Connect CRM' },
+        { name: 'WordPress', how: 'Optional, for landing pages. Needs the A19 Editor user and an application password.', cta: 'Add WordPress' }
+      ],
+      review: [
+        { label: 'Business details', status: 'Complete', chip: chip(true) }, { label: 'Budget & goals', status: 'Cap $15,500', chip: chip(true) },
+        { label: 'Google Ads', status: 'Link pending client approval', chip: chip(false) }, { label: 'Meta Ads', status: 'Connected', chip: chip(true) },
+        { label: 'TikTok Ads', status: 'Skipped', chip: chip(false) }, { label: 'People', status: '1 owner invited · 1 WhatsApp contact', chip: chip(true) },
+        { label: 'Alerts & assistant', status: 'Defaults · Shadow', chip: chip(true) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

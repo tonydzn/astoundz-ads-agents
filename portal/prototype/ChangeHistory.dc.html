@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Change history</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B21E24}a:hover{color:#26272B}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F6; font-family: Inter, system-ui, sans-serif; color: #26272B">
+  <header style="background: #26272B; color: #FFFFFF; padding: 12px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+      <span style="background: #FFFFFF; border-radius: 8px; padding: 6px 10px; display: flex"><img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 120px; height: auto"></span>
+      <nav aria-label="Admin sections" style="display: flex; gap: 4px; flex-wrap: wrap">
+        <a href="AdminHome.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #D6D7DB; font-weight: 600; font-size: 14px; text-decoration: none">Dashboard</a>
+        <a href="AdminClient.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #D6D7DB; font-weight: 600; font-size: 14px; text-decoration: none">Clients</a>
+        <a href="#" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #3E4047; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Change history</a>
+        <a href="AdminSettings.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #D6D7DB; font-weight: 600; font-size: 14px; text-decoration: none">Settings</a>
+      </nav>
+    </div>
+    <span style="font-size: 13px; color: #D6D7DB">All times Central (America/Chicago)</span>
+  </header>
+
+  <main style="max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">Change history</h1>
+        <span style="font-size: 13px; color: #5F6168">Every change to ad accounts, pages, budgets, settings and access: by agents and by people. Kept for 24 months; can't be edited or deleted.</span>
+      </div>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #C9CBD1; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer">Export filtered (CSV)</button>
+    </div>
+
+    <section aria-label="Filters" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 14px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 6px"><span id="f-pl" style="font-size: 12px; font-weight: 600; color: #5F6168">Platform</span><div role="group" aria-labelledby="f-pl" style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{platformBtns}}" as="b" hint-placeholder-count="6"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="{{b.style}}">{{b.label}}</button></sc-for></div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span id="f-who" style="font-size: 12px; font-weight: 600; color: #5F6168">Made by</span><div role="group" aria-labelledby="f-who" style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{whoBtns}}" as="b" hint-placeholder-count="3"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="{{b.style}}">{{b.label}}</button></sc-for></div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><label for="f-client" style="font-size: 12px; font-weight: 600; color: #5F6168">Client</label><select id="f-client" value="{{client}}" onChange="{{onClient}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px; font: 500 14px Inter, sans-serif; background: #FFFFFF"><option value="all">All clients</option><option value="Bayou City Roofing">Bayou City Roofing</option><option value="Gulf Coast Pools">Gulf Coast Pools</option><option value="Katy Air &amp; Heat">Katy Air &amp; Heat</option></select></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><label for="f-from" style="font-size: 12px; font-weight: 600; color: #5F6168">From</label><input id="f-from" type="date" value="2026-11-19" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px; font: 500 14px Inter, sans-serif"></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><label for="f-to" style="font-size: 12px; font-weight: 600; color: #5F6168">To</label><input id="f-to" type="date" value="2026-11-26" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px; font: 500 14px Inter, sans-serif"></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 200px"><label for="f-q" style="font-size: 12px; font-weight: 600; color: #5F6168">Search</label><input id="f-q" type="search" placeholder="Campaign, keyword, person…" onChange="{{noop}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 10px; font: 500 14px Inter, sans-serif"></div>
+    </section>
+
+    <section aria-label="Changes" style="background: #FFFFFF; border: 1px solid #E2E3E6; border-radius: 16px; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+      <span role="status" style="font-size: 13px; color: #5F6168; padding: 8px 0 0">{{countText}}</span>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 1100px; border-collapse: collapse; font-size: 14px">
+          <thead><tr style="text-align: left; color: #5F6168; font-size: 12px">
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6; white-space: nowrap">Date &amp; time</th>
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Client</th>
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Platform</th>
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">What changed</th>
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Before → after</th>
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Made by</th>
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6">Approval</th>
+            <th scope="col" style="padding: 8px; border-bottom: 1px solid #E2E3E6"><span style="position: absolute; left: -9999px">Details</span></th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="12">
+              <tr style="{{r.rowStyle}}">
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; white-space: nowrap"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{r.date}}</span><span style="font-size: 12px; color: #5F6168">{{r.time}}</span></span></td>
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1">{{r.client}}</td>
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="{{r.dot}}"></span>{{r.platform}}</span></td>
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{r.what}}</span><span style="font-size: 12px; color: #5F6168">{{r.entity}}</span></span></td>
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; font-size: 13px">{{r.change}}</td>
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1"><span style="display: flex; flex-direction: column; gap: 2px"><span>{{r.who}}</span><span style="font-size: 12px; color: #5F6168">{{r.whoType}}</span></span></td>
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1"><span style="{{r.apprStyle}}">{{r.approval}}</span></td>
+                <td style="padding: 10px 8px; border-bottom: 1px solid #EFEFF1; text-align: right"><button type="button" onClick="{{r.open}}" aria-expanded="{{r.expanded}}" aria-label="{{r.detailLabel}}" style="min-height: 36px; padding: 0 12px; border: 1px solid #C9CBD1; border-radius: 8px; background: #FFFFFF; font: 600 13px Inter, sans-serif; cursor: pointer">Details</button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
+        <div role="region" aria-label="Change details" style="border: 1px solid #C9CBD1; border-radius: 12px; padding: 16px; background: #FAFAFB; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5F6168">Change</span><span style="font-weight: 700">{{d.what}}</span><span style="font-size: 13px">{{d.entity}}</span><span style="font-size: 13px">{{d.change}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5F6168">Why (evidence)</span><span style="font-size: 13px; line-height: 1.5">{{d.why}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5F6168">Record</span><span style="font-size: 13px">{{d.date}} at {{d.time}} CT</span><span style="font-size: 13px">{{d.who}} ({{d.whoType}})</span><span style="font-size: 13px">Platform change ID: {{d.ref}}</span><span style="font-size: 13px">Shown to client: {{d.client_visible}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span style="font-size: 12px; color: #5F6168">Undo</span><span style="font-size: 13px; line-height: 1.45">{{d.rollback}}</span><button type="button" style="{{d.undoStyle}}">{{d.undoLabel}}</button></div>
+        </div>
+      </sc-if>
+      <span style="font-size: 12px; color: #5F6168">Changes made directly in Google Ads, Meta or TikTok outside our tools are picked up by the nightly sync and listed as "Made outside our tools".</span>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { platform: 'all', who: 'all', client: 'all', open: 'c2' }; }
+  renderVals() {
+    const PC = { 'Google Ads': '#2a78d6', 'Meta Ads': '#eb6834', 'TikTok Ads': '#1baf7a', 'WordPress': '#5F6168', 'Portal & settings': '#26272B' };
+    const chip = (bg, fg) => 'display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; background: ' + bg + '; color: ' + fg;
+    const auto = chip('#EDEEF0', '#3E4047'), appr = chip('#E7F5EC', '#15803D'), ext = chip('#FFF4E0', '#8A5300');
+    const R = [
+      { id: 'c1', date: 'Nov 26', time: '7:18 AM', client: 'Bayou City Roofing', platform: 'Google Ads', what: 'Daily optimization review', entity: 'All campaigns', change: 'No change needed', who: 'A8 Google optimizer', whoType: 'Agent', kind: 'agent', approval: 'Automatic (N3)', apprStyle: auto, why: 'Pacing on plan (-2%), CPA $26.57 vs $40 target, no new wasteful search terms.', ref: '—', vis: 'Yes', rb: 'Nothing to undo.', can: false },
+      { id: 'c2', date: 'Nov 26', time: '9:02 AM', client: 'Bayou City Roofing', platform: 'Google Ads', what: 'Daily budget increased', entity: 'BAYOU_GOOG_SEARCH_ROOFING_HOUSTON', change: '$300 → $360 /day', who: 'A8 Google optimizer', whoType: 'Agent', kind: 'agent', approval: 'Approved by Lisa Tran (client)', apprStyle: appr, why: 'CPA $26.57 (target $40), campaign limited by budget. Fits under the $15,500 cap.', ref: 'customers/1234567890/campaignBudgets/88123', vis: 'Yes', rb: 'Restores the daily budget to $300.', can: true },
+      { id: 'c3', date: 'Nov 25', time: '2:40 PM', client: 'Bayou City Roofing', platform: 'Google Ads', what: 'Negative keywords added', entity: 'BAYOU_GOOG_SEARCH_ROOFING_HOUSTON', change: '+6 exact (e.g. "roofing jobs")', who: 'A8 Google optimizer', whoType: 'Agent', kind: 'agent', approval: 'Automatic (N3)', apprStyle: auto, why: '6 search terms spent $212 in 7 days with 0 conversions.', ref: 'sharedSets/5521', vis: 'Yes', rb: 'Removes the 6 negatives.', can: true },
+      { id: 'c4', date: 'Nov 25', time: '8:15 PM', client: 'Bayou City Roofing', platform: 'Meta Ads', what: 'Ad paused', entity: 'PAIN_IMG1X1_V2', change: 'Active → Paused', who: 'A9 Meta optimizer', whoType: 'Agent', kind: 'agent', approval: 'Automatic (N3)', apprStyle: auto, why: 'CPA $96 vs $40 target after $120 spend (2× target).', ref: 'act_2049…/ads/2384…', vis: 'Yes', rb: 'Re-activates the ad.', can: true },
+      { id: 'c5', date: 'Nov 24', time: '10:30 AM', client: 'Bayou City Roofing', platform: 'Meta Ads', what: 'New ads launched', entity: 'PROOF_VID9X16_V3, PROOF_VID9X16_V4', change: '2 ads · Paused → Active', who: 'Jessica Morales', whoType: 'Account manager', kind: 'person', approval: 'QA PASS · approved by Mark Ellison', apprStyle: appr, why: 'Creative refresh: previous videos showed fatigue (frequency 3.8, CTR -31%).', ref: 'act_2049…/ads', vis: 'Yes', rb: 'Pauses both ads.', can: true },
+      { id: 'c6', date: 'Nov 24', time: '4:12 PM', client: 'Katy Air & Heat', platform: 'Google Ads', what: 'Bid strategy target changed', entity: 'KATYAIR_GOOG_PMAX_HVAC', change: 'tCPA $55 → $50', who: 'Ryan Patel', whoType: 'Account manager', kind: 'person', approval: 'Approved by client', apprStyle: appr, why: 'Last 30 days CPA $41; room to tighten the target.', ref: 'customers/552…/campaigns/9921', vis: 'Yes', rb: 'Restores tCPA $55.', can: true },
+      { id: 'c7', date: 'Nov 23', time: '11:05 AM', client: 'Gulf Coast Pools', platform: 'Google Ads', what: 'Campaign edited outside our tools', entity: 'GULF_GOOG_SEARCH_POOLS', change: 'Location radius 25 mi → 40 mi', who: 'client@gulfcoastpools.com', whoType: 'Made outside our tools', kind: 'external', approval: 'Not approved by Astoundz', apprStyle: ext, why: 'Detected by the nightly sync from Google Ads change history.', ref: 'Google change event', vis: 'No', rb: 'Restores the 25-mile radius (ask the client first).', can: true },
+      { id: 'c8', date: 'Nov 23', time: '9:20 AM', client: 'Bayou City Roofing', platform: 'TikTok Ads', what: 'Video hooks launched', entity: 'BAYOU_TIK_SMART_CONV_ROOF', change: '3 new videos', who: 'A13 TikTok builder', whoType: 'Agent', kind: 'agent', approval: 'QA PASS · approved by Jessica', apprStyle: appr, why: 'Planned weekly hook refresh for the TikTok test.', ref: 'adgroup 1772…', vis: 'Yes', rb: 'Pauses the 3 videos.', can: true },
+      { id: 'c9', date: 'Nov 22', time: '6:48 PM', client: 'Bayou City Roofing', platform: 'Meta Ads', what: 'Budget moved between ad sets', entity: 'Stories → Feed', change: '-$40/day · +$40/day', who: 'A9 Meta optimizer', whoType: 'Agent', kind: 'agent', approval: 'Automatic (N3, within 20%)', apprStyle: auto, why: 'Feed CPA $27 vs Stories $44 over 7 days.', ref: 'act_2049…/adsets', vis: 'Yes', rb: 'Moves $40/day back to Stories.', can: true },
+      { id: 'c10', date: 'Nov 21', time: '2:43 PM', client: 'Bayou City Roofing', platform: 'WordPress', what: 'Thank-you page tracking fixed', entity: '/thank-you', change: 'Pixel tag restored', who: 'A7 Tracking', whoType: 'Agent', kind: 'agent', approval: 'Approved by Jessica', apprStyle: appr, why: 'AL-07: form tracking stopped at 2:05 PM; 14 leads recovered from the CRM.', ref: 'GTM version 48', vis: 'Yes', rb: 'Reverts to GTM version 47.', can: true },
+      { id: 'c11', date: 'Nov 20', time: '10:02 AM', client: 'Bayou City Roofing', platform: 'Portal & settings', what: 'Alert threshold changed', entity: 'AL-20 Low lead quality', change: 'not set → 50% qualified', who: 'Jessica Morales', whoType: 'Account manager', kind: 'person', approval: 'Not required', apprStyle: auto, why: 'Client asked to be told when lead quality drops.', ref: '—', vis: 'No', rb: 'Restores the previous threshold.', can: true },
+      { id: 'c12', date: 'Nov 19', time: '3:30 PM', client: 'Katy Air & Heat', platform: 'Portal & settings', what: 'Portal user role changed', entity: 'Carlos Vega', change: 'Viewer → Approver', who: 'Owner (client)', whoType: 'Client', kind: 'person', approval: 'Not required', apprStyle: auto, why: 'Changed by the client owner in Settings & access.', ref: '—', vis: 'Owner only', rb: 'Restores Viewer.', can: true }
+    ];
+    const s = this.state;
+    const rows0 = R.filter((r) => (s.platform === 'all' || r.platform === s.platform) && (s.who === 'all' || r.kind === s.who || (s.who === 'person' && r.kind === 'external')) && (s.client === 'all' || r.client === s.client));
+    const rows = rows0.map((r) => ({ date: r.date, time: r.time, client: r.client, platform: r.platform, what: r.what, entity: r.entity, change: r.change, who: r.who, whoType: r.whoType, approval: r.approval, apprStyle: r.apprStyle,
+      dot: 'width: 8px; height: 8px; border-radius: 50%; background: ' + (PC[r.platform] || '#5F6168'), expanded: s.open === r.id ? 'true' : 'false', detailLabel: 'Details of ' + r.what + ' on ' + r.date,
+      rowStyle: s.open === r.id ? 'background: #F7F7F8' : '', open: () => this.setState({ open: s.open === r.id ? null : r.id }) }));
+    const o = R.find((r) => r.id === s.open && rows0.includes(r));
+    const pill = (on) => 'min-height: 40px; padding: 0 12px; border-radius: 8px; cursor: pointer; font: 600 13px Inter, sans-serif; ' + (on ? 'border: 1px solid #26272B; background: #26272B; color: #FFFFFF' : 'border: 1px solid #C9CBD1; background: #FFFFFF; color: #3E4047');
+    return {
+      noop: () => {}, rows, client: s.client, onClient: (e) => this.setState({ client: e.target.value }),
+      countText: rows.length + ' changes · Nov 19–26, 2026',
+      platformBtns: ['all', 'Google Ads', 'Meta Ads', 'TikTok Ads', 'WordPress', 'Portal & settings'].map((p) => ({ label: p === 'all' ? 'All' : p, pressed: s.platform === p ? 'true' : 'false', style: pill(s.platform === p), pick: () => this.setState({ platform: p }) })),
+      whoBtns: [['all', 'Everyone'], ['agent', 'Agents'], ['person', 'People']].map(([id, label]) => ({ label, pressed: s.who === id ? 'true' : 'false', style: pill(s.who === id), pick: () => this.setState({ who: id }) })),
+      hasDetail: !!o,
+      d: o ? { what: o.what, entity: o.entity, change: o.change, why: o.why, date: o.date, time: o.time, who: o.who, whoType: o.whoType, ref: o.ref, client_visible: o.vis, rollback: o.rb,
+        undoLabel: o.can ? 'Undo this change' : 'Nothing to undo',
+        undoStyle: 'min-height: 40px; padding: 0 14px; border-radius: 8px; font: 600 13px Inter, sans-serif; ' + (o.can ? 'border: 1px solid #26272B; background: #FFFFFF; color: #26272B; cursor: pointer' : 'border: 1px solid #E2E3E6; background: #F5F5F6; color: #5F6168') } : {}
+    };
+  }
+}
+</script>
+</body>
+</html>
