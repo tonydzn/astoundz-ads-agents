@@ -33,7 +33,7 @@ def generate(facts_text: str, history: List[Dict], instruction: str) -> Optional
     try:
         response = client().beta.messages.create(
             model=MODEL,
-            max_tokens=2000,
+            max_tokens=16000,  # thinking is always on with claude-opus-5-5 and counts toward this limit
             system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
             output_config={"effort": EFFORT},
             betas=["server-side-fallback-2026-07-01"],
@@ -47,7 +47,7 @@ def generate(facts_text: str, history: List[Dict], instruction: str) -> Optional
     except anthropic.APIConnectionError:
         return None
 
-    if response.stop_reason == "refusal":
-        return None
+    if response.stop_reason in ("refusal", "max_tokens"):
+        return None  # declined, or cut off mid-reply: never send a truncated answer
     text = "".join(b.text for b in response.content if b.type == "text").strip()
     return text or None

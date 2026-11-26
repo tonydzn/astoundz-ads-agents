@@ -3,8 +3,17 @@ import json
 import os
 import urllib.parse
 import urllib.request
-from datetime import date, timedelta
-from typing import Dict, List, Optional
+from datetime import date, datetime, time, timedelta
+from typing import Dict, List, Optional, Tuple
+from zoneinfo import ZoneInfo
+
+
+def local_day_bounds(day: date, tz: str) -> Tuple[str, str]:
+    """[start, end) of a calendar day in the client's time zone, as ISO strings with UTC offset."""
+    z = ZoneInfo(tz or "America/Chicago")
+    start = datetime.combine(day, time(0, 0), tzinfo=z)
+    end = datetime.combine(day + timedelta(days=1), time(0, 0), tzinfo=z)
+    return start.isoformat(), end.isoformat()
 
 
 class Supabase:
@@ -62,11 +71,12 @@ class Supabase:
             "client_id": f"eq.{client_id}",
             "and": f"(date.gte.{first.isoformat()},date.lte.{day.isoformat()})"})
 
-    def client_actions_on(self, client_id: str, day: date) -> List[Dict]:
-        """Action-log entries that have a client-friendly summary (internal-only entries have none)."""
+    def client_actions_on(self, client_id: str, day: date, tz: str = "America/Chicago") -> List[Dict]:
+        """Action-log entries with a client-friendly summary, for the client's LOCAL calendar day."""
+        start, end = local_day_bounds(day, tz)
         rows = self.select("action_log", {
             "select": "client_summary,at", "client_id": f"eq.{client_id}", "client_summary": "not.is.null",
-            "and": f"(at.gte.{day.isoformat()}T00:00:00,at.lte.{day.isoformat()}T23:59:59.999)", "order": "at.asc"})
+            "and": f"(at.gte.{start},at.lt.{end})", "order": "at.asc"})
         return [{"action": r["client_summary"]} for r in rows]
 
     def history(self, contact_ids: List[int], limit: int = 10) -> List[Dict]:

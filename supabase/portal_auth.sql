@@ -22,6 +22,9 @@ create table if not exists staff_assignments (
 -- ---------------------------------------------------------------- client side
 alter table clients add column if not exists portal_status text not null default 'invited'
   check (portal_status in ('invited','active','suspended'));
+-- Clients that already have portal users keep their access after this migration.
+update clients c set portal_status = 'active'
+  where c.portal_status = 'invited' and exists (select 1 from portal_users pu where pu.client_id = c.id);
 
 create table if not exists client_locations (
   id        bigint generated always as identity primary key,
@@ -135,8 +138,10 @@ $$;
 
 create or replace function public.client_role(cid uuid)
 returns text language sql stable security definer set search_path = public as $$
-  select role from portal_users where user_id = auth.uid() and client_id = cid
-    and (expires_at is null or expires_at > now());
+  select pu.role from portal_users pu join clients c on c.id = pu.client_id
+   where pu.user_id = auth.uid() and pu.client_id = cid
+     and (pu.expires_at is null or pu.expires_at > now())
+     and c.portal_status = 'active';
 $$;
 
 -- ---------------------------------------------------------------- RLS: replace schema.sql portal policies
@@ -155,7 +160,7 @@ create policy portal_read_forecasts on forecasts          for select using (publ
 create policy portal_read_actions   on action_log         for select using (public.has_client_access(client_id) and client_summary is not null);
 create policy portal_read_approvals on approvals          for select using (public.has_client_access(client_id));
 create policy portal_read_alerts    on alerts             for select using (client_visible and public.has_client_access(client_id));
-create policy portal_read_concierge on concierge_messages for select using (public.has_client_access(client_id));
+create policy portal_read_concierge on concierge_messages for select using (kind <> 'draft' and public.has_client_access(client_id));
 
 -- Members see the people of their own client; owners and staff manage them (writes go through the server API).
 create policy portal_members_read on portal_users for select

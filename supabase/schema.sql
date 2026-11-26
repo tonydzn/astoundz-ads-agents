@@ -205,7 +205,7 @@ create table if not exists concierge_messages (
   contact_id  bigint references client_contacts(id) on delete set null,
   at          timestamptz not null default now(),
   direction   text not null check (direction in ('in','out')),
-  kind        text not null default 'chat' check (kind in ('chat','daily_report','command')),
+  kind        text not null default 'chat' check (kind in ('chat','daily_report','command','draft')),  -- draft = shadow mode, never sent
   text        text not null
 );
 create index if not exists concierge_messages_contact_at on concierge_messages (contact_id, at desc);
@@ -222,7 +222,12 @@ alter table client_contacts    enable row level security;
 alter table concierge_messages enable row level security;
 alter table concierge_flags    enable row level security;  -- internal: no policies
 create policy portal_read_concierge on concierge_messages for select
-  using (client_id in (select client_id from portal_users where user_id = auth.uid()));
+  using (kind <> 'draft' and client_id in (select client_id from portal_users where user_id = auth.uid()));
+
+-- Internal client row for agency-level alerts (e.g. AL-27 unknown numbers). Give it an alert_recipients row
+-- (the agency admin) so those alerts reach someone. AGENCY_CLIENT_SLUG in the concierge env must match the slug.
+insert into clients (slug, name, monthly_cap_usd, active) values ('astoundz', 'Astoundz (internal)', 0, true)
+  on conflict (slug) do nothing;
 
 -- Row Level Security
 alter table alerts           enable row level security;

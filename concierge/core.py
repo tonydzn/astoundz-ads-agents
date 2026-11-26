@@ -27,7 +27,17 @@ PROMISE_PATTERNS = (r"\bguarantee", r"\bwe promise\b", r"\b100% sure\b", r"\bris
 HANDOFF_RE = re.compile(r"\[\[HANDOFF:\s*(.+?)\]\]", re.IGNORECASE | re.DOTALL)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 PHONE_RE = re.compile(r"(?<!\d)(?:\+?\d[\d\s().-]{8,}\d)(?!\d)")
-NUMBER_RE = re.compile(r"(?<![\w.])(\$?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(%?)")
+# Numbers in prose. Money: "$1,234", "$ 1,234", "1,234 USD", "1,234 dollars". Percent: "12%", "12 percent", "12 pct".
+NUMBER_RE = re.compile(
+    r"(?<![\w.])(\$\s?)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s?(%|percent\b|pct\b|usd\b|dollars?\b|bucks\b)?",
+    re.IGNORECASE)
+MONEY_UNITS = ("usd", "dollar", "dollars", "bucks")
+PCT_UNITS = ("%", "percent", "pct")
+UP_WORDS = re.compile(r"(\bup\b|\bincreas\w*|\brose\b|\brise\b|\bgrew\b|\bgrowth\b|\bhigher\b|\bmore\b|▲|\+)\s*[\w\s,$]{0,12}$", re.IGNORECASE)
+DOWN_WORDS = re.compile(r"(\bdown\b|\bdecreas\w*|\bdropp?\w*|\bfell\b|\bfall\w*|\blower\b|\bless\b|▼)\s*[\w\s,$]{0,12}$", re.IGNORECASE)
+# Facts keys whose numbers are not quotable figures (dates, labels).
+NON_FIGURE_KEYS = ("report_date", "report_weekday", "data_note", "client_name")
+MIN_CLIENT_NAME_LEN = 3
 
 
 # ------------------------------------------------------------------ identification
@@ -52,11 +62,34 @@ def identify(phone: str, contacts: Iterable[Dict]) -> Tuple[str, List[Dict]]:
     Returns (status, matches): 'unknown' (no match), 'single', or 'multiple' (one person linked to several clients,
     e.g. an owner of two businesses: the assistant may discuss all of THEIR clients, never anyone else's).
     """
-    p = normalize_phone(phone)
-    matches = [c for c in contacts if c.get("active", True) and normalize_phone(c["phone"]) == p]
+    try:
+        p = normalize_phone(phone)
+    except ValueError:  # groups, broadcast lists, @lid ids, garbage
+        return "unknown", []
+    matches = []
+    for c in contacts:
+        if not c.get("active", True):
+            continue
+        try:
+            if normalize_phone(c.get("phone") or "") == p:
+                matches.append(c)
+        except ValueError:  # one badly stored contact must not break everyone else
+            continue
     if not matches:
         return "unknown", []
     return ("single" if len(matches) == 1 else "multiple"), matches
+
+
+def safe_phone(raw: str) -> Optional[str]:
+    try:
+        return normalize_phone(raw)
+    except ValueError:
+        return None
+
+
+def mask_pii(text: str) -> str:
+    """Replace emails and phone numbers (e.g. in a handoff reason) so alerts never carry PII."""
+    return PHONE_RE.sub("[phone]", EMAIL_RE.sub("[email]", text or ""))
 
 
 def parse_command(text: str) -> Optional[str]:
@@ -155,16 +188,17 @@ def facts_to_text(facts: Dict) -> str:
 # ------------------------------------------------------------------ guardrails
 
 def allowed_numbers(facts: Dict) -> List[float]:
+    """Every figure the reply may quote, signs preserved. Dates and labels are excluded."""
     out: List[float] = []
 
-    def walk(x):
-        if isinstance(x, bool):
+    def walk(x, key=None):
+        if key in NON_FIGURE_KEYS or isinstance(x, bool):
             return
         if isinstance(x, (int, float)):
             out.append(float(x))
         elif isinstance(x, dict):
-            for v in x.values():
-                walk(v)
+            for k, v in x.items():
+                walk(v, k)
         elif isinstance(x, list):
             for v in x:
                 walk(v)
@@ -175,14 +209,24 @@ def allowed_numbers(facts: Dict) -> List[float]:
     return out
 
 
-def _matches(value: float, allowed: List[float], is_pct: bool) -> bool:
+def _close(cand: float, value: float, is_pct: bool) -> bool:
+    if abs(cand - value) <= max(0.5 if is_pct else 0.01, abs(cand) * 0.005):
+        return True
+    # money rounded to whole dollars in prose ($1,234.56 -> $1,235)
+    return (not is_pct) and abs(round(cand) - value) < 1e-9
+
+
+def _matches(value: float, allowed: List[float], is_pct: bool, direction: Optional[str] = None) -> bool:
+    """`value` is written without sign. A change written as 'up'/'down' must match the sign of a fact."""
     for a in allowed:
-        for cand in (a, abs(a)):
-            if abs(cand - value) <= max(0.5 if is_pct else 0.01, abs(cand) * 0.005):
-                return True
-            # money/number rounded to whole units in prose (e.g. $1,234.56 -> $1,235 or $1.2k is not allowed)
-            if not is_pct and abs(round(cand) - value) < 1e-9:
-                return True
+        if not _close(abs(a), value, is_pct):
+            continue
+        if direction == "up" and a < 0:
+            continue
+        if direction == "down" and a > 0 and is_pct:
+            # a positive non-change % (CTR 2.4%) can't be described as a drop of 2.4%
+            continue
+        return True
     return False
 
 
@@ -205,17 +249,24 @@ def check_reply(reply: str, facts: Optional[Dict], other_client_names: Iterable[
     if PHONE_RE.search(reply):
         problems.append("contains a phone number")
     for name in other_client_names:
-        if name and name.lower() in low:
+        name = (name or "").strip()
+        if len(name) < MIN_CLIENT_NAME_LEN:
+            continue
+        if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", reply, re.IGNORECASE):
             problems.append(f"mentions another client: {name}")
     if facts is not None:
         allowed = allowed_numbers(facts) + [float(x) for x in allow_extra_numbers]
         for m in NUMBER_RE.finditer(reply):
-            is_money, is_pct = m.group(1) == "$", m.group(4) == "%"
+            unit = (m.group(4) or "").lower()
+            is_money = bool(m.group(1)) or unit in MONEY_UNITS
+            is_pct = unit in PCT_UNITS
             if not (is_money or is_pct):
                 continue  # plain counts like "3 changes" are fine; money and % must come from the facts
             value = float((m.group(2) + (m.group(3) or "")).replace(",", ""))
-            if not _matches(value, allowed, is_pct):
-                problems.append(f"number not in the facts: {m.group(0)}")
+            before = reply[max(0, m.start() - 30):m.start()]
+            direction = "up" if UP_WORDS.search(before) else "down" if DOWN_WORDS.search(before) else None
+            if not _matches(value, allowed, is_pct, direction if is_pct else None):
+                problems.append(f"number not in the facts: {m.group(0).strip()}")
     if len(reply) > 1500:
         problems.append("too long for WhatsApp (max 1500 characters)")
     return problems
