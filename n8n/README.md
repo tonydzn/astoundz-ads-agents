@@ -20,7 +20,7 @@ n8n can also expose workflows as MCP tools (MCP Server Trigger node), so the age
 
 | # | Workflow | Trigger | What it does | Agent | Phase |
 |---|---|---|---|---|---|
-| 1 | Real-time leads | Webhook from Meta/Google/TikTok lead forms and Gravity Forms | Normalize the lead → CRM (with UTMs and click IDs) → notify the client → ask A11 to classify it | A11 | 2 |
+| 1 | Real-time leads | Webhook from Meta/Google/TikTok lead forms and Gravity Forms | Normalize the lead → CRM (with UTMs and click IDs) → Supabase `leads` (display name "Linda P." only, tracked source, area, `heard_about` from the form/CRM; no phone or email) → notify the client → ask A11 to classify it | A11 | 2 |
 | 2 | Scheduled routines | Cron (07:00 daily, Mon weekly, 1st monthly) | Trigger the `/daily-check`, `/weekly-review` and `/monthly-review` runs | A0 | 3 |
 | 3 | Alerts | *(replaced by workflow 9)* | Agents and checks send alerts to workflow 9 | A7, A10 | — |
 | 4 | Approvals | Agent posts an approval request | Message with Approve/Reject buttons → callback → executes or cancels, and logs the decision | A0, A12 | 3 |

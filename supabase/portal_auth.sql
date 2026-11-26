@@ -173,6 +173,7 @@ $$;
 -- Metrics carry the location of their campaign (null = not tied to one location; hidden from location-limited members).
 alter table daily_metrics    add column if not exists location_id bigint references client_locations(id);
 alter table ad_daily_metrics add column if not exists location_id bigint references client_locations(id);
+alter table leads            add column if not exists location_id bigint references client_locations(id);
 
 -- ---------------------------------------------------------------- RLS: replace schema.sql portal policies
 drop policy if exists portal_read_client     on clients;
@@ -290,3 +291,20 @@ language sql stable security invoker set search_path = public as $$
 $$;
 revoke all on function public.portal_ad_summary(uuid, date, date, int, int, text) from anon;
 grant execute on function public.portal_ad_summary(uuid, date, date, int, int, text) to authenticated;
+
+-- ---------------------------------------------------------------- leads, tests and ad versions (portal)
+-- Leads only through the view: job value hidden without money access, location rules applied.
+revoke select on leads from anon, authenticated;
+create or replace view public.portal_leads with (security_barrier = true) as
+  select l.id, l.client_id, l.created_at, l.channel, l.tracked_source, l.campaign_id, l.area, l.crm_status,
+         case when public.can_see_money(l.client_id) then l.job_value_usd end as job_value_usd,
+         l.heard_about, l.heard_about_other, l.display_name, l.location_id
+    from leads l
+   where public.has_client_access(l.client_id) and public.location_ok(l.client_id, l.location_id);
+revoke all on public.portal_leads from anon;
+grant select on public.portal_leads to authenticated;
+
+drop policy if exists portal_read_experiments on experiments;
+create policy portal_read_experiments on experiments for select using (client_visible and public.has_client_access(client_id));
+drop policy if exists portal_read_ad_versions on ad_versions;
+create policy portal_read_ad_versions on ad_versions for select using (public.has_client_access(client_id));

@@ -59,6 +59,14 @@
 
     <section aria-labelledby="rep-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
       <h2 id="rep-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Monthly reports</h2>
+      <div style="border: 1px solid #E3E4E8; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 13px; font-weight: 600">October 2026 report · every report has the same three parts</span>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div style="background: #F4F4F6; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; color: #1F2023; letter-spacing: 0.04em; text-transform: uppercase">Facts</span><span style="font-size: 13px; line-height: 1.5">452 leads at $32.32 each, 33 jobs won. Google brought 61% of leads. Cost per lead fell 5% vs September.</span></div>
+          <div style="background: #F4F4F6; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; color: #1F2023; letter-spacing: 0.04em; text-transform: uppercase">What we think</span><span style="font-size: 13px; line-height: 1.5">The shorter form lifted website leads; the test confirmed it on Nov 17. Rainy weeks drive more emergency calls.</span></div>
+          <div style="background: #F4F4F6; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; color: #1F2023; letter-spacing: 0.04em; text-transform: uppercase">What we don't know yet</span><span style="font-size: 13px; line-height: 1.5">TikTok conversions are under-counted until its server connection is live (planned Dec 2). 9 leads had no CRM status at month end.</span></div>
+        </div>
+      </div>
       <sc-for list="{{reports}}" as="r" hint-placeholder-count="4">
         <div style="display: grid; grid-template-columns: 140px 1fr auto; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid #EFEFF2; font-size: 14px"><strong>{{r.month}}</strong><span style="color: #3E4047; font-variant-numeric: tabular-nums">{{r.sum}}</span><span style="font-weight: 600; color: #1F5FAD">Open report</span></div>
       </sc-for>
@@ -66,7 +74,7 @@
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1750}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { sim: 15000 }; }
   renderVals() {

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Astoundz A19 Bridge
- * Description: Exposes the post meta the A19 landing page builder needs (Divi builder flags, Rank Math robots, A19 marker) to the REST API, and adds a WP Rocket purge endpoint limited to A19 pages.
- * Version:     1.0.0
+ * Description: Exposes the post meta the A19 landing page builder needs (Divi builder flags, Rank Math robots, A19 marker, JSON-LD for city pages) to the REST API, prints that JSON-LD on A19 pages, and adds a WP Rocket purge endpoint limited to A19 pages.
+ * Version:     1.1.0
  * Author:      Astoundz
  *
  * Install: copy this file to wp-content/mu-plugins/ (create the folder if needed). Must-use plugins load automatically.
@@ -44,6 +44,22 @@ add_action(
 				'default'       => false,
 				'show_in_rest'  => true,
 				'auth_callback' => $can_edit,
+			)
+		);
+
+		// Structured data (JSON-LD) for A19 pages, e.g. Service + areaServed on city pages. Stored only if it is valid JSON.
+		register_post_meta(
+			'page',
+			'_astoundz_schema_jsonld',
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'auth_callback'     => $can_edit,
+				'sanitize_callback' => function ( $value ) {
+					$data = json_decode( (string) $value, true );
+					return is_array( $data ) ? wp_json_encode( $data ) : '';
+				},
 			)
 		);
 
@@ -93,5 +109,23 @@ add_action(
 				},
 			)
 		);
+	}
+);
+
+// Print the JSON-LD of A19 pages in <head>. Re-encoded with wp_json_encode, which escapes "/" so "</script>" can't appear.
+add_action(
+	'wp_head',
+	function () {
+		if ( ! is_singular( 'page' ) ) {
+			return;
+		}
+		$id = get_queried_object_id();
+		if ( ! get_post_meta( $id, '_astoundz_a19', true ) ) {
+			return;
+		}
+		$data = json_decode( (string) get_post_meta( $id, '_astoundz_schema_jsonld', true ), true );
+		if ( is_array( $data ) ) {
+			echo '<script type="application/ld+json">' . wp_json_encode( $data ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+		}
 	}
 );

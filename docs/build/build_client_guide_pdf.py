@@ -153,26 +153,32 @@ story += [shot("03-ads", max_h=118 * mm), Spacer(1, 6), legend([
      "! above means we are working on it. Ads without results in the period show a dash. The list loads 10 at a time: "
      "tap Load more to see the rest."),
     ("Selected ad", "Preview and detail: cost per click, lead rate (leads ÷ clicks) and, by platform, impression share and "
-     "top-of-page rate (Google) or reach, frequency and video views (Meta and TikTok), plus what your team is doing with it. "
+     "top-of-page rate (Google) or reach, frequency and video views (Meta and TikTok), the ad's versions (what changed, why and "
+     "how it did) and what your team is doing with it. "
      "Reach and frequency appear for the standard periods only.")])]
 story.append(PageBreak())
 
 # ---------------------------------------------------------------- 4 leads
 story += section("4 · Leads", "From lead to job",
                  "Follow your leads all the way to won jobs. The last steps appear when your CRM is connected.")
-story += [shot("04-leads", max_h=135 * mm), Spacer(1, 6), legend([
+story += [shot("04-leads", max_h=128 * mm), Spacer(1, 6), legend([
     ("Your funnel", "Leads, qualified leads, estimates and jobs won. Under each step: the share that moved on from the step before."),
     ("How leads reach you", "Phone calls, website forms and Facebook forms, plus how fast your team answers."),
     ("Top areas", "Where your leads come from, so we can focus the budget on the best areas."),
-    ("Latest leads", "The newest leads and their status in your CRM. Only you and your team can see names.")])]
+    ("How customers say they found you", "Answers to \"How did you hear about us?\" (asked on forms and calls) next to what "
+     "the ad platforms report. It shows what platforms can't see, like friends and family or your trucks. Use it as a second opinion: "
+     "people remember the last thing that stuck."),
+    ("Latest leads", "The newest leads, what they said brought them, and their status in your CRM. Only you and your team can see names.")])]
 story.append(PageBreak())
 
 # ---------------------------------------------------------------- 5 activity
 story += section("5 · Activity", "Approvals, team updates and requests",
                  "Everything your team does on your account, and the place to approve changes or ask for something new.")
-story += [shot("05-activity", max_h=125 * mm), Spacer(1, 6), legend([
+story += [shot("05-activity", max_h=122 * mm), Spacer(1, 6), legend([
     ("Needs your OK", "Each proposal says what will change and why, with the numbers. Tap Approve or Not now. "
      "Nothing that needs your approval goes live without it. Proposals expire after a few days."),
+    ("Tests we are running", "Each test changes one thing and measures one number: what we are testing, why, how we measure it, "
+     "when it ends and, at the end, what we learned."),
     ("What your team did", "A day-by-day log of every optimization, with the platform. This is the same log we use internally."),
     ("Ask your team", "Write a request in plain words (a promotion, new photos, holiday hours). You can follow its status: "
      "Received, In progress, Done.")])]
@@ -186,7 +192,8 @@ story += [shot("06-budget", max_h=120 * mm), Spacer(1, 6), legend([
      "If the bar is close to the line, spending is on pace. Spend never goes over your monthly limit: ads pause automatically at 100%."),
     ("What if you invest more?", "Move the slider to see an estimate of leads and cost per lead at another budget, based on your "
      "last 90 days. It is an estimate, not a promise; talk to your manager before changing your plan."),
-    ("Monthly reports", "A summary of every month. The numbers are the same ones you see in the portal.")])]
+    ("Monthly reports", "A summary of every month in three parts: Facts (the numbers, the same ones you see in the portal), "
+     "What we think (our reading, and how we will check it) and What we don't know yet (missing data and how we'll fix it).")])]
 story.append(PageBreak())
 
 # ---------------------------------------------------------------- 7 mobile

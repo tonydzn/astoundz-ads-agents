@@ -301,6 +301,53 @@ create table if not exists llm_usage (
 create index if not exists llm_usage_at on llm_usage (at);
 alter table llm_usage enable row level security;
 
+-- Leads (synced from the CRM / lead forms by n8n workflow 1). Only a display name ("Linda P."): no phone, email or address.
+-- heard_about = the lead's own answer to "How did you hear about us?" (self-reported source), next to the tracked source.
+create table if not exists leads (
+  id              bigint generated always as identity primary key,
+  client_id       uuid not null references clients(id) on delete cascade,
+  created_at      timestamptz not null default now(),
+  channel         text not null check (channel in ('call','form','lead_form','chat','other')),
+  tracked_source  text check (tracked_source in ('google','meta','tiktok','organic','direct','referral','other')),
+  campaign_id     text,
+  area            text,
+  crm_status      text,                          -- new | contacted | estimate | won | lost
+  job_value_usd   numeric(12,2),
+  heard_about     text check (heard_about in ('google_search','google_maps','facebook_instagram','tiktok','friend_family',
+                                              'yard_sign_truck','repeat_customer','other')),
+  heard_about_other text check (char_length(heard_about_other) <= 120),
+  display_name    text check (char_length(display_name) <= 40)
+);
+create index if not exists leads_client_created on leads (client_id, created_at desc);
+
+-- Tests the team runs (A16). Client-visible ones appear in the portal's Activity page.
+create table if not exists experiments (
+  id            bigint generated always as identity primary key,
+  client_id     uuid not null references clients(id) on delete cascade,
+  name          text not null,
+  hypothesis    text not null,                    -- "If we ..., then <metric> will <direction>, because ..."
+  metric        text not null,
+  platform      text,
+  started_on    date not null,
+  ends_on       date,
+  status        text not null default 'running' check (status in ('planned','running','won','lost','inconclusive','stopped')),
+  result_note   text,                             -- plain English, written when it ends
+  client_visible boolean not null default true
+);
+
+-- Version history of each ad (A4 iteration log): what changed, why, and how it did.
+create table if not exists ad_versions (
+  client_id    uuid not null references clients(id) on delete cascade,
+  platform     text not null check (platform in ('google','meta','tiktok')),
+  ad_id        text not null,
+  version      int not null,
+  changed_on   date not null,
+  what_changed text not null,
+  why          text not null,
+  result_note  text,
+  primary key (client_id, platform, ad_id, version)
+);
+
 -- Latest intraday check per client and platform (n8n workflow 14, hourly). Read by tools/intraday_guard.py (alerts,
 -- auto-pause at the cap) and by the morning snapshot (account status, billing, disapprovals, tracking). Internal only.
 create table if not exists intraday_status (
@@ -336,6 +383,9 @@ alter table client_snapshots enable row level security;
 
 alter table daily_metrics  enable row level security;
 alter table ad_daily_metrics enable row level security;
+alter table leads            enable row level security;
+alter table experiments      enable row level security;
+alter table ad_versions      enable row level security;
 alter table ads              enable row level security;
 alter table ad_period_stats  enable row level security;
 alter table forecasts      enable row level security;

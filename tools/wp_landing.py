@@ -3,8 +3,9 @@
 
 Commands:
   placeholders  --template-id ID                     List the placeholders a master template expects
-  create        --template-id ID --values FILE.json --title T --slug S [--index]
-                                                     Create a DRAFT page from the template
+  create        --template-id ID --values FILE.json --title T --slug S [--index] [--parent-id ID] [--schema FILE.json]
+                                                     Create a DRAFT page from the template (parent = hub page for
+                                                     /service/city/ URLs; schema = JSON-LD printed by the mu-plugin)
   upload-media  --file PATH [--alt TEXT]             Upload an image to the media library, print its URL
   list                                               List pages created by A19
   publish       --page-id ID --confirm               Publish an A19 draft (only after QA + approval)
@@ -159,11 +160,20 @@ def cmd_create(wp: WP, a) -> int:
     meta[A19_MARKER] = True
     if not a.index:
         meta["rank_math_robots"] = ["noindex", "nofollow"]
+    if getattr(a, "schema", None):
+        with open(a.schema) as f:
+            meta["_astoundz_schema_jsonld"] = json.dumps(json.load(f))
 
     body = {"title": a.title, "slug": slug, "status": "draft", "content": filled, "meta": meta}
     if tpl.get("template"):
         body["template"] = tpl["template"]
-    if tpl.get("parent"):
+    if getattr(a, "parent_id", None):
+        parent = wp.get_page(a.parent_id)
+        if not is_a19_page(parent):
+            print("error: --parent-id must be an A19 page (the hub page created for this service)", file=sys.stderr)
+            return 2
+        body["parent"] = a.parent_id
+    elif tpl.get("parent"):
         body["parent"] = tpl["parent"]
 
     page = wp.request("POST", "/wp/v2/pages", body)
@@ -235,6 +245,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     s.add_argument("--title", required=True)
     s.add_argument("--slug", required=True)
     s.add_argument("--index", action="store_true", help="Allow search indexing (default: noindex for paid pages)")
+    s.add_argument("--parent-id", type=int, help="Parent A19 page (hub), for /service/city/ URLs")
+    s.add_argument("--schema", help="JSON file with JSON-LD for the page (printed in <head> by the mu-plugin)")
     s = sub.add_parser("upload-media"); s.add_argument("--file", required=True); s.add_argument("--alt")
     sub.add_parser("list")
     s = sub.add_parser("publish"); s.add_argument("--page-id", type=int, required=True)

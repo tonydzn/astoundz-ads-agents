@@ -18,3 +18,10 @@ Fill in the **Page ID** column after creating each template in WordPress.
 - Every template includes the standard Gravity Form with hidden fields: `utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, fbclid, ttclid`.
 - Global Divi modules (header, footer, trust badges) stay global, so a brand change updates every page.
 - Test each template with `python3 tools/wp_landing.py placeholders --template-id <ID>`.
+
+## Lead form: "How did you hear about us?" (required on every A19 page and city page)
+Gravity Forms dropdown, label **How did you hear about us?**, values (stored as-is in `leads.heard_about`):
+`google_search` Google search · `google_maps` Google Maps · `facebook_instagram` Facebook or Instagram · `tiktok` TikTok ·
+`friend_family` Friend or family · `yard_sign_truck` Yard sign or truck · `repeat_customer` I'm a past customer · `other` Other
+(shows a short text field, max 120 characters → `heard_about_other`). On calls, the client's team asks the same question and
+records it in the CRM field of the same name. Self-reported answers sit next to tracked sources; they don't replace them.

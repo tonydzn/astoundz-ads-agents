@@ -26,9 +26,9 @@ SCREENS = [
         ("label[for=ads-period]", 1), ("div[aria-label=Platform]", 2), ("label[for=ads-status]", 3), ("section[aria-label=Totals]", 4), ("div[aria-label='Sort by']", 5), ("section[aria-label='Ads table']", 6), ("aside[aria-label='Selected ad']", 7)]),
     ("ClientLeads.dc.html", "04-leads", 1440, {}, [
         ("section[aria-labelledby=fun-h]", 1), ("section[aria-labelledby=src-h]", 2), ("section[aria-labelledby=area-h]", 3),
-        ("section[aria-labelledby=rec-h]", 4)]),
+        ("section[aria-labelledby=heard-h]", 4), ("section[aria-labelledby=rec-h]", 5)]),
     ("ClientActivity.dc.html", "05-activity", 1440, {}, [
-        ("section[aria-labelledby=ok-h]", 1), ("section[aria-labelledby=log-h]", 2), ("section[aria-labelledby=req-h]", 3)]),
+        ("section[aria-labelledby=ok-h]", 1), ("section[aria-labelledby=tests-h]", 2), ("section[aria-labelledby=log-h]", 3), ("section[aria-labelledby=req-h]", 4)]),
     ("ClientBudget.dc.html", "06-budget", 1440, {}, [
         ("section[aria-labelledby=pace-h]", 1), ("section[aria-labelledby=sim-h]", 2), ("section[aria-labelledby=rep-h]", 3)]),
     ("ClientMobile.dc.html", "07-mobile", 390, {}, []),

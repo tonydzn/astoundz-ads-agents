@@ -33,6 +33,13 @@ insert into ads (client_id, platform, ad_id, campaign_id, name, ad_type, status)
   ('10000000-0000-0000-0000-00000000000a', 'google', 'ad1', 'katy-1', 'Roof repair Katy', 'Search ad', 'active'),
   ('10000000-0000-0000-0000-00000000000a', 'meta', 'ad2', 'promo', 'Holiday offer', 'Image', 'scheduled'),
   ('10000000-0000-0000-0000-00000000000b', 'meta', 'adb', 'b-1', 'Other client ad', 'Image', 'active');
+insert into leads (client_id, channel, tracked_source, area, crm_status, job_value_usd, heard_about, display_name, location_id) values
+  ('10000000-0000-0000-0000-00000000000a', 'call', 'google', 'Katy', 'won', 11400, 'friend_family', 'Linda P.', (select id from client_locations where slug = 'katy')),
+  ('10000000-0000-0000-0000-00000000000a', 'form', 'meta', 'Spring', 'new', null, 'facebook_instagram', 'Tom R.', (select id from client_locations where slug = 'spring'));
+insert into experiments (client_id, name, hypothesis, metric, started_on, client_visible) values
+  ('10000000-0000-0000-0000-00000000000a', 'Financing headline', 'If we mention financing, cost per lead drops', 'cost per lead', '2026-11-10', true),
+  ('10000000-0000-0000-0000-00000000000a', 'Internal bid test', 'Internal only', 'cpc', '2026-11-10', false);
+insert into ad_versions values ('10000000-0000-0000-0000-00000000000a', 'google', 'ad1', 1, '2026-11-02', 'New headline', 'Test financing angle', null);
 insert into forecasts (client_id, run_date, plan_usd, projected_usd, deviation_pct, status)
   values ('10000000-0000-0000-0000-00000000000a', '2026-11-25', 15000, 14000, -6.7, 'ok');
 insert into llm_usage (component, task, model, input_tokens, output_tokens) values ('concierge', 'report', 'claude-sonnet-5-5', 3000, 400);
@@ -62,6 +69,17 @@ select pg_temp.check((select count(*) from portal_ad_summary('10000000-0000-0000
 select pg_temp.check((select max(total_count) from portal_ad_summary('10000000-0000-0000-0000-00000000000a', '2026-11-01', '2026-11-30', 1, 0)) = 2,
   'ads page paging reports the total');
 
+select pg_temp.check((select count(*) from portal_leads) = 2, 'owner sees own leads');
+select pg_temp.check((select sum(job_value_usd) from portal_leads) = 11400, 'owner sees job value');
+select pg_temp.check((select count(*) from experiments) = 1, 'portal shows only client-visible tests');
+select pg_temp.check((select count(*) from ad_versions) = 1, 'owner sees ad version history');
+
+do $$ begin
+  perform 1 from leads;
+  raise exception 'RLS TEST FAILED: raw leads should not be readable by portal users';
+exception when insufficient_privilege then raise notice 'ok: raw leads table is not readable';
+end $$;
+
 do $$ begin
   perform 1 from daily_metrics;
   raise exception 'RLS TEST FAILED: raw daily_metrics should not be readable by portal users';
@@ -73,11 +91,13 @@ select pg_temp.check((select count(*) from portal_daily_metrics) = 2, 'no-money 
 select pg_temp.check((select count(*) from portal_daily_metrics where spend_usd is not null) = 0, 'no-money viewer never sees spend');
 select pg_temp.check((select count(*) from portal_ad_daily_metrics where spend_usd is not null) = 0, 'no-money viewer never sees ad spend');
 select pg_temp.check((select count(*) from forecasts) = 0, 'no-money viewer never sees forecasts');
+select pg_temp.check((select count(*) from portal_leads where job_value_usd is not null) = 0, 'no-money viewer never sees job values');
 select pg_temp.check((select count(*) from portal_ad_summary('10000000-0000-0000-0000-00000000000a', '2026-11-01', '2026-11-30') where spend_usd is not null) = 0,
   'no-money viewer sees no spend on the ads page');
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
 select pg_temp.check((select count(*) from portal_daily_metrics) = 1, 'location-limited member sees only Katy');
+select pg_temp.check((select count(*) from portal_leads) = 1, 'location-limited member sees only Katy leads');
 select pg_temp.check((select count(*) from portal_ad_daily_metrics) = 0, 'location-limited member does not see rows without a location');
 select pg_temp.check((select count(*) from portal_ad_summary('10000000-0000-0000-0000-00000000000a', '2026-11-01', '2026-11-30')) = 0,
   'location-limited member sees only ads with results in their locations');
@@ -89,6 +109,7 @@ select pg_temp.check((select count(*) from llm_usage) = 1, 'account manager sees
 
 select pg_temp.as_user('');
 select pg_temp.check((select count(*) from portal_daily_metrics) = 0, 'signed-out user sees nothing');
+select pg_temp.check((select count(*) from portal_leads) + (select count(*) from experiments) = 0, 'signed-out user sees no leads or tests');
 
 reset role;
 update clients set portal_status = 'suspended' where slug = 'client-a';

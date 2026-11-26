@@ -29,6 +29,8 @@ goes live.
 | `measurement/` | CausalImpact, Meridian and PyMC-Marketing guides |
 | `n8n/` | Specs for the 11 automation workflows (including the alert router and WhatsApp commands) |
 | `evolution/` | Evolution API (WhatsApp) Docker setup for campaign alerts and the client assistant |
+| `tools/city_pages.py`, `.claude/skills/city-pages/` | City / service-area pages at scale with a quality gate (adapted from marketingskills, MIT) |
+| `third_party/` | Licenses and notices of adapted open-source work |
 | `deploy/` | Production server: docker-compose (Caddy, n8n, Evolution API, concierge, Postgres, Redis, Uptime Kuma), server hardening and backups. Guide: `docs/manual-infraestrutura-pt-BR.pdf` |
 | `portal/prototype/` | Clickable portal prototype (client portal, login, settings, agency admin, change history) used for layout review |
 | `portal/` + `supabase/portal_auth.sql` | Client portal: architecture (self-hosted), Supabase Auth (login, recovery, invites, 2-step), roles and RLS |

@@ -48,16 +48,16 @@
       "x": 3040,
       "y": 0,
       "w": 1440,
-      "h": 1400,
+      "h": 1800,
       "title": "C3 Leads",
       "expand": "fill",
       "page": "client"
     },
     "ClientActivity.dc.html": {
       "x": 0,
-      "y": 2140,
+      "y": 2340,
       "w": 1440,
-      "h": 1700,
+      "h": 2050,
       "title": "C4 Atividade (aprovações, pedidos, otimizações)",
       "expand": "fill",
       "is_interactive": true,
@@ -65,9 +65,9 @@
     },
     "ClientBudget.dc.html": {
       "x": 1520,
-      "y": 2140,
+      "y": 2340,
       "w": 1440,
-      "h": 1500,
+      "h": 1750,
       "title": "C5 Verba e relatórios",
       "expand": "fill",
       "is_interactive": true,
@@ -75,7 +75,7 @@
     },
     "ClientMobile.dc.html": {
       "x": 3040,
-      "y": 2140,
+      "y": 2340,
       "w": 390,
       "h": 1900,
       "title": "C6 Celular",
@@ -211,7 +211,7 @@
     },
     "Settings.dc.html": {
       "x": 1520,
-      "y": 3800,
+      "y": 4500,
       "w": 1440,
       "h": 2000,
       "title": "C7 Configurações e acessos",
@@ -276,7 +276,7 @@
     },
     "tc2": {
       "x": 0,
-      "y": 1840,
+      "y": 2040,
       "text": "Ações e acompanhamento",
       "kind": "title1",
       "maxW": 3430,

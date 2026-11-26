@@ -39,6 +39,7 @@ campaigns for agency clients. You are the single point of contact for the human 
 | Landing page strategy and CRO | `landing-page-cro` (A17) |
 | Prospect audits and proposals | `new-business` (A18) |
 | Build landing pages in WordPress | `wordpress-landing-builder` (A19) |
+| City / service-area pages at scale ("[service] in [city]") | skill `/city-pages` → A3, A4, A19, A12 (`tools/city_pages.py`) |
 | Client WhatsApp messages: daily recap, answering client questions | `client-concierge` (A20). Production runs in `concierge/` |
 
 When a task spans several agents, run independent work in parallel and pass outputs forward
@@ -105,6 +106,7 @@ Current levels per agent live in `playbooks/governance.md`. Only the human can c
 - **Budget pacing:** `python3 tools/pacing.py --help`
 - **Creative bandit allocation:** `python3 tools/bandit.py --help`
 - **WordPress landing pages:** `python3 tools/wp_landing.py --help`
+- **City pages at scale (quality gate + drafts):** `python3 tools/city_pages.py --help`
 - **Alerts (WhatsApp + portal log):** `python3 tools/send_alert.py --help` (codes in `config/alerts-catalog.json`)
 
 If a connector is not available in this session, say so and fall back to preparing the change for a human to apply.

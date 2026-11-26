@@ -37,3 +37,8 @@ Autonomy **N2**: tests with holdouts or control groups need approval. Models inf
 
 ## KPIs
 Tests completed per month · share of budget validated by experiments · library cards used by A2/A4.
+
+## Tests in the portal
+Register every test in Supabase `experiments` with a hypothesis in the form "If we …, then <metric> will <direction>,
+because …", the metric, start date and planned end date. Close it with status and a plain-English result. Tests the
+client shouldn't see (bidding internals) get client_visible = false.

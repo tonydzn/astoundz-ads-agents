@@ -62,14 +62,27 @@
       </section>
     </div>
 
+    <section aria-labelledby="heard-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="heard-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">How customers say they found you</h2><span style="font-size: 13px; color: #5E6068">Their answer to "How did you hear about us?" (186 of 412 leads answered) next to what the ad platforms report</span></div>
+      <div style="display: grid; grid-template-columns: 170px 1fr 1fr; gap: 10px 16px; align-items: center; font-size: 13px">
+        <span></span><span style="font-size: 12px; font-weight: 600; color: #5E6068; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #2a78d6"></span>Customers say</span><span style="font-size: 12px; font-weight: 600; color: #5E6068; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: #A9ADB6"></span>Platforms report</span>
+        <sc-for list="{{heard}}" as="h" hint-placeholder-count="6">
+          <span style="font-weight: 600">{{h.label}}</span>
+          <div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 12px; background: #EFEFF2; border-radius: 999px"><div style="{{h.barSaid}}"></div></div><span style="width: 36px; text-align: right; font-variant-numeric: tabular-nums">{{h.said}}</span></div>
+          <div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 12px; background: #EFEFF2; border-radius: 999px"><div style="{{h.barTracked}}"></div></div><span style="width: 36px; text-align: right; font-variant-numeric: tabular-nums">{{h.tracked}}</span></div>
+        </sc-for>
+      </div>
+      <span style="font-size: 13px; color: #3E4047; line-height: 1.5">22% say a friend or family member sent them; platforms can't see that. People remember the last thing that stuck, so we use this as a second opinion next to the platform numbers, not instead of them.</span>
+    </section>
+
     <section aria-labelledby="rec-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
       <h2 id="rec-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Latest leads</h2>
       <div style="overflow-x: auto">
         <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px">
-          <thead><tr style="text-align: left; color: #5E6068; font-size: 12px"><th style="padding: 8px">When</th><th style="padding: 8px">Name</th><th style="padding: 8px">Area</th><th style="padding: 8px">Came from</th><th style="padding: 8px">Type</th><th style="padding: 8px">Status in your CRM</th></tr></thead>
+          <thead><tr style="text-align: left; color: #5E6068; font-size: 12px"><th style="padding: 8px">When</th><th style="padding: 8px">Name</th><th style="padding: 8px">Area</th><th style="padding: 8px">Came from</th><th style="padding: 8px">Type</th><th style="padding: 8px">Said they found you via</th><th style="padding: 8px">Status in your CRM</th></tr></thead>
           <tbody>
             <sc-for list="{{leads}}" as="l" hint-placeholder-count="7">
-              <tr style="border-top: 1px solid #EFEFF2"><td style="padding: 10px 8px; color: #5E6068">{{l.when}}</td><td style="padding: 10px 8px; font-weight: 600">{{l.name}}</td><td style="padding: 10px 8px">{{l.area}}</td><td style="padding: 10px 8px">{{l.src}}</td><td style="padding: 10px 8px">{{l.type}}</td><td style="padding: 10px 8px"><span style="{{l.pill}}">{{l.status}}</span></td></tr>
+              <tr style="border-top: 1px solid #EFEFF2"><td style="padding: 10px 8px; color: #5E6068">{{l.when}}</td><td style="padding: 10px 8px; font-weight: 600">{{l.name}}</td><td style="padding: 10px 8px">{{l.area}}</td><td style="padding: 10px 8px">{{l.src}}</td><td style="padding: 10px 8px">{{l.type}}</td><td style="padding: 10px 8px; color: #3E4047">{{l.heard}}</td><td style="padding: 10px 8px"><span style="{{l.pill}}">{{l.status}}</span></td></tr>
             </sc-for>
           </tbody>
         </table>
@@ -79,7 +92,7 @@
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
 class Component extends DCLogic {
   renderVals() {
     const F = [['Leads', 412], ['Qualified', 268], ['Estimates given', 96], ['Jobs won', 41]];
@@ -91,15 +104,19 @@ class Component extends DCLogic {
     const P = { won: 'background: #E5F4EA; color: #15803D', est: 'background: #EEF4FC; color: #1F5FAD', new: 'background: #EFEFF2; color: #3E4047', lost: 'background: #EFEFF2; color: #5E6068' };
     const pill = (k) => 'display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; ' + P[k];
     const leads = [
-      ['Today 8:41 AM', 'Linda P.', 'Katy', 'Google search', 'Call', 'new', 'New'],
-      ['Today 7:55 AM', 'Robert K.', 'Cypress', 'Facebook', 'Form', 'new', 'New'],
-      ['Yesterday', 'Maria G.', 'Sugar Land', 'Google search', 'Call', 'est', '✓ Estimate sent'],
-      ['Yesterday', 'James T.', 'Pearland', 'Google Maps', 'Call', 'won', '✓ Job won · $11,400'],
-      ['Nov 24', 'Angela W.', 'The Woodlands', 'Facebook', 'Form', 'est', '✓ Estimate sent'],
-      ['Nov 24', 'David R.', 'Katy', 'TikTok', 'Form', 'lost', 'Not a fit (renter)'],
-      ['Nov 23', 'Susan M.', 'Spring', 'Google search', 'Call', 'won', '✓ Job won · $8,900']
-    ].map(([when, name, area, src, type, k, status]) => ({ when, name, area, src, type, status, pill: pill(k) }));
-    return { funnel, types, areas, leads };
+      ['Today 8:41 AM', 'Linda P.', 'Katy', 'Google search', 'Call', 'new', 'New', 'Google search'],
+      ['Today 7:55 AM', 'Robert K.', 'Cypress', 'Facebook', 'Form', 'new', 'New', 'Friend or family'],
+      ['Yesterday', 'Maria G.', 'Sugar Land', 'Google search', 'Call', 'est', '✓ Estimate sent', '—'],
+      ['Yesterday', 'James T.', 'Pearland', 'Google Maps', 'Call', 'won', '✓ Job won · $11,400', 'Yard sign or truck'],
+      ['Nov 24', 'Angela W.', 'The Woodlands', 'Facebook', 'Form', 'est', '✓ Estimate sent', 'Facebook or Instagram'],
+      ['Nov 24', 'David R.', 'Katy', 'TikTok', 'Form', 'lost', 'Not a fit (renter)', 'TikTok'],
+      ['Nov 23', 'Susan M.', 'Spring', 'Google search', 'Call', 'won', '✓ Job won · $8,900', 'Past customer']
+    ].map(([when, name, area, src, type, k, status, heard]) => ({ when, name, area, src, type, status, heard, pill: pill(k) }));
+    const H = [['Google search', 31, 43], ['Google Maps', 14, 22], ['Friend or family', 22, 0], ['Facebook or Instagram', 17, 31], ['Yard sign or truck', 7, 0], ['TikTok', 3, 4], ['Past customer', 6, 0]];
+    const heard = H.map(([label, said, tracked]) => ({ label, said: said + '%', tracked: tracked ? tracked + '%' : '—',
+      barSaid: 'height: 12px; border-radius: 999px; background: #2a78d6; width: ' + Math.round(said / 43 * 100) + '%',
+      barTracked: 'height: 12px; border-radius: 999px; background: #A9ADB6; width: ' + Math.round(tracked / 43 * 100) + '%' }));
+    return { funnel, types, areas, leads, heard };
   }
 }
 </script>

@@ -47,6 +47,21 @@
       </sc-for>
     </section>
 
+    <section aria-labelledby="tests-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><h2 id="tests-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Tests we are running</h2><span style="font-size: 12px; color: #5E6068">Each test changes one thing and measures one number</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{tests}}" as="t" hint-placeholder-count="3">
+          <div style="border: 1px solid #E3E4E8; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="font-size: 12px; color: #5E6068">{{t.where}}</span><span style="{{t.pill}}">{{t.status}}</span></div>
+            <span style="font-size: 15px; font-weight: 600">{{t.name}}</span>
+            <span style="font-size: 13px; line-height: 1.45; color: #3E4047">{{t.hyp}}</span>
+            <span style="font-size: 12px; color: #5E6068">Measuring: <strong style="color: #1F2023">{{t.metric}}</strong> · {{t.dates}}</span>
+            <span style="{{t.resultStyle}}">{{t.result}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
     <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); gap: 20px; align-items: start">
       <section aria-labelledby="log-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
         <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="log-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">What your team did</h2><span style="font-size: 13px; color: #5E6068">41 optimizations this month · your account is reviewed every day</span></div>
@@ -77,7 +92,7 @@
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2050}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { st: {} }; }
   renderVals() {
@@ -106,7 +121,13 @@ class Component extends DCLogic {
       { text: 'Use photos from the Katy job', when: 'Nov 23', status: 'In progress', pill: pill('#1F5FAD', '#EEF4FC') },
       { text: 'Holiday hours for the ads', when: 'Today', status: 'Received', pill: pill('#3E4047', '#EFEFF2') }
     ];
-    return { approvals, pending: String(A.filter((a) => !st[a.id]).length), days, requests };
+    const tp = (c, bg) => 'flex: none; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: ' + c + '; background: ' + bg;
+    const tests = [
+      { where: 'Meta · Financing ad', name: 'Financing headline', hyp: 'If we lead with "from $89/month", cost per lead will drop, because price worries stop many homeowners.', metric: 'cost per lead', dates: 'Nov 10 – Dec 10', status: 'Running', pill: tp('#1F5FAD', '#EEF4FC'), result: 'So far: $38.57 vs $41.20 for the old headline. Too early to call.', resultStyle: 'font-size: 12px; color: #3E4047' },
+      { where: 'Google · Search', name: 'Call-only ads at night', hyp: 'If we show call-only ads from 6 PM to 10 PM, more evening searches will turn into calls.', metric: 'calls per day', dates: 'Nov 18 – Dec 16', status: 'Running', pill: tp('#1F5FAD', '#EEF4FC'), result: 'First week: 4 evening calls vs 2 the week before.', resultStyle: 'font-size: 12px; color: #3E4047' },
+      { where: 'Website · Landing page', name: 'Shorter form', hyp: 'If the form asks 3 questions instead of 6, more visitors will send it.', metric: 'form submissions', dates: 'Oct 20 – Nov 17', status: '✓ Won', pill: tp('#15803D', '#E5F4EA'), result: 'Result: 31% more forms with the same lead quality. Now live for everyone.', resultStyle: 'font-size: 12px; font-weight: 600; color: #15803D' }
+    ];
+    return { tests, approvals, pending: String(A.filter((a) => !st[a.id]).length), days, requests };
   }
 }
 </script>
