@@ -1,7 +1,7 @@
 # Evolution API setup (WhatsApp alerts)
 
-Approved setup: **non-official WhatsApp Web connection (Baileys)**, on a **dedicated SIM**, sending alerts **only to the
-internal team** (the "Astoundz - Alerts" group and the account managers). Alerts are written **in English**.
+Approved setup: **non-official WhatsApp Web connection (Baileys)**, on a **dedicated SIM**, sending alerts **only to each
+client's account manager** (WhatsApp direct message, 24/7). No team group. Alerts are written **in English**.
 Clients don't get WhatsApp messages (decision D8). They see their alert log in the client portal instead.
 
 > **Risk:** Baileys isn't an official WhatsApp API, so the number can be banned. Mitigations: a dedicated number (never a
@@ -32,13 +32,11 @@ curl -s "$EVO/instance/connect/astoundz-alerts" -H "apikey: $KEY"
 curl -s "$EVO/instance/connectionState/astoundz-alerts" -H "apikey: $KEY"   # → "state": "open"
 ```
 
-## 3. Alert group
-On the dedicated phone, create the WhatsApp group **"Astoundz - Alerts"** and add the team. Then get its JID:
-```bash
-curl -s "$EVO/group/fetchAllGroups/astoundz-alerts?getParticipants=false" -H "apikey: $KEY"
-# → id like 1203630xxxxxxxx@g.us   → store it in Supabase alert_recipients (kind = 'group')
-```
-Store people (account managers, the escalation partner) in `alert_recipients` too. **Phone numbers live only in Supabase/n8n, never in this repo.**
+## 3. Account managers (recipients)
+Add **one account manager per client** to Supabase `alert_recipients` (`client_id`, `name`, `whatsapp_jid` =
+`<country code + number>@s.whatsapp.net`, `email` for the P1 fallback). Ask each manager to **save the alert number as a contact**
+and send it a first message ("hi"). This lowers the risk of the number being flagged.
+**Phone numbers live only in Supabase/n8n, never in this repo.**
 
 ## 4. Incoming commands webhook (→ n8n workflow 10)
 ```bash
@@ -57,7 +55,7 @@ curl -s -X POST "$EVO/webhook/set/astoundz-alerts" -H "apikey: $KEY" -H "Content
 ## 5. Test a message
 ```bash
 curl -s -X POST "$EVO/message/sendText/astoundz-alerts" -H "apikey: $KEY" -H "Content-Type: application/json" \
-  -d '{"number":"<group-jid>@g.us","text":"[TEST] Astoundz alerts are connected."}'
+  -d '{"number":"<manager-number-with-country-code>","text":"[TEST] Astoundz alerts are connected."}'
 ```
 Then, from the repo: `/test-alert` (sends `AL-00` through the whole n8n → Evolution → WhatsApp → Supabase chain).
 
@@ -65,5 +63,6 @@ Then, from the repo: `/test-alert` (sends `AL-00` through the whole n8n → Evol
 - **Store the API key in n8n credentials** (Header Auth: `apikey`), not in workflow JSON.
 - **Back up** the Postgres volume daily (it holds the WhatsApp session, so you won't need to re-scan the QR code after a failure).
 - **Health:** n8n workflow 11 checks `connectionState` every 5 minutes and emails the manager if it's not `open`.
-- **Warm-up:** for the first week, send only the daily digest and tests. Keep volume low afterwards (target: 5 or fewer P1/P2 alerts a day).
+- **Warm-up:** for the first week, send only the daily digest and tests. Keep volume low afterwards (target: 5 or fewer P1/P2 alerts a day per manager).
+- **24/7 delivery:** there are no quiet hours. Managers should keep notifications for this contact on (and may want a distinct ringtone).
 - **Updates:** pin `EVOLUTION_IMAGE` to a tested version; test upgrades on a second instance first.

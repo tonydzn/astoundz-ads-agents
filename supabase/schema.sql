@@ -142,28 +142,31 @@ create table if not exists alerts (
 create index if not exists alerts_client_detected on alerts (client_id, detected_at desc);
 create unique index if not exists alerts_open_dedupe on alerts (dedupe_key) where status in ('open','acknowledged');
 
--- Who receives what. Phone numbers / group JIDs live here, never in the repository.
+-- Account managers who receive alerts (WhatsApp DM), one active row per client.
+-- Phone numbers live here, never in the repository.
 create table if not exists alert_recipients (
   id            bigint generated always as identity primary key,
   name          text not null,
-  kind          text not null check (kind in ('group','person')),
-  whatsapp_jid  text not null,                      -- 1203...@g.us or 1713...@s.whatsapp.net
+  kind          text not null default 'person' check (kind in ('person')),
+  whatsapp_jid  text not null,                      -- <country><number>@s.whatsapp.net
   email         text,                               -- P1 fallback channel
-  client_id     uuid references clients(id) on delete cascade,   -- null = all clients
+  client_id     uuid not null references clients(id) on delete cascade,   -- the client this manager handles
   receives      text[] not null default '{P1,P2,P3,P4}',
-  can_approve   boolean not null default false,
-  is_escalation boolean not null default false,
+  can_approve   boolean not null default true,
   allow_commands boolean not null default true,
   muted_until   timestamptz,
   active        boolean not null default true
 );
 
--- Delivery and lifecycle events: sent, reminder, escalated, acknowledged, resolved, command, failed.
+-- Exactly one active account manager per client receives that client's alerts.
+create unique index if not exists alert_recipients_one_manager on alert_recipients (client_id) where active;
+
+-- Delivery and lifecycle events: sent, queued, reminder, acknowledged, resolved, command, failed, suppressed.
 create table if not exists alert_events (
   id          bigint generated always as identity primary key,
   alert_id    text references alerts(id) on delete cascade,
   at          timestamptz not null default now(),
-  event       text not null check (event in ('sent','queued','reminder','escalated','acknowledged',
+  event       text not null check (event in ('sent','queued','reminder','acknowledged',
                                              'resolved','command','failed','suppressed')),
   channel     text,                                 -- whatsapp | email | portal
   recipient_id bigint references alert_recipients(id) on delete set null,

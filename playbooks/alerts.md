@@ -8,21 +8,25 @@
 | D1 | **Non-official WhatsApp Web connection (Baileys)** through Evolution API |
 | D2 | Dedicated SIM/number for alerts only |
 | D3 | **Alerts written in English** |
-| D4 | P1 goes to the account manager + the team group; escalation to an agency partner after 30 minutes without OK |
+| D4 | **Alerts go only to the client's account manager** (WhatsApp DM). No team group, no escalation to another person *(changed Nov 2026)* |
 | D5 | Approvals over WhatsApp allowed for the approval queue only (budget, pauses, adjustments). Never launches, targeting or page publishing |
 | D6 | **At 100% of the monthly cap, the client's campaigns are paused automatically** and AL-02 (P1) is sent |
-| D7 | Quiet hours 21:00–07:00 America/Chicago: only P1 is delivered |
+| D7 | **No quiet hours: P1 and P2 are delivered 24 hours a day, 7 days a week** *(changed Nov 2026)* |
 | D8 | Clients don't receive WhatsApp messages for now (re-evaluate after 1 month) |
 | D9 | Thresholds below approved as starting values; review after 4 weeks |
 | + | **Every alert is logged in Supabase and shown in the client portal** (except internal-only operational alerts) |
 
 ## Severity levels
-| Level | Meaning | Delivery | Recipients | Repeat / escalation |
+| Level | Meaning | Delivery | Recipient | Repeat |
 |---|---|---|---|---|
-| **P1 Critical** | Money being lost now, account stopped, or leads being lost | Immediately, 24/7 | Team group + account manager (DM) | No OK in 30 min → escalation contact; reminder every 2h until resolved; email fallback |
-| **P2 High** | Serious; needs action today | Immediately 07:00–21:00; otherwise queued to 07:00 | Team group | Reminder after 4h without OK |
-| **P3 Medium** | Needs attention, not urgent | Daily digest 08:00 | Team group | Shows again in the next digest if still open |
-| **P4 Info** | Summaries, actions taken, opportunities | Weekly digest, Monday 08:00 | Team group | — |
+| **P1 Critical** | Money being lost now, account stopped, or leads being lost | Immediately, 24/7 | Account manager (DM) | Reminder every 30 min until OK; after 30 min without OK, also by email to the same manager |
+| **P2 High** | Serious; needs action today | Immediately, 24/7 | Account manager (DM) | Reminder after 4h without OK |
+| **P3 Medium** | Needs attention, not urgent | Daily digest 08:00 (Central) | Account manager (DM) | Shows again in the next digest if still open |
+| **P4 Info** | Summaries, actions taken, opportunities | Weekly digest, Monday 08:00 (Central) | Account manager (DM) | — |
+
+Each account manager receives **only the alerts of the clients they manage** (`alert_recipients.client_id`). A manager who
+covers several clients gets one message per alert, with the client's name on line 2. Every client must have exactly one
+active account manager recipient; n8n raises AL-23 (internal, by email) if a client has none.
 
 Noise target: **5 or fewer P1/P2 alerts per day** across the agency in normal operation.
 
@@ -82,22 +86,22 @@ Portal: https://portal.../acme/alerts/A7K2P
 ## WhatsApp commands (workflow 10)
 | Command | Effect | Who |
 |---|---|---|
-| `OK <code>` | Acknowledge (stops escalation) | Team (allow-listed numbers) |
-| `RESOLVED <code>` | Close manually | Team |
-| `APPROVE <code>` | Approve a pending request in the approval queue | Approvers |
-| `REJECT <code> [reason]` | Reject a pending request | Approvers |
-| `STATUS <client>` | MTD spend, forecast, CPA vs. target, open alerts | Team |
+| `OK <code>` | Acknowledge (stops reminders) | The client's account manager |
+| `RESOLVED <code>` | Close manually | The client's account manager |
+| `APPROVE <code>` | Approve a pending request in the approval queue | The client's account manager |
+| `REJECT <code> [reason]` | Reject a pending request | The client's account manager |
+| `STATUS <client>` | MTD spend, forecast, CPA vs. target, open alerts | The client's account manager |
 | `MUTE <client> <hours>` | Mute P2/P3 for that client (max 24h; P1 still delivered) | Account manager |
-| `HELP` | List commands | Team |
+| `HELP` | List commands | Any account manager |
 
-Security: only allow-listed numbers (in `alert_recipients`) are accepted; others are ignored and logged. Approval codes
+Security: only account managers registered in `alert_recipients` are accepted, and only for their own clients; other numbers are ignored and logged. Approval codes
 expire after 24h. Every command is recorded in `alert_events` / `approvals`.
 
 ## Noise rules
 - **Dedupe:** same `dedupe_key` (code + client + platform + campaign) isn't re-sent within 6h; the occurrence counter goes up instead.
 - **Grouping:** multiple P2 alerts for one client within 10 minutes → a single message.
-- **Quiet hours:** 21:00–07:00 Central → P1 only. **Weekends:** P1 normal; P2 at 09:00 and 17:00; P3 in Monday's digest.
-- **Rate limit:** at most 10 messages per hour to the group; beyond that, one summary message.
+- **No quiet hours:** P1 and P2 are delivered immediately at any hour, including nights and weekends. P3/P4 only in the digests.
+- **Rate limit:** at most 10 messages per hour to the same manager; beyond that, one summary message.
 - **Auto-resolve:** when the metric returns to normal, send "✅ Resolved" and close the alert.
 - **Monthly review (A12):** alerts by type, false alarms, time to acknowledge; propose threshold changes.
 
@@ -107,4 +111,4 @@ alerts where `client_visible = true` (RLS policy `portal_read_alerts`): title, s
 Operational alerts (AL-00, AL-23, AL-24, AL-25) stay internal.
 
 ## Success metrics
-P1 detection → message < 15 min · time to OK on P1 < 30 min · ≤ 5 P1/P2 per day · false alarms < 10% · missed alerts = 0.
+P1 detection → message < 15 min · time to OK on P1 < 30 min (any hour) · ≤ 5 P1/P2 per day · false alarms < 10% · missed alerts = 0.

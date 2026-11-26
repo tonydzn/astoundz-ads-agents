@@ -28,7 +28,7 @@ n8n can also expose workflows as MCP tools (MCP Server Trigger node), so the age
 | 6 | Offline conversions | CRM stage change (qualified/won) | Send the conversion (with value and click ID) back to Google, Meta and TikTok | A7, A11 | 3 |
 | 7 | Onboarding | Briefing form submitted | Create the client folder/tasks, request accounts access, notify A1 | A1 | 4 |
 | 8 | Portal refresh | After workflow 5 | Refresh the portal views and attach the weekly report data | A10 | 4 |
-| 9 | **Alert router** | Webhook `POST /webhook/alerts` + crons | Validate → dedupe → route → format → send through Evolution API → log in Supabase (portal) → escalate; daily/weekly digests | All | 2 |
+| 9 | **Alert router** | Webhook `POST /webhook/alerts` + crons | Validate → dedupe → route to the client's account manager → format → send through Evolution API → log in Supabase (portal) → reminders; daily/weekly digests | All | 2 |
 | 10 | **WhatsApp commands** | Evolution webhook `POST /webhook/wa-commands` | OK / RESOLVED / APPROVE / REJECT / STATUS / MUTE / HELP from allow-listed numbers | A0, A12 | 3 |
 | 11 | **Channel health** | Cron every 5 min | Evolution `connectionState` + daily self-test; email the manager if WhatsApp is down | — | 2 |
 
@@ -43,25 +43,27 @@ n8n can also expose workflows as MCP tools (MCP Server Trigger node), so the age
 3. **Resolve client** slug → `clients.id`.
 4. **Dedupe:** look for an open/acknowledged alert with the same `dedupe_key`.
    Found → `occurrences + 1`, log an `alert_events` 'suppressed' row, stop. Not found → insert into `alerts` (the portal log).
-5. **Route:** recipients = active `alert_recipients` whose `receives` contains the severity and whose `client_id` is null or matches
-   (and `muted_until` has passed, except for P1). P1 → team group + the client's account manager (DM).
-6. **Timing:** P1 now · P2 now if 07:00–21:00 America/Chicago (weekends: 09:00/17:00), else `queued` ·
-   P3 → daily digest · P4 → weekly digest. Grouping: P2 for the same client within 10 min → one message. Rate limit: 10/hour per group.
+5. **Route:** the recipient is the client's **account manager only**: the active `alert_recipients` person whose `client_id`
+   matches and whose `receives` contains the severity (and `muted_until` has passed, except for P1). No group, no other people.
+   If the client has no active manager → email the agency admin (AL-23, internal) and still log the alert for the portal.
+6. **Timing:** P1 and P2 **immediately, 24/7** (no quiet hours) · P3 → daily digest 08:00 · P4 → weekly digest Monday 08:00
+   (America/Chicago). Grouping: P2 for the same client within 10 min → one message. Rate limit: 10/hour per manager.
 7. **Format** (English, ≤ 12 lines, emoji by level), as in `playbooks/alerts.md`.
 8. **Send:** HTTP Request `POST {EVOLUTION_API_URL}/message/sendText/{EVOLUTION_INSTANCE}` with body
    `{"number": "<jid>", "text": "<message>"}`. Log 'sent' (or 'failed' → retry 3× → email fallback for P1).
-9. **P1 escalation (cron, every 5 min):** P1 still `open` 30 min after `first_sent_at` → send to `is_escalation` recipients + email, log 'escalated'.
-   Reminders: P1 every 2h, P2 after 4h.
+9. **Reminders (cron, every 5 min):** P1 still `open` (no OK) → WhatsApp reminder to the same manager every 30 min, and after
+   30 min also an email to the same manager (log 'reminder'). P2 → one reminder after 4h without OK.
 10. **Auto-resolve:** agents send the same `dedupe_key` with `--action-taken resolved` (or the check passes) → status `resolved`, "✅ Resolved" message.
-11. **Digests (cron):** 08:00 daily (pacing per client, N3 actions, P3 alerts, pending approvals); Monday 08:00 weekly (P4 + summary).
+11. **Digests (cron):** 08:00 daily and Monday 08:00 weekly, **one per account manager** with only their clients (pacing, N3 actions, P3/P4 alerts, pending approvals).
 12. **Error branch:** any failure → email the manager (it can't rely only on WhatsApp).
 
 ### Workflow 10 — WhatsApp commands
 1. **Webhook** `POST /webhook/wa-commands` (set on the Evolution instance; events `MESSAGES_UPSERT`, `CONNECTION_UPDATE`). Check the secret header.
 2. Ignore messages sent by the instance itself (`fromMe`) and anything that isn't text.
-3. Sender (participant JID in groups, `remoteJid` in DMs) must be an active `alert_recipients` person with `allow_commands`. Otherwise log and ignore.
+3. Sender (`remoteJid` of the DM) must be an active account manager in `alert_recipients` with `allow_commands`, and the command
+   must refer to one of **their own clients** (or an alert/approval of their clients). Otherwise log and ignore.
 4. Parse: `OK|RESOLVED|APPROVE|REJECT|STATUS|MUTE|HELP` + arguments (case-insensitive).
-5. `APPROVE/REJECT <code>`: sender must have `can_approve`; `approvals.short_code` must be pending and not expired (24h).
+5. `APPROVE/REJECT <code>`: sender must be that client's account manager with `can_approve`; `approvals.short_code` must be pending and not expired (24h).
    Update `approvals`, notify the orchestrator (A0) to execute or cancel, and log it. Only queue items (budget, pauses, adjustments) are approvable here.
 6. `STATUS <client>`: read MTD spend, forecast and open alerts from Supabase.
 7. Reply in the same chat confirming the action; log an `alert_events` 'command' row.

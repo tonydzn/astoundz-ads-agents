@@ -108,16 +108,16 @@ python3 -m pytest -q
 ## Campaign alerts (WhatsApp)
 
 Agents raise alerts from a catalog of 25 (`playbooks/alerts.md`) with `tools/send_alert.py`. **n8n** routes them (severity,
-dedupe, quiet hours, escalation) and **Evolution API** delivers them to WhatsApp, **in English**. Every alert is also
+dedupe, reminders) and **Evolution API** delivers them, **24/7, only to the client's account manager** on WhatsApp, **in English**. Every alert is also
 **logged in the client portal** (Supabase `alerts`; internal operational alerts excluded). The team can reply `OK`,
 `APPROVE`, `REJECT`, `STATUS`, … from WhatsApp.
 
 ```text
-agents / checks → tools/send_alert.py → n8n workflow 9 → Evolution API → WhatsApp group / account manager
+agents / checks → tools/send_alert.py → n8n workflow 9 → Evolution API → WhatsApp DM to the client's account manager
                                                └→ Supabase alerts → client portal log
 WhatsApp replies → Evolution webhook → n8n workflow 10 → approvals / acknowledgements
 ```
-Setup: `evolution/README.md` (server, dedicated number, group, webhook), then `/test-alert`.
+Setup: `evolution/README.md` (server, dedicated number, account managers, webhook), then `/test-alert`.
 
 ## Safety model (short version)
 

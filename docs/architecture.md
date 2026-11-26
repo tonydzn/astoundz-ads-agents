@@ -22,7 +22,7 @@ flowchart TD
     TOOLS[Tools: Google Ads MCP read-only · Adspirer/Meta connector · TikTok API · WordPress REST · n8n · Supabase · GTM server-side]
     TOOLS --> G[Google Ads via MCC] & M[Meta via Business Manager] & T[TikTok via Business Center] & W[WordPress / Divi]
     INT --> AL[Alert router - n8n wf 9]
-    AL --> EVO[Evolution API] --> WA[WhatsApp: team group + account managers]
+    AL --> EVO[Evolution API] --> WA[WhatsApp DM: client's account manager, 24/7]
     AL --> PORTAL[Client portal alert log]
     WA -. replies .-> CMD[n8n wf 10: OK / APPROVE / REJECT / STATUS] --> H
 ```
@@ -48,7 +48,7 @@ Brief → plan → creatives → build (paused) → **QA** → **human approval*
 - **Measurement:** CausalImpact, Meridian, PyMC-Marketing (`measurement/`).
 - **Algorithms:** Thompson-sampling bandit (`tools/bandit.py`), budget pacing controller (`tools/pacing.py`), stop-loss rules.
 - **n8n:** 11 workflows (`n8n/README.md`).
-- **Alerts:** 25 alert codes → n8n alert router → **Evolution API (WhatsApp, Baileys)** → team group and account managers,
+- **Alerts:** 25 alert codes → n8n alert router → **Evolution API (WhatsApp, Baileys)** → the client's account manager only (24/7),
   in English; every alert logged in Supabase and shown in the client portal (`playbooks/alerts.md`, `evolution/`).
 
 ## Division of labor

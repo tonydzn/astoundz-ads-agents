@@ -1,11 +1,12 @@
 {
   "_doc": "Single source of truth for alert codes. Read by tools/send_alert.py and by n8n workflow 9. Human-readable version: playbooks/alerts.md. client_visible=false keeps an alert out of the client portal.",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "recipients": "Only the client's account manager (WhatsApp DM). No team group, no escalation contact, no quiet hours.",
   "severities": {
-    "P1": {"name": "Critical", "delivery": "immediate, 24/7", "escalate_after_min": 30, "remind_every_min": 120},
-    "P2": {"name": "High", "delivery": "immediate 07:00-21:00 America/Chicago; queued to 07:00 otherwise", "remind_every_min": 240},
-    "P3": {"name": "Medium", "delivery": "daily digest 08:00"},
-    "P4": {"name": "Info", "delivery": "weekly digest Monday 08:00"}
+    "P1": {"name": "Critical", "delivery": "immediate, 24/7, to the client's account manager only", "remind_every_min": 30, "email_fallback_after_min": 30},
+    "P2": {"name": "High", "delivery": "immediate, 24/7, to the client's account manager only", "remind_every_min": 240},
+    "P3": {"name": "Medium", "delivery": "daily digest 08:00 America/Chicago, to the account manager"},
+    "P4": {"name": "Info", "delivery": "weekly digest Monday 08:00 America/Chicago, to the account manager"}
   },
   "alerts": {
     "AL-00": {"title": "Test alert", "category": "operations", "severity": "P3", "client_visible": false, "source": "any", "rule": "Manual test of the alert pipeline (/test-alert)"},

@@ -68,7 +68,7 @@ and are enforced by A12 (`qa-guardian`) and by the orchestrator (`CLAUDE.md`).
 | Exceed a client's monthly cap | Nobody | **Blocked** |
 | **Pause all of a client's campaigns when MTD spend reaches 100% of the cap** | A8, A9, A14 (triggered by A10 / AL-02) | **No. Mandatory and automatic**, with a P1 alert and a log entry. Re-enabling needs approval |
 | Raise an alert (`tools/send_alert.py`) | All | No |
-| Approve or reject a queue item over WhatsApp (`APPROVE <code>`) | Allow-listed approvers | It *is* the approval. Only budget, pauses and adjustments; never launches, targeting or page publishing |
+| Approve or reject a queue item over WhatsApp (`APPROVE <code>`) | The client's account manager | It *is* the approval. Only budget, pauses and adjustments; never launches, targeting or page publishing |
 
 ## Volume thresholds (defaults; can be overridden in a client's `context.md`)
 - Pause a keyword/ad: spend ≥ 2× target CPA **and** zero conversions, **or** ≥ 100 clicks and zero conversions.
@@ -100,5 +100,5 @@ Append to `clients/<slug>/action-log/YYYY-MM.md`:
 - **n8n:** credentials in the n8n vault; every workflow exported to `n8n/workflows/` and versioned.
 - **Models:** MMM and forecasts inform decisions. Humans approve strategy changes. When an MMM and a lift test disagree, the test wins.
 - **Monthly review:** the manager reviews the automatic-action log and adjusts the limits.
-- **Alerts:** follow `playbooks/alerts.md`. Alerts never contain lead PII, passwords or tokenized links. Recipient phone numbers
-  and group IDs live only in Supabase `alert_recipients` / n8n, never in this repo. The WhatsApp alert number is dedicated to alerts.
+- **Alerts:** follow `playbooks/alerts.md`. Alerts never contain lead PII, passwords or tokenized links. Alerts go only to the client's
+  account manager, 24/7. Manager phone numbers live only in Supabase `alert_recipients` / n8n, never in this repo. The WhatsApp alert number is dedicated to alerts.

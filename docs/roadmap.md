@@ -12,8 +12,8 @@
 ### WhatsApp alerts (approved Nov 2026) — 4 weeks, in parallel with phases 2–3
 | Week | Deliverables |
 |---|---|
-| 1 | Dedicated number; Evolution API + Postgres + Redis on the n8n server; instance connected; "Astoundz - Alerts" group; test send from n8n |
-| 2 | Workflow 9 (router) with the P1 alerts: AL-02, 03, 05, 07, 09, 10, 11, 18, 21, 23; escalation and email fallback; workflow 11 (channel health); Supabase `alerts` tables + portal policy |
+| 1 | Dedicated number; Evolution API + Postgres + Redis on the n8n server; instance connected; account managers registered in Supabase; test send from n8n |
+| 2 | Workflow 9 (router) with the P1 alerts: AL-02, 03, 05, 07, 09, 10, 11, 18, 21, 23; reminders and email fallback to the manager; workflow 11 (channel health); Supabase `alerts` tables + portal policy |
 | 3 | P2/P3 alerts, daily and weekly digests; workflow 10 (OK, STATUS, APPROVE, REJECT, MUTE, HELP) |
 | 4 | Threshold tuning with real data, noise review, export workflows to `n8n/workflows/` |
 
