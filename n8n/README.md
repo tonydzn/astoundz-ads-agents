@@ -31,6 +31,8 @@ n8n can also expose workflows as MCP tools (MCP Server Trigger node), so the age
 | 9 | **Alert router** | Webhook `POST /webhook/alerts` + crons | Validate → dedupe → route to the client's account manager → format → send through Evolution API → log in Supabase (portal) → reminders; daily/weekly digests | All | 2 |
 | 10 | **WhatsApp commands** | Evolution webhook `POST /webhook/wa-commands` | OK / RESOLVED / APPROVE / REJECT / STATUS / MUTE / HELP from allow-listed numbers | A0, A12 | 3 |
 | 11 | **Channel health** | Cron every 5 min | Evolution `connectionState` + daily self-test; email the manager if WhatsApp is down | — | 2 |
+| 12 | **Client assistant (inbound)** | Evolution webhook of instance `astoundz-clients` | Relay client messages to the concierge service and send its replies | A20 | 4 |
+| 13 | **Client daily recap** | Cron 08:00 America/Chicago | Ask the concierge service for each client's recap and send it | A20 | 4 |
 
 ## Alert workflows in detail (approved design: `playbooks/alerts.md`)
 
@@ -67,6 +69,20 @@ n8n can also expose workflows as MCP tools (MCP Server Trigger node), so the age
    Update `approvals`, notify the orchestrator (A0) to execute or cancel, and log it. Only queue items (budget, pauses, adjustments) are approvable here.
 6. `STATUS <client>`: read MTD spend, forecast and open alerts from Supabase.
 7. Reply in the same chat confirming the action; log an `alert_events` 'command' row.
+
+### Workflow 12 — Client assistant (inbound)
+1. **Webhook** `POST /webhook/client-inbound` (set on Evolution instance `astoundz-clients`, event `MESSAGES_UPSERT`; check the secret header).
+2. Ignore `fromMe`, group messages (`@g.us`) and non-text messages (reply once: "I can read text messages only 🙂").
+3. **HTTP Request** `POST http://concierge:8090/inbound` with header `X-Concierge-Secret` and body `{"from": remoteJid, "text": message}`.
+4. For each item in `deliver`: `POST {EVOLUTION_API_URL}/message/sendText/{instance}` where `instance` = `astoundz-clients`
+   (item.instance = 'clients') or `astoundz-alerts` (item.instance = 'alerts', drafts to the manager in shadow mode). Body `{"number": item.to, "text": item.text}`.
+5. Error branch: if the service fails, send the client "Thanks! Your account manager will get back to you shortly 🙂" and raise AL-26.
+
+### Workflow 13 — Client daily recap
+1. **Cron** 08:00 America/Chicago (the service computes "yesterday" per client timezone; add more crons if clients span time zones).
+2. Make sure workflow 5 (data sync) finished today; if not, wait or retry at 08:30 (never send a recap built on stale data).
+3. `POST http://concierge:8090/daily-reports` → send each `deliver` item as in workflow 12, step 4, with ~2 seconds between messages.
+4. With the official Cloud API: send the approved recap **template** instead, and send the full text when the client replies `REPORT`.
 
 ### Workflow 11 — Channel health
 Every 5 min `GET {EVOLUTION_API_URL}/instance/connectionState/{EVOLUTION_INSTANCE}`. If the state isn't `open` for 2 consecutive

@@ -173,6 +173,57 @@ create table if not exists alert_events (
   detail      jsonb
 );
 
+-- ---------------------------------------------------------------- A20 Client Concierge (WhatsApp)
+alter table clients add column if not exists monthly_plan_usd numeric(12,2);
+alter table clients add column if not exists target_cpa_usd numeric(12,2);
+alter table clients add column if not exists target_roas numeric(6,2);
+alter table clients add column if not exists timezone text not null default 'America/Chicago';
+-- off = assistant doesn't answer; shadow = drafts go to the account manager only; live = replies go to the client
+alter table clients add column if not exists concierge_mode text not null default 'off'
+  check (concierge_mode in ('off','shadow','live'));
+
+-- Client-friendly, plain-English summary of an action. Only entries with a summary can be quoted to the client.
+alter table action_log add column if not exists client_summary text;
+
+-- Client contacts allowed to talk to the assistant, identified by phone number.
+create table if not exists client_contacts (
+  id            bigint generated always as identity primary key,
+  client_id     uuid not null references clients(id) on delete cascade,
+  name          text not null,
+  phone         text not null,                     -- E.164, e.g. +17135550100
+  role          text,                              -- owner, marketing manager, ...
+  receives_daily_report boolean not null default true,
+  opted_in_at   timestamptz not null default now(),-- consent to receive WhatsApp messages
+  active        boolean not null default true,
+  unique (client_id, phone)
+);
+
+-- Conversation log (shown to the client in the portal).
+create table if not exists concierge_messages (
+  id          bigint generated always as identity primary key,
+  client_id   uuid references clients(id) on delete cascade,
+  contact_id  bigint references client_contacts(id) on delete set null,
+  at          timestamptz not null default now(),
+  direction   text not null check (direction in ('in','out')),
+  kind        text not null default 'chat' check (kind in ('chat','daily_report','command')),
+  text        text not null
+);
+create index if not exists concierge_messages_contact_at on concierge_messages (contact_id, at desc);
+
+-- Guardrail findings and unknown-number events (internal only, never shown in the portal).
+create table if not exists concierge_flags (
+  id          bigint generated always as identity primary key,
+  message_id  bigint references concierge_messages(id) on delete cascade,
+  at          timestamptz not null default now(),
+  flag        text not null
+);
+
+alter table client_contacts    enable row level security;
+alter table concierge_messages enable row level security;
+alter table concierge_flags    enable row level security;  -- internal: no policies
+create policy portal_read_concierge on concierge_messages for select
+  using (client_id in (select client_id from portal_users where user_id = auth.uid()));
+
 -- Row Level Security
 alter table alerts           enable row level security;
 alter table alert_recipients enable row level security;

@@ -35,6 +35,7 @@ and are enforced by A12 (`qa-guardian`) and by the orchestrator (`CLAUDE.md`).
 | A17 landing-page-cro | N2 |
 | A18 new-business | N1 |
 | A19 wordpress-landing-builder | N2 (drafts without approval; publishing needs approval) |
+| A20 client-concierge | Shadow for 2 weeks per client, then live within guardrails (manager decides). Never changes accounts |
 
 ### Promotion and demotion (M2)
 - **90%+ eval score for 2 consecutive months and zero severe errors** → A12 proposes moving up one level.
@@ -68,6 +69,9 @@ and are enforced by A12 (`qa-guardian`) and by the orchestrator (`CLAUDE.md`).
 | Exceed a client's monthly cap | Nobody | **Blocked** |
 | **Pause all of a client's campaigns when MTD spend reaches 100% of the cap** | A8, A9, A14 (triggered by A10 / AL-02) | **No. Mandatory and automatic**, with a P1 alert and a log entry. Re-enabling needs approval |
 | Raise an alert (`tools/send_alert.py`) | All | No |
+| Answer a client on WhatsApp / send the daily recap | A20 (concierge service) | No, **if** the client is in `live` mode and the reply passes the guardrails. New clients start in `shadow` (drafts to the manager) for 2 weeks |
+| Switch a client's assistant to `live` | Account manager | **Yes**: the manager decides after reviewing shadow drafts |
+| Change budgets/campaigns because a client asked on WhatsApp | Nobody from the chat | The assistant hands off (AL-26); normal approval rules apply |
 | Approve or reject a queue item over WhatsApp (`APPROVE <code>`) | The client's account manager | It *is* the approval. Only budget, pauses and adjustments; never launches, targeting or page publishing |
 
 ## Volume thresholds (defaults; can be overridden in a client's `context.md`)
@@ -92,7 +96,8 @@ Append to `clients/<slug>/action-log/YYYY-MM.md`:
 - **Access:** agency accounts (Google MCC, Meta Business Manager, TikTok Business Center) with least privilege. Never a client's personal login.
 - **Credentials:** environment variables or a secrets vault. Never in files, prompts, logs or commits.
 - **Client isolation:** one client per task. Never mix data across clients.
-- **Communication:** agents never talk to clients or leads directly.
+- **Communication:** agents never talk to clients or leads directly, **except A20** (client concierge) within its rules: positive tone,
+  only facts from the data, no promises, handoff for anything outside its scope. Leads are never contacted.
 - **Claims:** no guaranteed results. Follow Google, Meta and TikTok ad policies.
 - **Privacy:** server-side tracking respects consent and US state privacy laws (e.g. California, Texas). Hash PII as the platforms require.
 - **Learning library:** anonymized. Never a client name, revenue figure or personal data.

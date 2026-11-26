@@ -22,5 +22,6 @@
 | A17 | `landing-page-cro` | Create | Landing page strategy, briefs, CRO tests (M7) | N2 | sonnet |
 | A18 | `new-business` | Plan | Prospect audits and proposals (M8) | N1 | opus |
 | A19 | `wordpress-landing-builder` | Create | Builds landing pages in WordPress from master templates | N2 | sonnet |
+| A20 | `client-concierge` | Client-facing | WhatsApp assistant for clients: daily recap and account Q&A (production: `concierge/` service on `claude-opus-5-5`) | Live within guardrails; shadow first | sonnet (drafting) |
 
 Model aliases (`opus`, `sonnet`) always point to the latest version of that model family. Change them in each agent's front matter if needed.

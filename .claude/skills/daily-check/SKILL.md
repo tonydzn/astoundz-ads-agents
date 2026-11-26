@@ -16,6 +16,9 @@ For each client, after reading `clients/<slug>/context.md`:
 3. **Optimizers (A8 / A9 / A14), in parallel:** disapprovals, CPA vs. target, waste. Apply **N3 actions within limits
    only** (see `playbooks/governance.md`); everything else becomes a proposal. Log every action.
 4. **Anomalies (A10):** swings above 30% in spend, CPA, CTR or conversions; spend with zero conversions.
+5. **Log the daily review** for every client (action log + Supabase `action_log`), with a `client_summary` such as
+   "Reviewed all campaigns, budgets and search terms" plus one summary per meaningful change. The client concierge (A20)
+   relies on these entries to tell clients, truthfully, that the team adjusts their account every day.
 
 ## Output (one message)
 ```

@@ -17,6 +17,14 @@
 | 3 | P2/P3 alerts, daily and weekly digests; workflow 10 (OK, STATUS, APPROVE, REJECT, MUTE, HELP) |
 | 4 | Threshold tuning with real data, noise review, export workflows to `n8n/workflows/` |
 
+### Client assistant A20 (after the alerts rollout) — 4 weeks
+| Week | Deliverables |
+|---|---|
+| 1 | Second WhatsApp number (official Cloud API recommended) and Evolution instance; recap template submitted to Meta; client contacts + consent in Supabase |
+| 2 | Concierge service deployed; workflows 12 and 13; 2–3 pilot clients in **shadow** mode (drafts to managers) |
+| 3 | Review drafts and tune the prompt/guardrails; first pilots switched to **live** |
+| 4 | Roll out to all clients that opt in; monthly review of handoffs, guardrail blocks and client feedback |
+
 ## Success metrics
 
 | Metric | Target | By |

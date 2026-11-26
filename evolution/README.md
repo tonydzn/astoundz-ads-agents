@@ -59,6 +59,22 @@ curl -s -X POST "$EVO/message/sendText/astoundz-alerts" -H "apikey: $KEY" -H "Co
 ```
 Then, from the repo: `/test-alert` (sends `AL-00` through the whole n8n → Evolution → WhatsApp → Supabase chain).
 
+## 7. Second instance for the client assistant (A20)
+Use a **separate number** for client conversations, so alerts and clients never share a channel.
+```bash
+# Recommended for clients: official WhatsApp Cloud API (needs a Meta Business account, a phone number ID and a permanent token)
+curl -s -X POST "$EVO/instance/create" -H "apikey: $KEY" -H "Content-Type: application/json" \
+  -d '{"instanceName":"astoundz-clients","integration":"WHATSAPP-BUSINESS","number":"<phone-number-id>","token":"<meta-token>"}'
+# Non-official alternative (higher ban risk): "integration":"WHATSAPP-BAILEYS","qrcode":true, then scan the QR code
+
+curl -s -X POST "$EVO/webhook/set/astoundz-clients" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{
+  "webhook": {"enabled": true, "url": "https://n8n.your-domain.com/webhook/client-inbound",
+              "headers": {"X-Alert-Secret": "<secret>"}, "byEvents": false, "base64": false,
+              "events": ["MESSAGES_UPSERT"]}
+}'
+```
+See `concierge/README.md` for templates, consent and the rollout (shadow → live).
+
 ## 6. Operations
 - **Store the API key in n8n credentials** (Header Auth: `apikey`), not in workflow JSON.
 - **Back up** the Postgres volume daily (it holds the WhatsApp session, so you won't need to re-scan the QR code after a failure).

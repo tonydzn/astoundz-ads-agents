@@ -12,10 +12,10 @@ import send_alert  # noqa: E402
 CATALOG = send_alert.load_catalog()
 
 
-def test_catalog_has_25_alerts_plus_test_code():
+def test_catalog_has_campaign_and_assistant_alerts_plus_test_code():
     codes = sorted(CATALOG["alerts"])
     assert codes[0] == "AL-00"
-    assert codes[1:] == [f"AL-{i:02d}" for i in range(1, 26)]
+    assert codes[1:] == [f"AL-{i:02d}" for i in range(1, 28)]
 
 
 def test_catalog_severities_are_valid():
@@ -29,7 +29,7 @@ def test_catalog_severities_are_valid():
 
 
 def test_operational_alerts_are_internal_only():
-    for code in ("AL-00", "AL-23", "AL-24", "AL-25"):
+    for code in ("AL-00", "AL-23", "AL-24", "AL-25", "AL-26", "AL-27"):
         assert CATALOG["alerts"][code]["client_visible"] is False
 
 

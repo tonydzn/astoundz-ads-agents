@@ -59,6 +59,8 @@ Noise target: **5 or fewer P1/P2 alerts per day** across the agency in normal op
 | AL-24 | Action blocked by QA | A12 blocked a launch/change | P2 | A12 | internal |
 | AL-25 | Approval pending | Unanswered > 4h | P2 | A0 | internal |
 | AL-00 | Test alert | `/test-alert` | P3 | any | internal |
+| AL-26 | Client needs the account manager | The client assistant (A20) handed off a request or couldn't answer safely | P2 | A20 | internal |
+| AL-27 | Unknown number contacted the client assistant | Number not in `client_contacts` | P3 | A20 | internal |
 
 ## How agents raise an alert
 ```bash

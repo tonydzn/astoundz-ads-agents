@@ -1,7 +1,7 @@
 # Astoundz Ads Agents
 
 An AI agent team for running **Google Ads, Meta Ads and TikTok Ads** for Astoundz clients, built on
-[Claude Code](https://claude.com/claude-code). It has 19 specialist agents, an orchestrator, guarded
+[Claude Code](https://claude.com/claude-code). It has 20 specialist agents (including a WhatsApp client assistant), an orchestrator, guarded
 automations and a shared intelligence layer. A human always approves anything that spends money or
 goes live.
 
@@ -15,7 +15,7 @@ goes live.
 | Path | What it is |
 |---|---|
 | `CLAUDE.md` | Operating manual for the **A0 Orchestrator** (the main Claude Code session) |
-| `.claude/agents/` | 19 specialist subagents (A1–A19) |
+| `.claude/agents/` | 20 specialist subagents (A1–A20) |
 | `.claude/skills/` | Routines you run as slash commands: `/daily-check`, `/weekly-review`, `/monthly-review`, `/onboard-client`, `/launch-campaign`, `/new-landing-page`, `/prospect-audit`, `/run-evals`, `/test-alert` |
 | `.mcp.json` + `tools_config.yaml` | Official Google Ads MCP server, configured **read-only** |
 | `playbooks/` | Governance, approval matrix, autonomy levels, naming, UTMs, QA checklist, platform specs |
@@ -28,7 +28,8 @@ goes live.
 | `tracking/` | Server-side tracking setup guide (M4) |
 | `measurement/` | CausalImpact, Meridian and PyMC-Marketing guides |
 | `n8n/` | Specs for the 11 automation workflows (including the alert router and WhatsApp commands) |
-| `evolution/` | Evolution API (WhatsApp) Docker setup for campaign alerts |
+| `evolution/` | Evolution API (WhatsApp) Docker setup for campaign alerts and the client assistant |
+| `concierge/` | A20 client WhatsApp assistant service (Python + Claude API): identification, daily recap, Q&A, guardrails |
 | `config/alerts-catalog.json` + `playbooks/alerts.md` | The 25 campaign alerts, severity levels, noise rules and WhatsApp commands |
 | `supabase/schema.sql` | Database schema for metrics, action log, approvals, forecasts and learnings |
 | `sales/` | Prospect audit and proposal templates (M8) |
@@ -43,6 +44,7 @@ goes live.
 | Create | A4 Creative & Copy · A5 Google Ads Builder · A6 Meta Ads Builder · A13 TikTok Ads Builder · A17 Landing Page & CRO · A19 WordPress Landing Builder |
 | Optimize | A7 Tracking & Measurement · A8 Google Ads Optimizer · A9 Meta Ads Optimizer · A14 TikTok Ads Optimizer · A16 Experiments & Learnings |
 | Prove | A10 Analyst & Reporting · A11 Lead Quality & CRM · A12 QA Guardian |
+| Client-facing | **A20 Client Concierge**: WhatsApp assistant for clients (daily recap + questions about their account) |
 
 The full directory, with responsibilities and autonomy levels, is in `docs/agent-directory.md`.
 
@@ -118,6 +120,13 @@ agents / checks → tools/send_alert.py → n8n workflow 9 → Evolution API →
 WhatsApp replies → Evolution webhook → n8n workflow 10 → approvals / acknowledgements
 ```
 Setup: `evolution/README.md` (server, dedicated number, account managers, webhook), then `/test-alert`.
+
+## Client assistant on WhatsApp (A20)
+
+Clients message a dedicated WhatsApp number. The `concierge/` service identifies them by phone number, sends a **daily recap of
+yesterday** in English, and answers questions about spend, costs and results. It's always **positive and calm**, always
+shows the team's **daily work on the account** (from real action-log entries), and **never invents or hides numbers**. Guardrails check
+every reply before it's sent. New clients start in **shadow mode** (drafts go to the account manager). Details: `concierge/README.md`.
 
 ## Safety model (short version)
 

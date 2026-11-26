@@ -25,6 +25,8 @@ flowchart TD
     AL --> EVO[Evolution API] --> WA[WhatsApp DM: client's account manager, 24/7]
     AL --> PORTAL[Client portal alert log]
     WA -. replies .-> CMD[n8n wf 10: OK / APPROVE / REJECT / STATUS] --> H
+    CL[Client on WhatsApp] <--> EVO2[Evolution instance astoundz-clients] <--> W12[n8n wf 12/13] <--> A20[A20 Concierge service<br/>facts → Claude → guardrails]
+    A20 --> PORTAL
 ```
 
 ## Campaign lifecycle

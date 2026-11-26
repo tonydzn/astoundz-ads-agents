@@ -42,7 +42,12 @@ alerts:                        # overrides for playbooks/alerts.md defaults (lea
   cpa_alert_multiple: 2        # AL-13
   speed_to_lead_minutes: 15    # AL-19
   qualified_rate_min_pct: null # AL-20
-  client_whatsapp_messages: false   # decision D8: clients see alerts in the portal only
+  client_whatsapp_messages: false   # alerts are never sent to clients (D8); see concierge below
+
+concierge:                     # A20 WhatsApp client assistant (contacts live in Supabase client_contacts)
+  mode: off                    # off | shadow (drafts to the manager) | live (replies to the client). Start with shadow for 2 weeks
+  daily_recap: true
+  topics_to_avoid: []          # e.g. pricing of other services, a sensitive campaign
 
 tracking_status:               # maintained by A7: green | yellow | red
   google: unknown
