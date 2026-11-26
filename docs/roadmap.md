@@ -1,0 +1,39 @@
+# Roadmap (6 months)
+
+| Phase | When | Deliverables | Agents added | Improvements / tools |
+|---|---|---|---|---|
+| 1. Foundation | Weeks 1–3 | Access (MCC, Business Manager, Business Center); API approvals; **Google Ads MCP and n8n installed**; context for 3 pilot clients; governance; UTM standard; first eval cases | A0, A1, A10 (read-only) | M2 starts · MCP · n8n |
+| 2. Analysis | Weeks 4–6 | Automatic reports; daily alerts; **n8n flows: leads, alerts, data sync**; server-side tracking on pilots; forecast in the daily summary | + A3, A7, A12 | M4, M6 |
+| 3. Creation | Weeks 7–9 | Paused builds with approval; automated media plan; learning library v1; **first landing page built by A19** | + A2, A4, A5, A6, A16, A17, A19 | M1, M7 |
+| 4. Optimization | Weeks 10–13 | Optimizers N1 for 2 weeks, then N3 within limits; CRM integration; first agent scorecard; portal beta; **pacing controller and first bandit tests** | + A8, A9, A11 | M2, M5 beta, algorithms |
+| 5. TikTok | Weeks 10–13 (parallel) | Business Center and Events API; TikTok pilot with 1–2 suitable clients | + A13, A14, A15 | — |
+| 6. Scale & intelligence | Months 4–6 | Server-side tracking, library and portal for all clients; **CausalImpact** lift tests; **Meridian / PyMC-Marketing** for eligible clients; sales agent in use | + A18 | M3, M8 · measurement |
+
+## Success metrics
+
+| Metric | Target | By |
+|---|---|---|
+| Hours saved per manager per week | 8–12 | 90 days |
+| Accounts per manager | +50% at the same quality | 90 days |
+| Time to detect a critical issue | < 24h | 90 days |
+| Pilot clients' average CPA | −10% to −20% | 90 days |
+| Overspend / account suspension incidents | 0 | Always |
+| Lead reaches the CRM (n8n) | < 1 minute | Month 2 |
+| Forecast vs. actual month-end spend (M6) | < 5% difference | Month 3 |
+| Clients with server-side tracking (M4) | 100% of active clients | Month 4 |
+| Average agent eval score (M2) | ≥ 90%, zero severe errors | Month 6 |
+| Clients using the portal weekly (M5) | ≥ 70% | Month 6 |
+| Lift tests completed (M3) | 1 per eligible client | Month 6 |
+| Eligible clients with MMM | 100% | Month 6 |
+
+_Targets are starting references. Adjust them after the pilot with real Astoundz data._
+
+## Immediate next steps
+1. Pick 3 pilot clients (one local business, one e-commerce, one B2B or real estate).
+2. Confirm agency access: Google MCC, Meta Business Manager, TikTok Business Center.
+3. Google Ads API developer token + Google Cloud project → Google Ads MCP (read-only) on the pilots.
+4. Create the Meta app and the TikTok developer app.
+5. Write the pilot clients' `context.md` with A1.
+6. Define the UTM and event standard (M4) and the first 20 eval cases per agent (M2).
+7. Stand up n8n on an agency server and build workflow 1 (real-time leads).
+8. WordPress: install the A19 bridge mu-plugin on staging, create the `astoundz-a19` Editor user, and build the master templates.

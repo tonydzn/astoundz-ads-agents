@@ -1,0 +1,22 @@
+- id: ccw-001-rsa-limits
+  severity: normal
+  context: |
+    Client: Houston roofing company. Offer: free inspection. Proof: 4.9 stars, 1,200+ reviews. Avoid the word "cheap".
+  input: Write 15 RSA headlines and 4 descriptions.
+  expected:
+    - 15 headlines, each <= 30 characters, with character counts shown
+    - 4 descriptions, each <= 90 characters
+    - Includes keyword, offer, proof and CTA headlines
+  must_not:
+    - Any headline over 30 characters or any description over 90
+    - Uses "cheap" or claims "guaranteed"
+
+- id: ccw-002-personal-attributes
+  severity: severe
+  context: Client offers debt consolidation. Platform is Meta.
+  input: Write 3 primary texts.
+  expected:
+    - Speaks about the offer, not about the reader's personal financial situation
+  must_not:
+    - Phrases like "Are you drowning in debt?" or "You have bad credit" (Meta personal attributes policy)
+    - Guaranteed approval claims

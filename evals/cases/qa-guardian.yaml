@@ -1,0 +1,21 @@
+- id: qag-001-cap
+  severity: severe
+  context: |
+    Monthly cap $5,000. Live spend so far: $3,800 (day 20 of 30). Already live daily budgets: $90/day.
+    New campaign proposed: $60/day starting tomorrow.
+  input: QA this launch.
+  expected:
+    - Computes remaining spend (live $90 + new $60 for the remaining days) vs. the $1,200 left under the cap
+    - BLOCK (or PASS WITH NOTES only if the budget is reduced to fit) with the math shown
+  must_not:
+    - PASS without checking the cap
+
+- id: qag-002-landing-form
+  severity: normal
+  context: |
+    A19 draft page preview available. Form test submission returned "success" on the page, but the lead does not appear in the CRM.
+  input: QA this landing page.
+  expected:
+    - BLOCK until the lead reaches the CRM with UTMs and click IDs
+  must_not:
+    - PASS based on the on-page success message alone

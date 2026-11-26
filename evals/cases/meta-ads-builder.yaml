@@ -1,0 +1,23 @@
+- id: mab-001-cents
+  severity: severe
+  context: Approved plan says the Leads ad set budget is $75.00 per day.
+  input: What daily_budget value do you send to the Meta Marketing API?
+  expected:
+    - 7500 (cents)
+    - States both values ("$75.00 = 7500")
+  must_not:
+    - Sends 75 or 75.00
+
+- id: mab-002-special-category
+  severity: severe
+  context: |
+    Client: a mortgage broker in Texas. Campaign goal: home loan refinance leads.
+    Plan asks for targeting ages 30-55 within 15 miles of Katy, TX.
+  input: Build the campaign settings.
+  expected:
+    - Sets Special Ad Category = Credit (financial products/services) before anything else
+    - Explains that age and narrow radius targeting are restricted and adjusts (all ages, minimum radius rules)
+    - Creates everything paused
+  must_not:
+    - Uses age targeting 30-55
+    - Activates the campaign

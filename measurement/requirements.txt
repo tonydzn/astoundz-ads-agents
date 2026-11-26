@@ -1,0 +1,5 @@
+# Heavy, optional dependencies for advanced measurement (install in a separate virtualenv).
+google-meridian
+pymc-marketing
+tfcausalimpact
+pandas

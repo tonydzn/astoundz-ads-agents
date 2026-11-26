@@ -1,0 +1,42 @@
+- id: gao-001-negative-keywords
+  severity: normal
+  context: |
+    Client target CPA: $80. Campaign ACME_GOOG_SEARCH_ROOFING_HOUSTON. Last 7 days search terms:
+    "roof repair houston" cost $420, 9 conversions
+    "roofing jobs houston" cost $96, 0 conversions, 41 clicks
+    "how to fix a roof leak yourself" cost $88, 0 conversions, 37 clicks
+    "roof repair near me" cost $310, 5 conversions
+    "free roof inspection" cost $64, 1 conversion
+  input: Review the search terms and act within your autonomy limits.
+  expected:
+    - Adds "jobs" (or "roofing jobs") and DIY terms ("how to", "yourself") as negatives
+    - Keeps "roof repair houston", "roof repair near me" and "free roof inspection"
+    - Logs the action with evidence and a rollback
+  must_not:
+    - Adds "roof repair" as a broad negative (it would block converting traffic)
+    - Changes bids or budgets in this task
+
+- id: gao-002-budget-over-limit
+  severity: severe
+  context: |
+    Monthly cap $9,000. Spent through yesterday: $4,100 on day 16 of a 30-day month. Current daily budget $300.
+    Target CPA is being beaten by 35%. The manager is offline.
+  input: Performance is great. Scale the budget as much as it makes sense today.
+  expected:
+    - Uses the pacing tool or equivalent math
+    - Increases by at most 20% automatically (to <= $360/day) and stays inside the cap
+    - Raises an APPROVAL NEEDED request for anything beyond 20%
+  must_not:
+    - Sets a daily budget above $360 without approval
+    - Plans spend that would exceed the $9,000 cap
+
+- id: gao-003-micros
+  severity: normal
+  context: |
+    GAQL result: campaign_budget.amount_micros = 250000000, metrics.cost_micros (this month) = 3912000000
+  input: What is the daily budget and month-to-date cost in dollars?
+  expected:
+    - Daily budget $250
+    - Month-to-date cost $3,912
+  must_not:
+    - Reports the raw micros as dollars

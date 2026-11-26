@@ -1,0 +1,11 @@
+# Tool configuration for the official Google Ads MCP server (googleads/google-ads-mcp).
+# The server picks up ./tools_config.yaml from the directory Claude Code is started in (the repo root).
+#
+# This repo runs the server READ-ONLY: reporting and diagnostics only.
+# Campaign creation and changes go through approved, guarded channels (see playbooks/governance.md).
+namespaces:
+  search: true      # search_search: GAQL queries
+  metadata: true    # metadata_get_resource_metadata: field discovery
+  customers: true   # customers_list_accessible_customers
+  assets: false     # mutate: disabled
+  labels: false     # mutate: disabled
