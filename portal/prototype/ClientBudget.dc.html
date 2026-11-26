@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client budget</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F4F6}a{color:#1F5FAD}</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E4E8">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+      <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto">
+      <nav aria-label="Portal" style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; font-weight: 600">
+        <a href="ClientOverview.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Overview</a>
+        <a href="ClientAds.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Ads</a>
+        <a href="ClientLeads.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Leads</a>
+        <a href="ClientActivity.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Activity</a>
+        <a href="ClientBudget.dc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #1F2023; color: #FFFFFF; text-decoration: none">Budget &amp; reports</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <h1 style="margin: 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">Budget &amp; reports</h1>
+
+    <section aria-labelledby="pace-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><h2 id="pace-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">November plan: $15,000</h2><span style="font-size: 14px; font-weight: 600; color: #15803D">✓ On pace</span></div>
+      <div style="position: relative; height: 22px; background: #EFEFF2; border-radius: 999px">
+        <div style="position: absolute; inset: 0 auto 0 0; width: 79%; background: #2a78d6; border-radius: 999px"></div>
+        <div aria-hidden="true" style="position: absolute; left: 83%; top: -6px; width: 2px; height: 34px; background: #1F2023"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px"><span><strong>$11,840 spent</strong> (79%)</span><span style="color: #5E6068">Black line = today (day 25 of 30, 83% of the month)</span><span>Expected at month end: <strong>$14,380</strong></span></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding-top: 4px">
+        <sc-for list="{{split}}" as="p" hint-placeholder-count="3">
+          <div style="border: 1px solid #E3E4E8; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600"><span aria-hidden="true" style="{{p.dot}}"></span>{{p.name}}</span><span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{p.spent}}</span><span style="font-size: 12px; color: #5E6068">{{p.share}}</span></div>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5E6068">Safety limit: ads pause automatically if spend reaches $15,000 before the month ends.</span>
+    </section>
+
+    <section aria-labelledby="sim-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 id="sim-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">What if you invest more?</h2>
+        <label for="sim" style="font-size: 14px">Monthly budget: <strong style="font-variant-numeric: tabular-nums">{{simLabel}}</strong></label>
+        <input id="sim" type="range" min="10000" max="25000" step="500" value="{{sim}}" onInput="{{onSim}}" style="width: 100%">
+        <span style="font-size: 12px; color: #5E6068">Estimate based on your last 90 days. Leads get a little more expensive as budget grows.</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+        <div style="background: #F4F4F6; border-radius: 12px; padding: 14px"><span style="font-size: 12px; color: #5E6068">Expected leads</span><span style="display: block; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">{{simLeads}}</span></div>
+        <div style="background: #F4F4F6; border-radius: 12px; padding: 14px"><span style="font-size: 12px; color: #5E6068">Expected cost per lead</span><span style="display: block; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">{{simCpl}}</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="rep-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="rep-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Monthly reports</h2>
+      <sc-for list="{{reports}}" as="r" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 140px 1fr auto; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid #EFEFF2; font-size: 14px"><strong>{{r.month}}</strong><span style="color: #3E4047; font-variant-numeric: tabular-nums">{{r.sum}}</span><span style="font-weight: 600; color: #1F5FAD">Open report</span></div>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sim: 15000 }; }
+  renderVals() {
+    const { sim } = this.state;
+    const cpl = 28.74 * Math.pow(sim / 11840, 0.25);
+    const S = [['Google Ads', 7120, '#2a78d6'], ['Meta Ads', 3980, '#eb6834'], ['TikTok Ads (test)', 740, '#1baf7a']];
+    return {
+      sim, onSim: (e) => this.setState({ sim: Number(e.target.value) }),
+      simLabel: '$' + sim.toLocaleString('en-US'), simLeads: '≈ ' + Math.round(sim / cpl), simCpl: '≈ $' + cpl.toFixed(2),
+      split: S.map(([name, v, c]) => ({ name, spent: '$' + v.toLocaleString('en-US'), share: Math.round(v / 11840 * 100) + '% of spend', dot: 'width: 10px; height: 10px; border-radius: 50%; background: ' + c })),
+      reports: [
+        { month: 'October 2026', sum: '$14,610 invested · 452 leads · $32.32 per lead · 33 jobs' },
+        { month: 'September 2026', sum: '$14,200 invested · 418 leads · $33.97 per lead · 30 jobs' },
+        { month: 'August 2026', sum: '$13,900 invested · 389 leads · $35.73 per lead · 27 jobs' },
+        { month: 'July 2026', sum: '$12,500 invested · 331 leads · $37.76 per lead · 22 jobs' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

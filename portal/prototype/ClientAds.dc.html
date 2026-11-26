@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client ads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F4F6}a{color:#1F5FAD}button{font-family:Inter,sans-serif;cursor:pointer}</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E4E8">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+      <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto">
+      <nav aria-label="Portal" style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; font-weight: 600">
+        <a href="ClientOverview.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Overview</a>
+        <a href="ClientAds.dc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #1F2023; color: #FFFFFF; text-decoration: none">Ads</a>
+        <a href="ClientLeads.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Leads</a>
+        <a href="ClientActivity.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Activity</a>
+        <a href="ClientBudget.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Budget &amp; reports</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #5E6068">Nov 1–25 · 14 active ads</span>
+      <h1 style="margin: 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">Which ads bring you leads</h1>
+    </div>
+    <div role="group" aria-label="Platform" style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+        <button onClick="{{f.on}}" aria-pressed="{{f.pressed}}" style="{{f.style}}">{{f.label}}</button>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 20px; align-items: start">
+      <section aria-label="Ads ranked by leads" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; overflow: hidden">
+        <div style="display: grid; grid-template-columns: 56px 1fr 80px 90px; gap: 12px; padding: 12px 16px; font-size: 12px; font-weight: 600; color: #5E6068; border-bottom: 1px solid #E3E4E8"><span></span><span>Ad</span><span style="text-align: right">Leads</span><span style="text-align: right">Per lead</span></div>
+        <sc-for list="{{ads}}" as="a" hint-placeholder-count="8">
+          <button onClick="{{a.on}}" style="{{a.row}}">
+            <span aria-hidden="true" style="{{a.thumb}}"></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0"><span style="font-size: 14px; font-weight: 600">{{a.name}}</span><span style="font-size: 12px; color: #5E6068">{{a.meta}}</span></span>
+            <span style="text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{a.leads}}</span>
+            <span style="text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{a.cpl}}<span style="display: block; font-size: 11px; font-weight: 600; color: {{a.tagColor}}">{{a.tag}}</span></span>
+          </button>
+        </sc-for>
+      </section>
+      <aside aria-label="Selected ad" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 16px">
+        <div aria-hidden="true" style="{{sel.preview}}"><span style="font: 600 20px/1.25 'Space Grotesk', sans-serif; color: #FFFFFF; max-width: 80%">{{sel.headline}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5E6068">{{sel.meta}}</span><h2 style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">{{sel.name}}</h2></div>
+        <dl style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0">
+          <sc-for list="{{sel.stats}}" as="s" hint-placeholder-count="4"><div style="background: #F4F4F6; border-radius: 10px; padding: 10px 12px"><dt style="font-size: 12px; color: #5E6068">{{s.k}}</dt><dd style="margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">{{s.v}}</dd></div></sc-for>
+        </dl>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">What we are doing with it</span><span style="font-size: 14px; line-height: 1.5; color: #3E4047">{{sel.note}}</span></div>
+        <span style="font-size: 12px; color: #5E6068">Numbers reported by {{sel.source}}. Sample data.</span>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pf: 'all', id: 'a1' }; }
+  renderVals() {
+    const PC = { google: '#2a78d6', meta: '#eb6834', tiktok: '#1baf7a' };
+    const SRC = { google: 'Google Ads', meta: 'Meta', tiktok: 'TikTok' };
+    const A = [
+      ['a1', 'google', 'Roof Repair Houston: Free Inspection', 'Search ad', 142, 3610, 4210, 3.4, 'Getting more budget: it is the cheapest source of leads. We added 6 new search terms this week.'],
+      ['a2', 'google', 'Free inspection offer (image set)', 'Performance Max', 74, 2050, 61200, 0.9, 'Stable. Testing a new headline about financing next week.'],
+      ['a3', 'meta', 'Before/after: storm roof fixed in 1 day', 'Reel', 61, 1720, 38400, 1.6, 'Best Facebook ad. We are making 2 more versions with other houses.'],
+      ['a4', 'meta', 'Meet the crew: 20 years in Houston', 'Video', 39, 1180, 29100, 1.2, 'Working well with homeowners 45+. Kept as is.'],
+      ['a5', 'google', 'Emergency roof leak, same-day', 'Search ad', 34, 980, 1650, 4.1, 'Shown mostly on rainy days, when calls peak.'],
+      ['a6', 'meta', 'Financing from $89/month', 'Image', 28, 1080, 22800, 0.9, 'New this month. Learning phase, results look promising.'],
+      ['a7', 'tiktok', 'Drone roof check in 60 seconds', 'Video', 11, 480, 52000, 0.6, 'TikTok test. We are trying 3 new hooks before deciding the budget.'],
+      ['a8', 'tiktok', 'Hail damage? What to look for', 'Video', 5, 260, 31000, 0.4, 'Paused yesterday; the drone video works better.']
+    ];
+    const { pf, id } = this.state;
+    const list = A.filter((a) => pf === 'all' || a[1] === pf);
+    const usd = (n) => '$' + n.toLocaleString('en-US');
+    const f = [['all', 'All platforms'], ['google', 'Google Ads'], ['meta', 'Meta Ads'], ['tiktok', 'TikTok Ads']].map(([k, label]) => ({ label, pressed: String(pf === k),
+      on: () => this.setState({ pf: k, id: (A.find((a) => k === 'all' || a[1] === k) || A[0])[0] }),
+      style: 'min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; ' + (pf === k ? 'background: #1F2023; color: #FFFFFF; border: 1px solid #1F2023' : 'background: #FFFFFF; color: #1F2023; border: 1px solid #C9CBD1') }));
+    const ads = list.map((a) => { const cpl = a[5] / a[4];
+      return { name: a[2], meta: SRC[a[1]] + ' · ' + a[3], leads: String(a[4]), cpl: '$' + cpl.toFixed(2),
+        tag: cpl <= 40 ? '✓ below $40' : '! above $40', tagColor: cpl <= 40 ? '#15803D' : '#9A5B00',
+        on: () => this.setState({ id: a[0] }),
+        thumb: 'width: 48px; height: 48px; border-radius: 8px; background: ' + PC[a[1]],
+        row: 'width: 100%; display: grid; grid-template-columns: 56px 1fr 80px 90px; gap: 12px; align-items: center; padding: 12px 16px; border: 0; border-bottom: 1px solid #EFEFF2; color: #1F2023; background: ' + (a[0] === id ? '#EEF4FC' : '#FFFFFF') }; });
+    const s = A.find((a) => a[0] === id) || A[0];
+    return { filters: f, ads, sel: { name: s[2], headline: s[2], meta: SRC[s[1]] + ' · ' + s[3], source: SRC[s[1]], note: s[8],
+      preview: 'height: 180px; border-radius: 12px; display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box; background: ' + PC[s[1]],
+      stats: [{ k: 'Leads', v: String(s[4]) }, { k: 'Cost per lead', v: '$' + (s[5] / s[4]).toFixed(2) }, { k: 'Invested', v: usd(s[5]) }, { k: 'Click rate', v: s[7] + '%' }] } };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New client</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F4F6}a{color:#1F5FAD}button{font-family:Inter,sans-serif;cursor:pointer}input,select{font:14px Inter,sans-serif}</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023; display: grid; grid-template-columns: 220px minmax(0, 1fr)">
+  <aside style="background: #1F2023; color: #FFFFFF; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+    <span style="font: 700 18px 'Space Grotesk', sans-serif; padding: 0 10px 16px">Astoundz <span style="font-weight: 500; color: #B5B7BE">Manager</span></span>
+    <a href="MgrDashboard.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Dashboard</a>
+    <a href="MgrClient.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Clients</a>
+    <a href="MgrNewClient.dc.html" aria-current="page" style="padding: 10px; border-radius: 8px; background: #3A3B40; color: #FFFFFF; text-decoration: none; font-weight: 600">+ New client</a>
+    <a href="ChangeHistory.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Change history</a>
+    <a href="AdminSettings.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Agency settings</a>
+  </aside>
+  <main style="padding: 24px 32px 56px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; min-width: 0">
+    <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+      <div><span style="font-size: 13px; color: #5E6068">Only the first section is required to save. You can finish the rest later.</span><h1 style="margin: 2px 0 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">New client</h1></div>
+
+      <section aria-labelledby="s1" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+        <h2 id="s1" style="grid-column: 1 / -1; margin: 0; font: 600 18px 'Space Grotesk', sans-serif">1. Business <span style="font: 500 12px Inter, sans-serif; color: #B42318">required</span></h2>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Business name<input value="Gulf Breeze Pools" style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Website<input value="gulfbreezepools.com" style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Industry<select style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"><option>Home services: pools</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Account manager<select style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"><option>Jessica Morales</option></select></label>
+        <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Service area<input value="Houston, Katy, Sugar Land, The Woodlands (40 mi radius)" style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"></label>
+      </section>
+
+      <section aria-labelledby="s2" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px">
+        <h2 id="s2" style="grid-column: 1 / -1; margin: 0; font: 600 18px 'Space Grotesk', sans-serif">2. Budget and goal</h2>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Monthly budget (hard limit)<input value="$9,000" style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Main goal<select style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"><option>Leads (calls + forms)</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Target cost per lead<input value="$60" style="min-height: 42px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px"></label>
+      </section>
+
+      <section aria-labelledby="s3" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="s3" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">3. Connect accounts</h2>
+        <span style="font-size: 13px; color: #5E6068">Sign in with the platform. No passwords or keys to copy.</span>
+        <sc-for list="{{conns}}" as="c" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #EFEFF2; font-size: 14px"><strong>{{c.n}}</strong><span style="font-size: 12px; color: #5E6068">{{c.d}}</span><button onClick="{{c.on}}" style="{{c.btn}}">{{c.b}}</button></div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="s4" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="s4" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">4. People</h2>
+        <div style="display: grid; grid-template-columns: 1.2fr 1.4fr 1fr 1fr; gap: 10px; font-size: 12px; font-weight: 600; color: #5E6068"><span>Name</span><span>Email (portal login)</span><span>WhatsApp</span><span>Role</span></div>
+        <div style="display: grid; grid-template-columns: 1.2fr 1.4fr 1fr 1fr; gap: 10px">
+          <input value="Rachel Nguyen" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px"><input value="rachel@gulfbreezepools.com" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px"><input value="+1 713 555 0142" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px; padding: 0 8px"><select style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 8px"><option>Owner</option></select>
+        </div>
+        <span style="font-size: 13px; font-weight: 600; color: #1F5FAD">+ Add person</span>
+        <span style="font-size: 12px; color: #5E6068">Each person gets an email invite to the portal. The phone is used only for the WhatsApp recap.</span>
+      </section>
+
+      <section aria-labelledby="s5" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="s5" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">5. Alerts and WhatsApp</h2>
+        <span style="font-size: 14px">Use the agency defaults: 9 alerts to the account manager, 24/7. You can adjust them later on the client page.</span>
+        <label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" checked="{{true}}"> Send the client a daily WhatsApp recap at 8:00 AM</label>
+        <label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" checked="{{true}}"> Review assistant replies before they are sent (first 30 days)</label>
+      </section>
+    </div>
+
+    <aside aria-label="Progress" style="position: sticky; top: 16px; background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font: 600 16px 'Space Grotesk', sans-serif">Ready to start: {{done}} of 5</h2>
+      <div style="height: 8px; background: #EFEFF2; border-radius: 999px"><div style="{{bar}}"></div></div>
+      <sc-for list="{{checks}}" as="c" hint-placeholder-count="5"><div style="display: flex; gap: 10px; font-size: 14px; align-items: baseline"><span style="font-weight: 700; color: {{c.c}}">{{c.i}}</span><span>{{c.t}}</span></div></sc-for>
+      <button style="min-height: 46px; border-radius: 10px; border: 0; background: #1F2023; color: #FFFFFF; font-size: 15px; font-weight: 600">Save client</button>
+      <span style="font-size: 12px; color: #5E6068; line-height: 1.5">Saving creates the client and sends invites. No campaign goes live without your approval.</span>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { c: { google: true, meta: true } }; }
+  renderVals() {
+    const { c } = this.state;
+    const C = [['google', 'Google Ads', 'Uses the agency manager account'], ['meta', 'Meta Ads', 'Partner access in Business Manager'], ['tiktok', 'TikTok Ads', 'Optional'], ['ga4', 'Google Analytics 4', 'Optional · website traffic'], ['crm', 'CRM', 'Optional · jobs and revenue']];
+    const conns = C.map(([k, n, d]) => ({ n, d: c[k] ? '✓ Connected · ' + d : d, b: c[k] ? 'Disconnect' : 'Connect',
+      on: () => this.setState({ c: Object.assign({}, c, { [k]: !c[k] }) }),
+      btn: 'min-height: 38px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; ' + (c[k] ? 'border: 1px solid #C9CBD1; background: #FFFFFF; color: #3E4047' : 'border: 0; background: #1F2023; color: #FFFFFF') }));
+    const anyAds = c.google || c.meta || c.tiktok;
+    const checks = [[true, 'Business details'], [true, 'Budget limit and goal'], [anyAds, 'At least one ad account'], [true, 'An owner with email'], [true, 'Alerts recipient']];
+    const done = checks.filter((x) => x[0]).length;
+    return { conns, done: String(done), bar: 'height: 8px; border-radius: 999px; background: #15803D; width: ' + done * 20 + '%',
+      checks: checks.map(([ok, t]) => ({ t, i: ok ? '✓' : '○', c: ok ? '#15803D' : '#9A5B00' })) };
+  }
+}
+</script>
+</body>
+</html>

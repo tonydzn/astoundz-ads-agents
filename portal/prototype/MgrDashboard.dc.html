@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manager dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F4F6}a{color:#1F5FAD}button{font-family:Inter,sans-serif;cursor:pointer}</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023; display: grid; grid-template-columns: 220px minmax(0, 1fr)">
+  <aside style="background: #1F2023; color: #FFFFFF; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+    <span style="font: 700 18px 'Space Grotesk', sans-serif; padding: 0 10px 16px">Astoundz <span style="font-weight: 500; color: #B5B7BE">Manager</span></span>
+    <a href="MgrDashboard.dc.html" aria-current="page" style="padding: 10px; border-radius: 8px; background: #3A3B40; color: #FFFFFF; text-decoration: none; font-weight: 600">Dashboard</a>
+    <a href="MgrClient.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Clients</a>
+    <a href="MgrNewClient.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">+ New client</a>
+    <a href="ChangeHistory.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Change history</a>
+    <a href="AdminSettings.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Agency settings</a>
+  </aside>
+  <main style="padding: 24px 32px 56px; display: flex; flex-direction: column; gap: 20px; min-width: 0">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+      <div><span style="font-size: 13px; color: #5E6068">Wednesday, Nov 26 · data synced 6:12 AM CT</span><h1 style="margin: 2px 0 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">Good morning, Jessica</h1></div>
+      <div role="group" aria-label="Show" style="display: flex; gap: 6px">
+        <sc-for list="{{scopes}}" as="s" hint-placeholder-count="2"><button onClick="{{s.on}}" aria-pressed="{{s.p}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+      </div>
+    </div>
+
+    <section aria-label="Portfolio" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5E6068">{{k.l}}</span><span style="font: 600 28px/1.1 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums">{{k.v}}</span><span style="font-size: 12px; color: #3E4047">{{k.n}}</span></div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="att-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="att-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Do first ({{todoCount}})</h2>
+      <sc-for list="{{todo}}" as="t" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 110px 170px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid #EFEFF2; font-size: 14px">
+          <span style="{{t.pill}}">{{t.sev}}</span><strong>{{t.client}}</strong><span style="min-width: 0">{{t.text}}</span>
+          <button style="min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9CBD1; background: #FFFFFF; font-size: 13px; font-weight: 600">{{t.cta}}</button>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="cl-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="cl-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Clients</h2><span style="font-size: 12px; color: #5E6068">Sorted by what needs attention · month to date</span></div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px">
+          <thead><tr style="text-align: left; color: #5E6068; font-size: 12px"><th style="padding: 8px">Client</th><th style="padding: 8px">Health</th><th style="padding: 8px">Budget used vs month</th><th style="padding: 8px; text-align: right">Cost per lead vs target</th><th style="padding: 8px; text-align: right">Leads</th><th style="padding: 8px">Platforms</th><th style="padding: 8px">Last review</th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+              <tr style="border-top: 1px solid #EFEFF2">
+                <td style="padding: 10px 8px"><a href="MgrClient.dc.html" style="font-weight: 600">{{r.name}}</a><span style="display: block; font-size: 12px; color: #5E6068">{{r.mgr}}</span></td>
+                <td style="padding: 10px 8px"><span style="{{r.pill}}">{{r.health}}</span></td>
+                <td style="padding: 10px 8px"><div style="position: relative; width: 160px; height: 10px; background: #EFEFF2; border-radius: 999px"><div style="{{r.bar}}"></div><div aria-hidden="true" style="position: absolute; left: 83%; top: -3px; width: 2px; height: 16px; background: #1F2023"></div></div><span style="font-size: 12px; color: #3E4047">{{r.pace}}</span></td>
+                <td style="padding: 10px 8px; text-align: right; font-variant-numeric: tabular-nums"><strong>{{r.cpl}}</strong><span style="display: block; font-size: 12px; color: {{r.cplC}}">{{r.cplN}}</span></td>
+                <td style="padding: 10px 8px; text-align: right; font-variant-numeric: tabular-nums">{{r.leads}}</td>
+                <td style="padding: 10px 8px; font-size: 12px">{{r.pf}}</td>
+                <td style="padding: 10px 8px; font-size: 12px; color: {{r.revC}}">{{r.rev}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <span style="font-size: 12px; color: #5E6068">Black line on the bars = how much of the month has passed (83%). Sample data.</span>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mine: true }; }
+  renderVals() {
+    const { mine } = this.state;
+    const SEV = { Urgent: ['#B42318', '#FDECEA', '⬤ Urgent'], Today: ['#9A5B00', '#FEF3E2', '▲ Today'], OK: ['#15803D', '#E5F4EA', '✓ OK'], Watch: ['#9A5B00', '#FEF3E2', '▲ Watch'] };
+    const pill = (k) => 'display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: ' + SEV[k][0] + '; background: ' + SEV[k][1];
+    const todo = [
+      ['Urgent', 'Gulf Coast HVAC', 'Meta ad account disconnected 3 h ago. Ads still running, data is not syncing.', 'Reconnect'],
+      ['Today', 'Bayou City Roofing', 'Client has not answered the Google budget increase (expires in 2 days).', 'Send reminder'],
+      ['Today', 'Lone Star Dental', 'Spend at 96% of the monthly cap with 5 days left. Auto-pause at 100%.', 'Review budget'],
+      ['Today', 'Clear Lake Plumbing', 'Cost per lead $58, target $45, for 3 days in a row.', 'Open client']
+    ].map(([s, client, text, cta]) => ({ sev: SEV[s][2], pill: pill(s), client, text, cta }));
+    const R = [
+      ['Gulf Coast HVAC', 'Jessica', 'Urgent', 0.71, '$41.20', 45, 288, 'Google · Meta', '!  Meta not synced', true],
+      ['Lone Star Dental', 'Jessica', 'Watch', 0.96, '$62.10', 70, 141, 'Google · Meta', 'Today 6:10 AM', true],
+      ['Clear Lake Plumbing', 'Marcus', 'Watch', 0.80, '$58.00', 45, 173, 'Google', 'Today 6:08 AM', false],
+      ['Bayou City Roofing', 'Jessica', 'OK', 0.79, '$28.74', 40, 412, 'Google · Meta · TikTok', 'Today 6:12 AM', true],
+      ['Heights Pet Clinic', 'Jessica', 'OK', 0.84, '$19.30', 25, 226, 'Google · Meta', 'Today 6:11 AM', true],
+      ['Memorial Law Group', 'Marcus', 'OK', 0.81, '$96.40', 120, 64, 'Google', 'Today 6:09 AM', false],
+      ['Katy Kitchen Remodel', 'Jessica', 'OK', 0.78, '$44.80', 55, 97, 'Meta · TikTok', 'Today 6:12 AM', true],
+      ['Spring Auto Glass', 'Ana', 'OK', 0.82, '$22.10', 30, 310, 'Google · Meta', 'Today 6:07 AM', false]
+    ].filter((r) => !mine || r[9]);
+    const rows = R.map(([name, mgr, h, used, cpl, tgt, leads, pf, rev]) => { const v = Number(cpl.slice(1)); const over = v > tgt;
+      return { name, mgr: 'Manager: ' + mgr, health: SEV[h][2], pill: pill(h), cpl, leads: String(leads), pf, rev,
+        revC: rev.indexOf('!') === 0 ? '#B42318' : '#5E6068',
+        cplN: (over ? '! above ' : '✓ below ') + '$' + tgt, cplC: over ? '#9A5B00' : '#15803D',
+        bar: 'height: 10px; border-radius: 999px; background: ' + (used > 0.9 ? '#9A5B00' : '#2a78d6') + '; width: ' + Math.round(used * 100) + '%',
+        pace: Math.round(used * 100) + '% used' + (used > 0.9 ? ' · ahead of pace' : ' · on pace') }; });
+    const btn = (on) => 'min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; ' + (on ? 'background: #1F2023; color: #FFFFFF; border: 1px solid #1F2023' : 'background: #FFFFFF; color: #1F2023; border: 1px solid #C9CBD1');
+    return {
+      scopes: [{ label: 'My clients (5)', p: String(mine), on: () => this.setState({ mine: true }), style: btn(mine) }, { label: 'All clients (18)', p: String(!mine), on: () => this.setState({ mine: false }), style: btn(!mine) }],
+      kpis: mine ? [{ l: 'Clients', v: '5', n: '4 healthy · 1 urgent' }, { l: 'Spend this month', v: '$48,920', n: 'of $61,500 planned' }, { l: 'Leads this month', v: '1,164', n: '▲ 12% vs October' }, { l: 'Waiting on clients', v: '3', n: 'approvals not answered' }]
+        : [{ l: 'Clients', v: '18', n: '15 healthy · 2 watch · 1 urgent' }, { l: 'Spend this month', v: '$163,400', n: 'of $201,000 planned' }, { l: 'Leads this month', v: '4,082', n: '▲ 9% vs October' }, { l: 'Waiting on clients', v: '7', n: 'approvals not answered' }],
+      todo, todoCount: String(todo.length), rows
+    };
+  }
+}
+</script>
+</body>
+</html>

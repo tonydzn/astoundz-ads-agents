@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client leads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F4F6}a{color:#1F5FAD}</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E4E8">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+      <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto">
+      <nav aria-label="Portal" style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; font-weight: 600">
+        <a href="ClientOverview.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Overview</a>
+        <a href="ClientAds.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Ads</a>
+        <a href="ClientLeads.dc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #1F2023; color: #FFFFFF; text-decoration: none">Leads</a>
+        <a href="ClientActivity.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Activity</a>
+        <a href="ClientBudget.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Budget &amp; reports</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #5E6068">Nov 1–25 · from your ads and your CRM</span>
+      <h1 style="margin: 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">From lead to job</h1>
+    </div>
+
+    <section aria-labelledby="fun-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="fun-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Your funnel this month</h2><span style="font-size: 13px; color: #5E6068">Each step shows how many moved on from the step before</span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: stretch">
+        <sc-for list="{{funnel}}" as="s" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 14px; border-left: 1px solid #E3E4E8">
+            <span style="font-size: 13px; font-weight: 600; color: #5E6068">{{s.label}}</span>
+            <span style="font: 600 30px/1.1 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums">{{s.value}}</span>
+            <div style="height: 10px; background: #EFEFF2; border-radius: 999px"><div style="{{s.bar}}"></div></div>
+            <span style="font-size: 13px; color: #3E4047">{{s.rate}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px">
+      <section aria-labelledby="src-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="src-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">How leads reach you</h2>
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="3">
+          <div style="display: grid; grid-template-columns: 120px 1fr 48px; gap: 12px; align-items: center; font-size: 14px"><span>{{t.label}}</span><div style="height: 12px; background: #EFEFF2; border-radius: 999px"><div style="{{t.bar}}"></div></div><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{t.n}}</span></div>
+        </sc-for>
+        <span style="font-size: 13px; color: #3E4047; line-height: 1.5">Your team answered <strong>92%</strong> of calls. Leads called back within 5 minutes became jobs twice as often.</span>
+      </section>
+      <section aria-labelledby="area-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="area-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Top areas</h2>
+        <sc-for list="{{areas}}" as="t" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 120px 1fr 48px; gap: 12px; align-items: center; font-size: 14px"><span>{{t.label}}</span><div style="height: 12px; background: #EFEFF2; border-radius: 999px"><div style="{{t.bar}}"></div></div><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{t.n}}</span></div>
+        </sc-for>
+      </section>
+    </div>
+
+    <section aria-labelledby="rec-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="rec-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Latest leads</h2>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px">
+          <thead><tr style="text-align: left; color: #5E6068; font-size: 12px"><th style="padding: 8px">When</th><th style="padding: 8px">Name</th><th style="padding: 8px">Area</th><th style="padding: 8px">Came from</th><th style="padding: 8px">Type</th><th style="padding: 8px">Status in your CRM</th></tr></thead>
+          <tbody>
+            <sc-for list="{{leads}}" as="l" hint-placeholder-count="7">
+              <tr style="border-top: 1px solid #EFEFF2"><td style="padding: 10px 8px; color: #5E6068">{{l.when}}</td><td style="padding: 10px 8px; font-weight: 600">{{l.name}}</td><td style="padding: 10px 8px">{{l.area}}</td><td style="padding: 10px 8px">{{l.src}}</td><td style="padding: 10px 8px">{{l.type}}</td><td style="padding: 10px 8px"><span style="{{l.pill}}">{{l.status}}</span></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <span style="font-size: 12px; color: #5E6068">Only you and your team can see names. Sample data.</span>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const F = [['Leads', 412], ['Qualified', 268], ['Estimates given', 96], ['Jobs won', 41]];
+    const funnel = F.map(([label, v], i) => ({ label, value: String(v), bar: 'height: 10px; border-radius: 999px; background: #2a78d6; width: ' + Math.round(v / 412 * 100) + '%',
+      rate: i === 0 ? 'Calls and forms' : Math.round(v / F[i - 1][1] * 100) + '% of ' + F[i - 1][0].toLowerCase() }));
+    const bar = (n, max, c) => 'height: 12px; border-radius: 999px; background: ' + c + '; width: ' + Math.round(n / max * 100) + '%';
+    const types = [['Phone calls', 238], ['Website forms', 151], ['Facebook forms', 23]].map(([label, n]) => ({ label, n: String(n), bar: bar(n, 238, '#2a78d6') }));
+    const areas = [['Katy', 71], ['Sugar Land', 58], ['The Woodlands', 49], ['Pearland', 44], ['Cypress', 39]].map(([label, n]) => ({ label, n: String(n), bar: bar(n, 71, '#2a78d6') }));
+    const P = { won: 'background: #E5F4EA; color: #15803D', est: 'background: #EEF4FC; color: #1F5FAD', new: 'background: #EFEFF2; color: #3E4047', lost: 'background: #EFEFF2; color: #5E6068' };
+    const pill = (k) => 'display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; ' + P[k];
+    const leads = [
+      ['Today 8:41 AM', 'Linda P.', 'Katy', 'Google search', 'Call', 'new', 'New'],
+      ['Today 7:55 AM', 'Robert K.', 'Cypress', 'Facebook', 'Form', 'new', 'New'],
+      ['Yesterday', 'Maria G.', 'Sugar Land', 'Google search', 'Call', 'est', '✓ Estimate sent'],
+      ['Yesterday', 'James T.', 'Pearland', 'Google Maps', 'Call', 'won', '✓ Job won · $11,400'],
+      ['Nov 24', 'Angela W.', 'The Woodlands', 'Facebook', 'Form', 'est', '✓ Estimate sent'],
+      ['Nov 24', 'David R.', 'Katy', 'TikTok', 'Form', 'lost', 'Not a fit (renter)'],
+      ['Nov 23', 'Susan M.', 'Spring', 'Google search', 'Call', 'won', '✓ Job won · $8,900']
+    ].map(([when, name, area, src, type, k, status]) => ({ when, name, area, src, type, status, pill: pill(k) }));
+    return { funnel, types, areas, leads };
+  }
+}
+</script>
+</body>
+</html>

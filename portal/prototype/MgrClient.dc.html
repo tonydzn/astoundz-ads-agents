@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manager client page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F4F6}a{color:#1F5FAD}</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023; display: grid; grid-template-columns: 220px minmax(0, 1fr)">
+  <aside style="background: #1F2023; color: #FFFFFF; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+    <span style="font: 700 18px 'Space Grotesk', sans-serif; padding: 0 10px 16px">Astoundz <span style="font-weight: 500; color: #B5B7BE">Manager</span></span>
+    <a href="MgrDashboard.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Dashboard</a>
+    <a href="MgrClient.dc.html" aria-current="page" style="padding: 10px; border-radius: 8px; background: #3A3B40; color: #FFFFFF; text-decoration: none; font-weight: 600">Clients</a>
+    <a href="MgrNewClient.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">+ New client</a>
+    <a href="ChangeHistory.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Change history</a>
+    <a href="AdminSettings.dc.html" style="padding: 10px; color: #D6D8DD; text-decoration: none">Agency settings</a>
+  </aside>
+  <main style="padding: 24px 32px 56px; display: flex; flex-direction: column; gap: 20px; min-width: 0">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+      <div><span style="font-size: 13px; color: #5E6068">Clients › Bayou City Roofing · Roofing · Houston, TX · client since Mar 2026</span><h1 style="margin: 2px 0 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">Bayou City Roofing</h1></div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="ClientOverview.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CBD1; background: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none; color: #1F2023">View as client</a><a href="ChangeHistory.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CBD1; background: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none; color: #1F2023">Change history</a></div>
+    </div>
+
+    <section aria-label="Setup status" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{status}}" as="s" hint-placeholder-count="5">
+        <a href="{{s.href}}" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 12px; padding: 14px; text-decoration: none; color: #1F2023; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #5E6068">{{s.l}}</span><span style="font-size: 15px; font-weight: 700; color: {{s.c}}">{{s.v}}</span><span style="font-size: 12px; color: #3E4047">{{s.n}}</span></a>
+      </sc-for>
+    </section>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start">
+      <section id="conn" aria-labelledby="c-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between"><h2 id="c-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Ad accounts</h2><span style="font-size: 13px; font-weight: 600; color: #1F5FAD">+ Connect</span></div>
+        <sc-for list="{{conn}}" as="c" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #EFEFF2; font-size: 14px"><strong>{{c.n}}</strong><span style="font-size: 12px; color: #5E6068">{{c.id}}</span><span style="{{c.pill}}">{{c.s}}</span></div>
+        </sc-for>
+      </section>
+
+      <section id="people" aria-labelledby="p-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between"><h2 id="p-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">People</h2><span style="font-size: 13px; font-weight: 600; color: #1F5FAD">+ Invite</span></div>
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 8px 0; border-top: 1px solid #EFEFF2; font-size: 14px"><span><strong>{{p.n}}</strong> · {{p.role}}<span style="display: block; font-size: 12px; color: #5E6068">{{p.ch}}</span></span><span style="font-size: 12px; color: #3E4047; text-align: right">{{p.last}}</span></div>
+        </sc-for>
+      </section>
+
+      <section id="alerts" aria-labelledby="a-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="a-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Alerts</h2>
+        <span style="font-size: 13px; color: #3E4047">Go to <strong>Jessica Morales</strong> on WhatsApp, 24/7. Backup when away: Marcus Reed.</span>
+        <sc-for list="{{alerts}}" as="a" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 50px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #EFEFF2; font-size: 14px"><span>{{a.n}}</span><span style="font-size: 13px; color: #3E4047">{{a.rule}}</span><span style="{{a.sw}}" role="switch" aria-checked="{{a.on}}"><span style="{{a.knob}}"></span></span></div>
+        </sc-for>
+      </section>
+
+      <section id="assistant" aria-labelledby="w-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="w-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">WhatsApp assistant</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px">
+          <div style="background: #F4F4F6; border-radius: 10px; padding: 10px 12px"><span style="font-size: 12px; color: #5E6068">Mode</span><strong style="display: block">Review first</strong><span style="font-size: 12px; color: #5E6068">Jessica approves each reply</span></div>
+          <div style="background: #F4F4F6; border-radius: 10px; padding: 10px 12px"><span style="font-size: 12px; color: #5E6068">Daily recap</span><strong style="display: block">8:00 AM CT</strong><span style="font-size: 12px; color: #5E6068">to Mark Ellison</span></div>
+        </div>
+        <span style="font-size: 13px; font-weight: 600">Last recap sent (today)</span>
+        <div style="background: #E9F6EE; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5">Good morning Mark! Yesterday your ads brought 19 leads at $25.79 each, below your $40 target. Today we blocked 6 irrelevant searches to keep the budget on homeowners. Have a great day!</div>
+      </section>
+    </div>
+
+    <section id="budget" aria-labelledby="b-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <h2 id="b-h" style="grid-column: 1 / -1; margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Budget, limits and goals</h2>
+      <sc-for list="{{limits}}" as="l" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #5E6068">{{l.k}}</span><span style="font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">{{l.v}}</span><span style="font-size: 12px; color: #3E4047">{{l.n}}</span></div></sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ok = 'flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #15803D; background: #E5F4EA';
+    const warn = 'flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #9A5B00; background: #FEF3E2';
+    const sw = (on) => ({ on: String(on), sw: 'width: 40px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; padding: 2px; box-sizing: border-box; background: ' + (on ? '#15803D' : '#C9CBD1') + '; justify-content: ' + (on ? 'flex-end' : 'flex-start'), knob: 'width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF' });
+    return {
+      status: [
+        { l: 'Ad accounts', v: '✓ 3 connected', n: 'Google, Meta, TikTok', c: '#15803D', href: '#conn' },
+        { l: 'Tracking', v: '▲ 1 to check', n: 'TikTok events low', c: '#9A5B00', href: '#conn' },
+        { l: 'Portal users', v: '✓ 3 active', n: 'all with 2-step login', c: '#15803D', href: '#people' },
+        { l: 'Alerts', v: '✓ 9 on', n: 'to Jessica, 24/7', c: '#15803D', href: '#alerts' },
+        { l: 'Assistant', v: 'Review first', n: 'recap daily 8 AM', c: '#1F2023', href: '#assistant' }
+      ],
+      conn: [
+        { n: 'Google Ads', id: '482-119-3307 · via agency manager account', s: '✓ Connected', pill: ok },
+        { n: 'Meta Ads', id: 'act_19284471 · partner access', s: '✓ Connected', pill: ok },
+        { n: 'TikTok Ads', id: '7301…9921 · events below expected', s: '▲ Check', pill: warn },
+        { n: 'Google Analytics 4', id: 'bayoucityroofing.com', s: '✓ Connected', pill: ok },
+        { n: 'CRM (JobNimbus)', id: 'jobs and revenue, nightly', s: '✓ Connected', pill: ok }
+      ],
+      people: [
+        { n: 'Mark Ellison', role: 'Owner', ch: 'Portal + WhatsApp recap', last: 'Seen today' },
+        { n: 'Carla Ellison', role: 'Approver', ch: 'Portal', last: 'Seen Nov 24' },
+        { n: 'Dan Whitfield', role: 'Viewer (office)', ch: 'Portal', last: 'Seen Nov 19' },
+        { n: 'Jessica Morales', role: 'Account manager (Astoundz)', ch: 'Receives alerts', last: '' }
+      ],
+      alerts: [['Account spending with no leads', 'after 4 h'], ['Budget near monthly limit', 'at 90%'], ['Cost per lead above target', '> $52 for 2 days'], ['Ad account or tracking disconnected', 'right away'], ['Ad rejected by the platform', 'right away']]
+        .map(([n, rule], i) => Object.assign({ n, rule }, sw(i !== 2 || true))),
+      limits: [{ k: 'Monthly plan', v: '$15,000', n: 'auto-pause at 100%' }, { k: 'Target cost per lead', v: '$40', n: 'alert above $52' }, { k: 'Automatic changes', v: '±20% / day', n: 'more needs client OK' }, { k: 'Split', v: '60 / 34 / 6', n: 'Google / Meta / TikTok' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F4F6}
+a{color:#1F5FAD}a:hover{color:#1F2023}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E4E8">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+        <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto">
+        <nav aria-label="Portal" style="display: flex; gap: 4px; flex-wrap: wrap">
+          <a href="ClientOverview.dc.html" aria-current="page" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #1F2023; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Overview</a>
+          <a href="ClientAds.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #3E4047; font-weight: 600; font-size: 14px; text-decoration: none">Ads</a>
+          <a href="ClientLeads.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #3E4047; font-weight: 600; font-size: 14px; text-decoration: none">Leads</a>
+          <a href="ClientActivity.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 8px; color: #3E4047; font-weight: 600; font-size: 14px; text-decoration: none">Activity <span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #D3262C; border-radius: 999px; padding: 1px 7px">2</span></a>
+          <a href="ClientBudget.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #3E4047; font-weight: 600; font-size: 14px; text-decoration: none">Budget &amp; reports</a>
+        </nav>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EEEFF2; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">JM</span><span style="font-size: 13px; color: #5E6068">Your manager: <strong style="color: #1F2023">Jessica Morales</strong></span></div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5E6068">Bayou City Roofing · updated today 6:12 AM CT</span>
+        <h1 style="margin: 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">This month is going well</h1>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+        <label for="period" style="font-size: 13px; font-weight: 600; color: #5E6068">Period</label>
+        <select id="period" value="{{range}}" onChange="{{onRange}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 600 14px Inter, sans-serif; background: #FFFFFF; color: #1F2023">
+          <option value="month">This month (Nov 1–25)</option><option value="week">Last 7 days</option><option value="yesterday">Yesterday</option>
+        </select>
+        <label for="platform" style="font-size: 13px; font-weight: 600; color: #5E6068">Platform</label>
+        <select id="platform" value="{{platform}}" onChange="{{onPlatform}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 600 14px Inter, sans-serif; background: #FFFFFF; color: #1F2023">
+          <option value="all">All platforms</option><option value="google">Google Ads</option><option value="meta">Meta Ads</option><option value="tiktok">TikTok Ads</option>
+        </select>
+      </div>
+    </div>
+
+    <a href="ClientActivity.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #FEF3E2; border: 1px solid #F3D9A8; border-radius: 12px; padding: 14px 18px; text-decoration: none; color: #1F2023">
+      <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #9A5B00; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">!</span><span style="font-size: 15px"><strong>2 items need your OK:</strong> a budget increase on Google and a new landing page.</span></span>
+      <span style="font-weight: 600; font-size: 14px; color: #1F5FAD">Review now →</span>
+    </a>
+
+    <section aria-label="Key results" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 600; color: #5E6068">{{k.label}}</span>
+          <span style="font: 600 32px/1.1 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums">{{k.value}}</span>
+          <span style="{{k.noteStyle}}">{{k.note}}</span>
+          <span style="font-size: 12px; color: #5E6068">{{k.sub}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="trend-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline">
+        <h2 id="trend-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Leads per day</h2>
+        <div style="display: flex; gap: 16px; font-size: 12px; color: #3E4047; flex-wrap: wrap">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: {{barColor}}"></span>{{rangeLabel}}</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #D6D8DD"></span>{{prevLabel}}</span>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <div role="img" aria-label="{{chartAria}}" style="min-width: 640px; height: 190px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #D6D8DD; padding-top: 22px; position: relative">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="25">
+            <div title="{{d.tip}}" style="flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px">
+              <span style="{{d.labelStyle}}">{{d.v}}</span>
+              <div style="display: flex; align-items: flex-end; gap: 2px; width: 100%; justify-content: center"><div style="{{d.ghost}}"></div><div style="{{d.bar}}"></div></div>
+            </div>
+          </sc-for>
+        </div>
+        <div aria-hidden="true" style="min-width: 640px; display: flex; justify-content: space-between; font-size: 11px; color: #5E6068; padding-top: 6px"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="5"><span>{{t}}</span></sc-for></div>
+      </div>
+      <span style="font-size: 12px; color: #5E6068">Hover a bar to see the day. Labeled: best day and latest day.</span>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px">
+      <section aria-labelledby="ch-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="ch-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Cost per lead by channel</h2><span style="font-size: 13px; color: #5E6068">Lower is better · your target is $40</span></div>
+        <sc-for list="{{channels}}" as="c" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><span aria-hidden="true" style="{{c.dot}}"></span>{{c.name}}</span><span style="font-variant-numeric: tabular-nums"><strong>{{c.cpl}}</strong> · {{c.leads}} leads</span></div>
+            <div style="position: relative; height: 12px; background: #EFEFF2; border-radius: 999px"><div style="{{c.bar}}"></div><div aria-hidden="true" style="position: absolute; left: 80%; top: -4px; width: 2px; height: 20px; background: #1F2023"></div></div>
+            <span style="{{c.statusStyle}}">{{c.status}}</span>
+          </div>
+        </sc-for>
+        <span style="font-size: 12px; color: #5E6068">Black line = $40 target (scale $0–$50).</span>
+      </section>
+
+      <section aria-labelledby="act-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="act-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">What your team did</h2><a href="ClientActivity.dc.html" style="font-size: 13px; font-weight: 600">All 41 this month →</a></div>
+        <sc-for list="{{activity}}" as="a" hint-placeholder-count="4">
+          <div style="display: flex; gap: 12px; align-items: flex-start; padding-bottom: 10px; border-bottom: 1px solid #EFEFF2">
+            <span style="flex: none; font-size: 12px; color: #5E6068; width: 78px">{{a.when}}</span>
+            <span style="font-size: 14px; line-height: 1.45">{{a.text}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <section aria-labelledby="ads-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="ads-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Your best ads this month</h2><a href="ClientAds.dc.html" style="font-size: 13px; font-weight: 600">See all ads →</a></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
+        <sc-for list="{{ads}}" as="ad" hint-placeholder-count="3">
+          <a href="ClientAds.dc.html" style="display: flex; gap: 14px; align-items: center; border: 1px solid #E3E4E8; border-radius: 12px; padding: 12px; text-decoration: none; color: #1F2023">
+            <span aria-hidden="true" style="{{ad.thumb}}"><svg width="40" height="28" viewBox="0 0 44 30" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"><path d="M4 16 22 4l18 12"></path><path d="M9 13v13h26V13"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #5E6068">{{ad.meta}}</span><span style="font-size: 14px; font-weight: 600; line-height: 1.3">{{ad.name}}</span><span style="font-size: 13px; font-variant-numeric: tabular-nums"><strong>{{ad.leads}} leads</strong> · {{ad.cpl}} each</span></span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <footer style="font-size: 12px; color: #5E6068; line-height: 1.6">Leads, cost and clicks are reported by Google, Meta and TikTok; revenue and jobs come from your CRM. Sections without data for your account are not shown. Sample data.</footer>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { range: 'month', platform: 'all' }; }
+  renderVals() {
+    const { range, platform } = this.state;
+    const PC = { google: '#2a78d6', meta: '#eb6834', tiktok: '#1baf7a' };
+    const PN = { all: 'All platforms', google: 'Google Ads', meta: 'Meta Ads', tiktok: 'TikTok Ads' };
+    const m = (spend, leads, jobs, revenue) => ({ spend, leads, jobs, revenue });
+    const D = {
+      month: { label: 'Nov 1–25', prev: 'Oct 1–25', cur: { google: m(7120, 268, 29, 131400), meta: m(3980, 128, 11, 48600), tiktok: m(740, 16, 1, 4200) }, prv: { google: m(6890, 226, 24, 113400), meta: m(4150, 123, 9, 38400), tiktok: m(0, 0, 0, 0) },
+        s: [12, 14, 15, 13, 16, 18, 11, 14, 17, 19, 16, 15, 18, 20, 17, 14, 16, 19, 21, 18, 17, 15, 19, 19, 19], p: [12, 13, 14, 11, 15, 14, 10, 13, 15, 16, 14, 13, 15, 16, 14, 12, 14, 15, 16, 15, 14, 13, 15, 16, 14], ticks: ['Nov 1', 'Nov 7', 'Nov 13', 'Nov 19', 'Nov 25'], start: 1 },
+      week: { label: 'Nov 19–25', prev: 'Nov 12–18', cur: { google: m(2030, 84, 8, 36200), meta: m(1105, 38, 3, 13400), tiktok: m(210, 6, 0, 0) }, prv: { google: m(1990, 78, 7, 31800), meta: m(1120, 37, 3, 12900), tiktok: m(190, 4, 0, 0) },
+        s: [21, 18, 17, 15, 19, 19, 19], p: [15, 18, 20, 17, 14, 16, 19], ticks: ['Nov 19', 'Nov 20', 'Nov 21', 'Nov 22', 'Nov 23', 'Nov 24', 'Nov 25'], start: 19 },
+      yesterday: { label: 'Nov 25', prev: 'Nov 24', cur: { google: m(300, 13, 2, 9800), meta: m(160, 5, 0, 0), tiktok: m(30, 1, 0, 0) }, prv: { google: m(295, 12, 1, 4500), meta: m(170, 6, 0, 0), tiktok: m(25, 1, 0, 0) },
+        s: [21, 18, 17, 15, 19, 19, 19], p: [15, 18, 20, 17, 14, 16, 19], ticks: ['Nov 19', 'Nov 20', 'Nov 21', 'Nov 22', 'Nov 23', 'Nov 24', 'Nov 25'], start: 19 }
+    };
+    const d = D[range];
+    const P = ['google', 'meta', 'tiktok'].filter((x) => d.cur[x].spend || d.prv[x].spend);
+    const sel = platform === 'all' ? P : P.filter((x) => x === platform);
+    const sum = (o) => sel.reduce((a, k) => m(a.spend + o[k].spend, a.leads + o[k].leads, a.jobs + o[k].jobs, a.revenue + o[k].revenue), m(0, 0, 0, 0));
+    const c = sum(d.cur), p = sum(d.prv);
+    const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const usd2 = (n) => '$' + n.toFixed(2);
+    const good = 'font-size: 13px; font-weight: 600; color: #15803D';
+    const neutral = 'font-size: 13px; color: #5E6068';
+    const ch = (a, b, lowerBetter, noun) => {
+      if (!b) return { t: 'New this period', s: neutral };
+      const pct = Math.round((a / b - 1) * 100);
+      if (pct === 0) return { t: 'Same as ' + d.prev, s: neutral };
+      const better = lowerBetter ? pct < 0 : pct > 0;
+      return { t: (pct > 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% ' + (pct > 0 ? 'more' : 'less') + ' than ' + d.prev, s: better ? good : neutral };
+    };
+    const cpl = c.leads ? c.spend / c.leads : 0, cplP = p.leads ? p.spend / p.leads : 0;
+    const k1 = ch(c.leads, p.leads, false), k2 = ch(cpl, cplP, true), k3 = ch(c.revenue, p.revenue, false);
+    const kpis = [
+      { label: 'Leads', value: c.leads.toLocaleString('en-US'), note: k1.t, noteStyle: k1.s, sub: 'Calls and forms from your ads' },
+      { label: 'Cost per lead', value: c.leads ? usd2(cpl) : '—', note: k2.t, noteStyle: k2.s, sub: cpl && cpl < 40 ? '✓ Below your $40 target' : 'Target $40' },
+      { label: 'Invested', value: usd(c.spend), note: range === 'month' && platform === 'all' ? '79% of your $15,000 plan' : 'Within your plan', noteStyle: neutral, sub: '✓ On pace for the month' }
+    ];
+    if (c.revenue) kpis.push({ label: 'Revenue from ads', value: usd(c.revenue), note: k3.t, noteStyle: k3.s, sub: c.jobs + ' jobs won · ' + usd2(c.revenue / c.spend) + ' back per $1' });
+    const tot = P.reduce((a, x) => a + d.cur[x].leads, 0), totP = P.reduce((a, x) => a + d.prv[x].leads, 0);
+    const sh = tot ? c.leads / tot : 0, shP = totP ? p.leads / totP : 0;
+    const s = d.s.map((v) => Math.round(v * sh)), sp = d.p.map((v) => Math.round(v * shP));
+    const max = Math.max(1, ...s, ...sp), best = s.indexOf(Math.max(...s)), last = s.length - 1;
+    const barColor = platform === 'all' ? '#2a78d6' : PC[platform];
+    const days = s.map((v, i) => ({ v: String(v), tip: 'Nov ' + (d.start + i) + ': ' + v + ' leads (before: ' + sp[i] + ')',
+      labelStyle: i === best || i === last ? 'font-size: 11px; font-weight: 700; color: #1F2023' : 'visibility: hidden; font-size: 11px',
+      bar: 'width: 46%; max-width: 22px; border-radius: 4px 4px 0 0; height: ' + Math.max(2, Math.round(v / max * 140)) + 'px; background: ' + barColor,
+      ghost: 'width: 30%; max-width: 14px; border-radius: 3px 3px 0 0; height: ' + Math.max(2, Math.round(sp[i] / max * 140)) + 'px; background: #D6D8DD' }));
+    const channels = P.filter((x) => d.cur[x].leads).map((x) => { const v = d.cur[x].spend / d.cur[x].leads; const okT = v <= 40;
+      return { name: PN[x] + (x === 'tiktok' ? ' (test)' : ''), cpl: usd2(v), leads: String(d.cur[x].leads), dot: 'width: 10px; height: 10px; border-radius: 50%; background: ' + PC[x],
+        bar: 'height: 12px; border-radius: 999px; width: ' + Math.min(100, v / 50 * 100) + '%; background: ' + PC[x],
+        status: okT ? '✓ Below target' : '! Above target · we are testing new videos', statusStyle: okT ? 'font-size: 12px; font-weight: 600; color: #15803D' : 'font-size: 12px; font-weight: 600; color: #9A5B00' }; });
+    return {
+      range, platform, onRange: (e) => this.setState({ range: e.target.value }), onPlatform: (e) => this.setState({ platform: e.target.value }),
+      kpis, days, ticks: d.ticks, barColor, rangeLabel: d.label, prevLabel: d.prev,
+      chartAria: 'Leads per day, ' + PN[platform] + ', ' + d.label + ' compared with ' + d.prev,
+      channels,
+      activity: [
+        { when: 'Today', text: 'Daily optimization: reviewed budgets, bids and search terms on every platform' },
+        { when: 'Yesterday', text: 'Blocked 6 irrelevant searches (like "roofing jobs") to focus on homeowners' },
+        { when: 'Nov 24', text: 'Refreshed 2 Facebook ads with new before/after photos' },
+        { when: 'Nov 22', text: 'Moved $40/day to Facebook Feed, where leads cost less' }
+      ],
+      ads: [
+        { name: 'Roof Repair Houston: Free Inspection', meta: 'Google · Search ad', leads: '142', cpl: '$25.42', thumb: 'flex: none; width: 64px; height: 64px; border-radius: 10px; background: #2a78d6; display: inline-flex; align-items: center; justify-content: center' },
+        { name: 'Free inspection offer (image set)', meta: 'Google · Performance Max', leads: '74', cpl: '$27.70', thumb: 'flex: none; width: 64px; height: 64px; border-radius: 10px; background: #1F5FAD; display: inline-flex; align-items: center; justify-content: center' },
+        { name: 'Before/after: storm roof fixed in 1 day', meta: 'Meta · Reel', leads: '61', cpl: '$28.20', thumb: 'flex: none; width: 64px; height: 64px; border-radius: 10px; background: #eb6834; display: inline-flex; align-items: center; justify-content: center' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
