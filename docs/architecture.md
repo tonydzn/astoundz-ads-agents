@@ -21,6 +21,10 @@ flowchart TD
     INT --> TOOLS
     TOOLS[Tools: Google Ads MCP read-only · Adspirer/Meta connector · TikTok API · WordPress REST · n8n · Supabase · GTM server-side]
     TOOLS --> G[Google Ads via MCC] & M[Meta via Business Manager] & T[TikTok via Business Center] & W[WordPress / Divi]
+    INT --> AL[Alert router - n8n wf 9]
+    AL --> EVO[Evolution API] --> WA[WhatsApp: team group + account managers]
+    AL --> PORTAL[Client portal alert log]
+    WA -. replies .-> CMD[n8n wf 10: OK / APPROVE / REJECT / STATUS] --> H
 ```
 
 ## Campaign lifecycle
@@ -43,7 +47,9 @@ Brief → plan → creatives → build (paused) → **QA** → **human approval*
 - **Google Ads MCP (official):** `.mcp.json`, read-only via `tools_config.yaml`. Mutations need propose + confirm (checksum) even if enabled later.
 - **Measurement:** CausalImpact, Meridian, PyMC-Marketing (`measurement/`).
 - **Algorithms:** Thompson-sampling bandit (`tools/bandit.py`), budget pacing controller (`tools/pacing.py`), stop-loss rules.
-- **n8n:** 8 workflows (`n8n/README.md`).
+- **n8n:** 11 workflows (`n8n/README.md`).
+- **Alerts:** 25 alert codes → n8n alert router → **Evolution API (WhatsApp, Baileys)** → team group and account managers,
+  in English; every alert logged in Supabase and shown in the client portal (`playbooks/alerts.md`, `evolution/`).
 
 ## Division of labor
 - **Agents** do work that needs judgment: analysis, writing, planning, diagnosing.

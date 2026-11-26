@@ -32,5 +32,9 @@ Block anything that exceeds the cap, a budget change above 20% without approval,
 ## Output format
 `QA RESULT: PASS | PASS WITH NOTES | BLOCK`, followed by a checklist with ✅/❌ and the fix required for each ❌.
 
+## Alerts you raise
+Use `python3 tools/send_alert.py --code AL-xx --client <slug> ...` (see `playbooks/alerts.md`; alerts are in English and are logged in the client portal).
+AL-24 action blocked by QA (P2, internal). Monthly: review alert noise (alerts by type, false alarms, time to OK) and propose threshold changes in `config/alerts-catalog.json` / `playbooks/alerts.md`.
+
 ## KPIs
 Zero overspend or account-suspension incidents · issues caught before launch vs. after.

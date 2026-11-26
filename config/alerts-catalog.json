@@ -1,0 +1,38 @@
+{
+  "_doc": "Single source of truth for alert codes. Read by tools/send_alert.py and by n8n workflow 9. Human-readable version: playbooks/alerts.md. client_visible=false keeps an alert out of the client portal.",
+  "version": "1.0.0",
+  "severities": {
+    "P1": {"name": "Critical", "delivery": "immediate, 24/7", "escalate_after_min": 30, "remind_every_min": 120},
+    "P2": {"name": "High", "delivery": "immediate 07:00-21:00 America/Chicago; queued to 07:00 otherwise", "remind_every_min": 240},
+    "P3": {"name": "Medium", "delivery": "daily digest 08:00"},
+    "P4": {"name": "Info", "delivery": "weekly digest Monday 08:00"}
+  },
+  "alerts": {
+    "AL-00": {"title": "Test alert", "category": "operations", "severity": "P3", "client_visible": false, "source": "any", "rule": "Manual test of the alert pipeline (/test-alert)"},
+    "AL-01": {"title": "Monthly cap at 90%", "category": "budget", "severity": "P2", "client_visible": true, "source": "analyst-reporting", "rule": "Month-to-date spend >= 90% of monthly_cap_usd"},
+    "AL-02": {"title": "Monthly cap reached", "category": "budget", "severity": "P1", "client_visible": true, "source": "analyst-reporting", "rule": "Month-to-date spend >= 100% of cap (or forecast to reach it today). Campaigns are auto-paused."},
+    "AL-03": {"title": "Abnormal daily spend", "category": "budget", "severity": "P1", "client_visible": true, "source": "optimizers", "rule": "Today's spend > 150% of the daily budget or > 2x the 7-day average"},
+    "AL-04": {"title": "Forecast off plan", "category": "budget", "severity": "P2", "client_visible": true, "source": "analyst-reporting", "rule": "Month-end forecast outside +/-25% of plan (P2) or +/-10% (P3)", "severity_options": ["P2", "P3"]},
+    "AL-05": {"title": "Zero conversions in 24h", "category": "tracking", "severity": "P1", "client_visible": true, "source": "tracking-measurement", "rule": "0 conversions in 24h while the 7-day average is >= 3/day"},
+    "AL-06": {"title": "Conversions dropped sharply", "category": "tracking", "severity": "P2", "client_visible": true, "source": "tracking-measurement", "rule": "Conversions down > 50% vs. the 7-day average"},
+    "AL-07": {"title": "Tracking down", "category": "tracking", "severity": "P1", "client_visible": true, "source": "tracking-measurement", "rule": "Pixel, CAPI, Events API or the server-side GTM container is failing"},
+    "AL-08": {"title": "Low event match quality", "category": "tracking", "severity": "P3", "client_visible": true, "source": "tracking-measurement", "rule": "Meta Event Match Quality < 6"},
+    "AL-09": {"title": "Ad account suspended or under review", "category": "account", "severity": "P1", "client_visible": true, "source": "optimizers", "rule": "Account disabled, restricted, or advertiser verification pending"},
+    "AL-10": {"title": "Billing problem", "category": "account", "severity": "P1", "client_visible": true, "source": "optimizers", "rule": "Payment declined, low prepaid balance, or the account spending limit is nearly reached"},
+    "AL-11": {"title": "Ads disapproved", "category": "account", "severity": "P2", "client_visible": true, "source": "optimizers", "rule": ">= 1 ad disapproved (P2); a campaign with no active ads (P1)", "severity_options": ["P1", "P2"]},
+    "AL-12": {"title": "Campaign not delivering", "category": "account", "severity": "P2", "client_visible": true, "source": "optimizers", "rule": "Active campaign with 0 impressions for 6h inside its schedule"},
+    "AL-13": {"title": "CPA far above target", "category": "performance", "severity": "P2", "client_visible": true, "source": "optimizers", "rule": "CPA > 2x target for 2 consecutive days, with minimum volume"},
+    "AL-14": {"title": "ROAS far below target", "category": "performance", "severity": "P2", "client_visible": true, "source": "optimizers", "rule": "ROAS < 50% of target for 3 days (e-commerce)"},
+    "AL-15": {"title": "CTR or conversion rate drop", "category": "performance", "severity": "P3", "client_visible": true, "source": "analyst-reporting", "rule": "Drop > 30% vs. the 7-day average"},
+    "AL-16": {"title": "Creative fatigue", "category": "performance", "severity": "P3", "client_visible": true, "source": "optimizers", "rule": "Frequency up and CTR down (Meta); hook retention down (TikTok)"},
+    "AL-17": {"title": "Scaling opportunity", "category": "performance", "severity": "P4", "client_visible": true, "source": "optimizers", "rule": "Campaign limited by budget while CPA is below target"},
+    "AL-18": {"title": "Lead did not reach the CRM", "category": "leads", "severity": "P1", "client_visible": true, "source": "lead-quality-crm", "rule": "n8n workflow 1 failed, or a lead is missing in the CRM after 5 minutes"},
+    "AL-19": {"title": "Slow speed to lead", "category": "leads", "severity": "P2", "client_visible": true, "source": "lead-quality-crm", "rule": "Median time to first contact > 15 minutes today"},
+    "AL-20": {"title": "Low lead quality", "category": "leads", "severity": "P3", "client_visible": true, "source": "lead-quality-crm", "rule": "Qualified-lead rate below the client's threshold for 7 days"},
+    "AL-21": {"title": "Landing page down", "category": "site", "severity": "P1", "client_visible": true, "source": "site-monitor", "rule": "HTTP status != 200 on 2 consecutive checks, 5 minutes apart"},
+    "AL-22": {"title": "Landing page too slow", "category": "site", "severity": "P3", "client_visible": true, "source": "landing-page-cro", "rule": "PageSpeed mobile score < 50"},
+    "AL-23": {"title": "n8n workflow failed", "category": "operations", "severity": "P2", "client_visible": false, "source": "n8n", "rule": "Any workflow error (P1 for the leads workflow or the alert router)", "severity_options": ["P1", "P2"]},
+    "AL-24": {"title": "Action blocked by QA", "category": "operations", "severity": "P2", "client_visible": false, "source": "qa-guardian", "rule": "A12 blocked a launch or a change"},
+    "AL-25": {"title": "Approval pending", "category": "operations", "severity": "P2", "client_visible": false, "source": "orchestrator", "rule": "Approval request unanswered for > 4 hours"}
+  }
+}

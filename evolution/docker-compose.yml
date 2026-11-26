@@ -1,0 +1,47 @@
+# Evolution API (WhatsApp, Baileys / non-official) for Astoundz campaign alerts.
+# Runs on the same server as n8n. Exposes the API only on localhost; put a reverse proxy with HTTPS in front.
+# Usage:  cp .env.example .env  (fill in)  &&  docker compose up -d
+services:
+  evolution-api:
+    container_name: evolution_api
+    image: ${EVOLUTION_IMAGE:-evoapicloud/evolution-api:latest}   # pin a tested version in .env
+    restart: unless-stopped
+    depends_on:
+      - evolution-postgres
+      - evolution-redis
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks: [evolution-net]
+
+  evolution-postgres:
+    container_name: evolution_postgres
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+      POSTGRES_USER: ${POSTGRES_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - evolution_postgres:/var/lib/postgresql/data
+    networks: [evolution-net]
+
+  evolution-redis:
+    container_name: evolution_redis
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - evolution_redis:/data
+    networks: [evolution-net]
+
+volumes:
+  evolution_instances:
+  evolution_postgres:
+  evolution_redis:
+
+networks:
+  evolution-net:
+    name: evolution-net

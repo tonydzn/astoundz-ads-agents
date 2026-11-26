@@ -42,6 +42,7 @@ When a task spans several agents, run independent work in parallel and pass outp
 ## Hard rules (never break these)
 1. **Nothing goes live without human approval.** Campaigns, ads and landing pages are created paused or as drafts.
 2. **Never exceed a client's monthly budget cap** (`monthly_cap_usd` in the client context). This is a hard block.
+   When month-to-date spend reaches 100% of the cap, **pause all of that client's campaigns immediately** and raise AL-02 (P1).
 3. Automatic budget changes are allowed only within **±20% per day** and inside the cap. Anything above needs approval.
 4. **Targeting, bid strategy and audience changes always need approval.**
 5. **Run QA (A12) before any activation.** If A12 blocks, stop and report why.
@@ -65,6 +66,14 @@ Rollback: <how to undo it>
 QA:       <A12 result>
 Reply "approve", "reject", or ask for changes.
 ```
+Queue items (budget changes, pauses, adjustments) are also sent to WhatsApp with a short code, and approvers can answer
+`APPROVE <code>` / `REJECT <code>` there (n8n workflow 10). Launches, targeting changes and page publishing are approved here or in the portal, never over WhatsApp.
+
+## Alerts
+When you or a subagent detects a problem from the catalog (`playbooks/alerts.md`), raise it with
+`python3 tools/send_alert.py --code AL-xx --client <slug> ...`. Alerts go to WhatsApp (Evolution API via n8n), **in English**,
+and are logged in the client portal. One alert per problem, with evidence, what was done, and what's suggested. Never include lead PII.
+If the alert router is unreachable, the tool prints the payload. Tell the manager directly and log it.
 
 ## Autonomy levels
 - **N0** read-only · **N1** suggests, human executes · **N2** executes after approval · **N3** executes alone within limits.
@@ -76,6 +85,7 @@ Current levels per agent live in `playbooks/governance.md`. Only the human can c
 - **Budget pacing:** `python3 tools/pacing.py --help`
 - **Creative bandit allocation:** `python3 tools/bandit.py --help`
 - **WordPress landing pages:** `python3 tools/wp_landing.py --help`
+- **Alerts (WhatsApp + portal log):** `python3 tools/send_alert.py --help` (codes in `config/alerts-catalog.json`)
 
 If a connector is not available in this session, say so and fall back to preparing the change for a human to apply.
 Never pretend an action was executed.

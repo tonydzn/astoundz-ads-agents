@@ -9,6 +9,14 @@
 | 5. TikTok | Weeks 10–13 (parallel) | Business Center and Events API; TikTok pilot with 1–2 suitable clients | + A13, A14, A15 | — |
 | 6. Scale & intelligence | Months 4–6 | Server-side tracking, library and portal for all clients; **CausalImpact** lift tests; **Meridian / PyMC-Marketing** for eligible clients; sales agent in use | + A18 | M3, M8 · measurement |
 
+### WhatsApp alerts (approved Nov 2026) — 4 weeks, in parallel with phases 2–3
+| Week | Deliverables |
+|---|---|
+| 1 | Dedicated number; Evolution API + Postgres + Redis on the n8n server; instance connected; "Astoundz - Alerts" group; test send from n8n |
+| 2 | Workflow 9 (router) with the P1 alerts: AL-02, 03, 05, 07, 09, 10, 11, 18, 21, 23; escalation and email fallback; workflow 11 (channel health); Supabase `alerts` tables + portal policy |
+| 3 | P2/P3 alerts, daily and weekly digests; workflow 10 (OK, STATUS, APPROVE, REJECT, MUTE, HELP) |
+| 4 | Threshold tuning with real data, noise review, export workflows to `n8n/workflows/` |
+
 ## Success metrics
 
 | Metric | Target | By |
@@ -25,6 +33,10 @@
 | Clients using the portal weekly (M5) | ≥ 70% | Month 6 |
 | Lift tests completed (M3) | 1 per eligible client | Month 6 |
 | Eligible clients with MMM | 100% | Month 6 |
+| P1 alert: detection → WhatsApp | < 15 minutes | Alerts week 2 |
+| P1 alert: time to OK | < 30 minutes | Alerts week 2 |
+| P1/P2 alerts per day (agency-wide) | ≤ 5 | Alerts week 4 |
+| False alarms | < 10% | Alerts week 4 |
 
 _Targets are starting references. Adjust them after the pilot with real Astoundz data._
 

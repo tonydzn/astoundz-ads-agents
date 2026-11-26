@@ -104,7 +104,76 @@ create table if not exists agent_scores (
   primary key (month, agent)
 );
 
+-- Short codes for approvals answered over WhatsApp (APPROVE <code> / REJECT <code>).
+alter table approvals add column if not exists short_code text unique;
+alter table approvals add column if not exists expires_at timestamptz;
+alter table approvals add column if not exists channel text;           -- 'whatsapp' | 'portal' | 'claude'
+
+-- ---------------------------------------------------------------- Alerts (WhatsApp via Evolution API + n8n)
+-- One row per alert (deduplicated by dedupe_key while open). Shown in the client portal when client_visible = true.
+create table if not exists alerts (
+  id              text primary key,                 -- 5-char short code, e.g. A7K2P
+  client_id       uuid references clients(id) on delete cascade,
+  alert_code      text not null,                    -- AL-xx (config/alerts-catalog.json)
+  severity        text not null check (severity in ('P1','P2','P3','P4')),
+  platform        text,
+  campaign        text,
+  title           text not null,
+  metric          text,
+  value           text,
+  threshold       text,
+  evidence        text,
+  action_taken    text,
+  suggested_action text,
+  link            text,
+  source_agent    text,
+  client_visible  boolean not null default true,
+  dedupe_key      text not null,
+  occurrences     int not null default 1,
+  status          text not null default 'open'
+                  check (status in ('open','acknowledged','resolved','suppressed')),
+  detected_at     timestamptz not null,
+  first_sent_at   timestamptz,
+  acknowledged_by text,
+  acknowledged_at timestamptz,
+  resolved_at     timestamptz,
+  created_at      timestamptz not null default now()
+);
+create index if not exists alerts_client_detected on alerts (client_id, detected_at desc);
+create unique index if not exists alerts_open_dedupe on alerts (dedupe_key) where status in ('open','acknowledged');
+
+-- Who receives what. Phone numbers / group JIDs live here, never in the repository.
+create table if not exists alert_recipients (
+  id            bigint generated always as identity primary key,
+  name          text not null,
+  kind          text not null check (kind in ('group','person')),
+  whatsapp_jid  text not null,                      -- 1203...@g.us or 1713...@s.whatsapp.net
+  email         text,                               -- P1 fallback channel
+  client_id     uuid references clients(id) on delete cascade,   -- null = all clients
+  receives      text[] not null default '{P1,P2,P3,P4}',
+  can_approve   boolean not null default false,
+  is_escalation boolean not null default false,
+  allow_commands boolean not null default true,
+  muted_until   timestamptz,
+  active        boolean not null default true
+);
+
+-- Delivery and lifecycle events: sent, reminder, escalated, acknowledged, resolved, command, failed.
+create table if not exists alert_events (
+  id          bigint generated always as identity primary key,
+  alert_id    text references alerts(id) on delete cascade,
+  at          timestamptz not null default now(),
+  event       text not null check (event in ('sent','queued','reminder','escalated','acknowledged',
+                                             'resolved','command','failed','suppressed')),
+  channel     text,                                 -- whatsapp | email | portal
+  recipient_id bigint references alert_recipients(id) on delete set null,
+  detail      jsonb
+);
+
 -- Row Level Security
+alter table alerts           enable row level security;
+alter table alert_recipients enable row level security;
+alter table alert_events     enable row level security;
 alter table clients        enable row level security;
 alter table portal_users   enable row level security;
 alter table daily_metrics  enable row level security;
@@ -127,4 +196,8 @@ create policy portal_read_approvals on approvals for select
   using (client_id in (select client_id from portal_users where user_id = auth.uid()));
 create policy portal_read_self on portal_users for select
   using (user_id = auth.uid());
--- learnings and agent_scores: internal only (no policies → service role only).
+-- Alert log in the client portal: only the client's own, client-visible alerts.
+create policy portal_read_alerts on alerts for select
+  using (client_visible
+         and client_id in (select client_id from portal_users where user_id = auth.uid()));
+-- learnings, agent_scores, alert_recipients, alert_events: internal only (no policies → service role only).

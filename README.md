@@ -16,7 +16,7 @@ goes live.
 |---|---|
 | `CLAUDE.md` | Operating manual for the **A0 Orchestrator** (the main Claude Code session) |
 | `.claude/agents/` | 19 specialist subagents (A1–A19) |
-| `.claude/skills/` | Routines you run as slash commands: `/daily-check`, `/weekly-review`, `/monthly-review`, `/onboard-client`, `/launch-campaign`, `/new-landing-page`, `/prospect-audit`, `/run-evals` |
+| `.claude/skills/` | Routines you run as slash commands: `/daily-check`, `/weekly-review`, `/monthly-review`, `/onboard-client`, `/launch-campaign`, `/new-landing-page`, `/prospect-audit`, `/run-evals`, `/test-alert` |
 | `.mcp.json` + `tools_config.yaml` | Official Google Ads MCP server, configured **read-only** |
 | `playbooks/` | Governance, approval matrix, autonomy levels, naming, UTMs, QA checklist, platform specs |
 | `clients/_template/` | Client workspace template (context, limits, plans, creatives, reports, action log) |
@@ -27,7 +27,9 @@ goes live.
 | `experiments/` | Experiment and incrementality test templates (M3) |
 | `tracking/` | Server-side tracking setup guide (M4) |
 | `measurement/` | CausalImpact, Meridian and PyMC-Marketing guides |
-| `n8n/` | Specs for the 8 automation workflows |
+| `n8n/` | Specs for the 11 automation workflows (including the alert router and WhatsApp commands) |
+| `evolution/` | Evolution API (WhatsApp) Docker setup for campaign alerts |
+| `config/alerts-catalog.json` + `playbooks/alerts.md` | The 25 campaign alerts, severity levels, noise rules and WhatsApp commands |
 | `supabase/schema.sql` | Database schema for metrics, action log, approvals, forecasts and learnings |
 | `sales/` | Prospect audit and proposal templates (M8) |
 | `docs/` | Architecture, agent directory, roadmap, and the original planning PDF (pt-BR) |
@@ -103,11 +105,25 @@ python3 -m pytest -q
 
 ---
 
+## Campaign alerts (WhatsApp)
+
+Agents raise alerts from a catalog of 25 (`playbooks/alerts.md`) with `tools/send_alert.py`. **n8n** routes them (severity,
+dedupe, quiet hours, escalation) and **Evolution API** delivers them to WhatsApp, **in English**. Every alert is also
+**logged in the client portal** (Supabase `alerts`; internal operational alerts excluded). The team can reply `OK`,
+`APPROVE`, `REJECT`, `STATUS`, … from WhatsApp.
+
+```text
+agents / checks → tools/send_alert.py → n8n workflow 9 → Evolution API → WhatsApp group / account manager
+                                               └→ Supabase alerts → client portal log
+WhatsApp replies → Evolution webhook → n8n workflow 10 → approvals / acknowledgements
+```
+Setup: `evolution/README.md` (server, dedicated number, group, webhook), then `/test-alert`.
+
 ## Safety model (short version)
 
 - Campaigns are **always created paused**. Activation needs human approval after QA (A12).
 - Budget changes up to **±20%** inside the monthly cap can be automatic (and are logged). Larger changes need approval.
-- **No agent can exceed a client's monthly cap.** This is blocked, not just discouraged.
+- **No agent can exceed a client's monthly cap.** At 100% of the cap, the client's campaigns are **paused automatically** and a P1 alert goes out.
 - The Google Ads MCP server is **read-only** here. Its own mutate tools also require a propose-and-confirm checksum.
 - The WordPress builder only creates **drafts** and only edits pages it created. Theme, plugins and menus are off-limits.
 - Every action is logged in `clients/<client>/action-log/` (and in Supabase when it's connected).

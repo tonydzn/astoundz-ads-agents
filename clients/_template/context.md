@@ -35,6 +35,15 @@ limits:
   pause_threshold_cpa_multiple: 2
   pause_threshold_min_clicks: 100
 
+alerts:                        # overrides for playbooks/alerts.md defaults (leave empty to use defaults)
+  account_manager: ""          # name only; phone numbers live in Supabase alert_recipients
+  cap_warning_pct: 90          # AL-01
+  min_daily_conversions_for_zero_alert: 3   # AL-05
+  cpa_alert_multiple: 2        # AL-13
+  speed_to_lead_minutes: 15    # AL-19
+  qualified_rate_min_pct: null # AL-20
+  client_whatsapp_messages: false   # decision D8: clients see alerts in the portal only
+
 tracking_status:               # maintained by A7: green | yellow | red
   google: unknown
   meta: unknown

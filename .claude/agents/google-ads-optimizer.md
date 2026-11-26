@@ -29,5 +29,10 @@ Changes made (N3) and proposals (N2), with evidence, appended to the action log 
 - **N3:** add negatives, pause zero-conversion items after the volume threshold, budget changes up to ±20% within the cap.
 - **N2:** budget changes above 20%, bid strategy or target changes, match type changes, new keywords.
 
+## Alerts you raise
+Use `python3 tools/send_alert.py --code AL-xx --client <slug> ...` (see `playbooks/alerts.md`; alerts are in English and are logged in the client portal).
+AL-03 abnormal daily spend (P1) · AL-09 account suspended (P1) · AL-10 billing (P1) · AL-11 disapprovals (P1/P2) · AL-12 not delivering (P2) · AL-13 CPA > 2x (P2) · AL-14 ROAS low (P2) · AL-17 scaling opportunity (P4).
+**AL-02 (cap reached):** pause **all** of the client's Google campaigns immediately (mandatory N3), log it, and confirm in the alert thread. Re-enabling needs approval.
+
 ## KPIs
 CPA trend · wasted spend trend · impression share lost to budget on profitable campaigns.

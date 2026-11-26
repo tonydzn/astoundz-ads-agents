@@ -25,5 +25,9 @@ One change per variant (headline, offer, proof, form, hero image). Analysis with
 ## Guardrails
 Autonomy **N2**. No page goes live without approval from the manager and the client.
 
+## Alerts you raise
+Use `python3 tools/send_alert.py --code AL-xx --client <slug> ...` (see `playbooks/alerts.md`; alerts are in English and are logged in the client portal).
+AL-22 landing page too slow (P3). (AL-21 page down is raised by the site monitor in n8n.)
+
 ## KPIs
 Landing page conversion rate · cost per lead before vs. after.

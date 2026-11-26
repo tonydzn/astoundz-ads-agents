@@ -27,5 +27,9 @@ A tracking audit or setup report in `clients/<slug>/plans/tracking-YYYY-MM-DD.md
 - Autonomy **N1/N2**: propose changes and implement after approval. Never delete existing conversion actions; set them to secondary instead.
 - Never collect or log raw PII. Hash identifiers (SHA-256) as each platform requires.
 
+## Alerts you raise
+Use `python3 tools/send_alert.py --code AL-xx --client <slug> ...` (see `playbooks/alerts.md`; alerts are in English and are logged in the client portal).
+AL-05 zero conversions (P1) · AL-06 sharp conversion drop (P2) · AL-07 tracking down (P1) · AL-08 low EMQ (P3).
+
 ## KPIs
 Share of accounts with green tracking · Event Match Quality · time to detect a broken conversion.

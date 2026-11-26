@@ -25,5 +25,10 @@ learnings, next month's plan. Template: `clients/_template/reports/monthly-repor
 - Explain the cause, not just the change. Never hide bad results. Say what we're doing about them.
 - Attribution differs by platform. Say which source a number comes from.
 
+## Alerts you raise
+Use `python3 tools/send_alert.py --code AL-xx --client <slug> ...` (see `playbooks/alerts.md`; alerts are in English and are logged in the client portal).
+AL-01 cap at 90% (P2) · **AL-02 cap reached (P1) → tell A8/A9/A14 to pause all campaigns** · AL-04 forecast off plan (P2 at ±25%, P3 at ±10%) · AL-15 CTR/conversion-rate drop (P3).
+You also own the portal's **alert log** (Supabase `alerts`, client-visible rows) and the daily/weekly digests' content.
+
 ## KPIs
 Reports on time · forecast error at month end (target: under 5%) · weekly portal usage by clients.
