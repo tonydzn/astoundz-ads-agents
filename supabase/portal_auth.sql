@@ -1,0 +1,186 @@
+-- Astoundz Client Portal: authentication, roles and access control
+-- Run AFTER supabase/schema.sql. Uses Supabase Auth (auth.users) for email/password, magic links,
+-- password recovery, invites and TOTP 2-step verification. Admin actions (invite, reset, suspend)
+-- run server-side with the service role; the browser only ever uses the anon key + the user's session.
+
+-- ---------------------------------------------------------------- agency staff
+create table if not exists agency_staff (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  name       text not null,
+  role       text not null check (role in ('super_admin','account_manager','analyst')),
+  active     boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Which clients each account manager / analyst handles (super admins see all).
+create table if not exists staff_assignments (
+  user_id   uuid not null references agency_staff(user_id) on delete cascade,
+  client_id uuid not null references clients(id) on delete cascade,
+  primary key (user_id, client_id)
+);
+
+-- ---------------------------------------------------------------- client side
+alter table clients add column if not exists portal_status text not null default 'invited'
+  check (portal_status in ('invited','active','suspended'));
+
+create table if not exists client_locations (
+  id        bigint generated always as identity primary key,
+  client_id uuid not null references clients(id) on delete cascade,
+  slug      text not null,
+  name      text not null,
+  unique (client_id, slug)
+);
+
+-- portal_users (from schema.sql) becomes the membership table: one row per person per client.
+alter table portal_users drop constraint if exists portal_users_pkey;
+alter table portal_users add column if not exists role text not null default 'viewer'
+  check (role in ('owner','approver','viewer','reports'));
+alter table portal_users add column if not exists location_ids bigint[];          -- null = all locations
+alter table portal_users add column if not exists can_see_money boolean not null default true;
+alter table portal_users add column if not exists expires_at timestamptz;          -- e.g. accountant access
+alter table portal_users add column if not exists invited_by uuid references auth.users(id);
+alter table portal_users add column if not exists created_at timestamptz not null default now();
+alter table portal_users add primary key (user_id, client_id);
+
+-- Pending invites (the auth invite email is sent server-side; this tracks role/scope until accepted).
+create table if not exists portal_invites (
+  id           bigint generated always as identity primary key,
+  client_id    uuid not null references clients(id) on delete cascade,
+  email        text not null,
+  role         text not null check (role in ('owner','approver','viewer','reports')),
+  location_ids bigint[],
+  can_see_money boolean not null default true,
+  expires_access_at timestamptz,
+  invited_by   uuid not null references auth.users(id),
+  created_at   timestamptz not null default now(),
+  link_expires_at timestamptz not null default now() + interval '7 days',
+  accepted_at  timestamptz,
+  revoked_at   timestamptz
+);
+
+-- Per-client security policy (set by the agency; owners can tighten, not loosen).
+create table if not exists client_security_policy (
+  client_id            uuid primary key references clients(id) on delete cascade,
+  require_mfa_roles    text[] not null default '{owner,approver}',
+  session_hours        int not null default 12,
+  allowed_email_domains text[],                      -- null = any domain (agency approves others)
+  invite_link_days     int not null default 7,
+  client_can_approve   boolean not null default true
+);
+
+create table if not exists notification_prefs (
+  user_id   uuid not null references auth.users(id) on delete cascade,
+  client_id uuid not null references clients(id) on delete cascade,
+  daily_whatsapp boolean not null default true,
+  weekly_email   boolean not null default true,
+  monthly_email  boolean not null default true,
+  approvals      boolean not null default true,
+  requests       boolean not null default true,
+  monitoring     boolean not null default false,
+  recap_hour     int not null default 8 check (recap_hour between 5 and 11),
+  primary key (user_id, client_id)
+);
+
+create table if not exists change_requests (
+  id         bigint generated always as identity primary key,
+  client_id  uuid not null references clients(id) on delete cascade,
+  created_by uuid not null references auth.users(id),
+  kind       text not null check (kind in ('promo','pause','budget','location','other')),
+  details    text not null,
+  status     text not null default 'received' check (status in ('received','in_progress','done','declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists satisfaction_scores (
+  client_id uuid not null references clients(id) on delete cascade,
+  user_id   uuid not null references auth.users(id) on delete cascade,
+  month     date not null,
+  score     int not null check (score between 1 and 5),
+  comment   text,
+  primary key (client_id, user_id, month)
+);
+
+-- Every access-related event (sign-ins, invites, role changes, approvals, view-as-client, exports).
+create table if not exists access_audit (
+  id         bigint generated always as identity primary key,
+  at         timestamptz not null default now(),
+  actor_id   uuid references auth.users(id),
+  client_id  uuid references clients(id) on delete cascade,
+  action     text not null,
+  target     text,
+  detail     jsonb,
+  ip         inet,
+  user_agent text
+);
+
+-- ---------------------------------------------------------------- helper functions (SECURITY DEFINER)
+create or replace function public.is_staff(roles text[] default '{super_admin,account_manager,analyst}')
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from agency_staff s where s.user_id = auth.uid() and s.active and s.role = any(roles));
+$$;
+
+-- True if the signed-in user may read this client's portal data.
+create or replace function public.has_client_access(cid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select
+    exists (select 1 from portal_users pu join clients c on c.id = pu.client_id
+            where pu.user_id = auth.uid() and pu.client_id = cid
+              and (pu.expires_at is null or pu.expires_at > now())
+              and c.portal_status = 'active')
+    or public.is_staff('{super_admin}')
+    or exists (select 1 from staff_assignments a join agency_staff s on s.user_id = a.user_id
+               where a.user_id = auth.uid() and a.client_id = cid and s.active);
+$$;
+
+create or replace function public.client_role(cid uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select role from portal_users where user_id = auth.uid() and client_id = cid
+    and (expires_at is null or expires_at > now());
+$$;
+
+-- ---------------------------------------------------------------- RLS: replace schema.sql portal policies
+drop policy if exists portal_read_client     on clients;
+drop policy if exists portal_read_metrics    on daily_metrics;
+drop policy if exists portal_read_forecasts  on forecasts;
+drop policy if exists portal_read_actions    on action_log;
+drop policy if exists portal_read_approvals  on approvals;
+drop policy if exists portal_read_self       on portal_users;
+drop policy if exists portal_read_alerts     on alerts;
+drop policy if exists portal_read_concierge  on concierge_messages;
+
+create policy portal_read_client    on clients            for select using (public.has_client_access(id));
+create policy portal_read_metrics   on daily_metrics      for select using (public.has_client_access(client_id));
+create policy portal_read_forecasts on forecasts          for select using (public.has_client_access(client_id));
+create policy portal_read_actions   on action_log         for select using (public.has_client_access(client_id) and client_summary is not null);
+create policy portal_read_approvals on approvals          for select using (public.has_client_access(client_id));
+create policy portal_read_alerts    on alerts             for select using (client_visible and public.has_client_access(client_id));
+create policy portal_read_concierge on concierge_messages for select using (public.has_client_access(client_id));
+
+-- Members see the people of their own client; owners and staff manage them (writes go through the server API).
+create policy portal_members_read on portal_users for select
+  using (user_id = auth.uid() or public.has_client_access(client_id));
+
+alter table agency_staff           enable row level security;
+alter table staff_assignments      enable row level security;
+alter table client_locations       enable row level security;
+alter table portal_invites         enable row level security;
+alter table client_security_policy enable row level security;
+alter table notification_prefs     enable row level security;
+alter table change_requests        enable row level security;
+alter table satisfaction_scores    enable row level security;
+alter table access_audit           enable row level security;
+
+create policy staff_read_self on agency_staff for select using (user_id = auth.uid() or public.is_staff());
+create policy locations_read on client_locations for select using (public.has_client_access(client_id));
+create policy invites_read on portal_invites for select
+  using (public.is_staff() or public.client_role(client_id) = 'owner');
+create policy policy_read on client_security_policy for select using (public.has_client_access(client_id));
+create policy prefs_own on notification_prefs for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy requests_read on change_requests for select using (public.has_client_access(client_id));
+create policy requests_create on change_requests for insert
+  with check (created_by = auth.uid() and public.client_role(client_id) in ('owner','approver','viewer'));
+create policy csat_own on satisfaction_scores for all using (user_id = auth.uid()) with check (user_id = auth.uid() and public.has_client_access(client_id));
+create policy audit_read on access_audit for select
+  using (public.is_staff() or public.client_role(client_id) = 'owner');
+-- No insert/update/delete policies on staff, invites, policies or audit: only the server (service role) writes them.

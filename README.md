@@ -29,6 +29,7 @@ goes live.
 | `measurement/` | CausalImpact, Meridian and PyMC-Marketing guides |
 | `n8n/` | Specs for the 11 automation workflows (including the alert router and WhatsApp commands) |
 | `evolution/` | Evolution API (WhatsApp) Docker setup for campaign alerts and the client assistant |
+| `portal/` + `supabase/portal_auth.sql` | Client portal: architecture (self-hosted), Supabase Auth (login, recovery, invites, 2-step), roles and RLS |
 | `concierge/` | A20 client WhatsApp assistant service (Python + Claude API): identification, daily recap, Q&A, guardrails |
 | `config/alerts-catalog.json` + `playbooks/alerts.md` | The 25 campaign alerts, severity levels, noise rules and WhatsApp commands |
 | `supabase/schema.sql` | Database schema for metrics, action log, approvals, forecasts and learnings |
