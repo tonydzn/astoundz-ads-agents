@@ -31,20 +31,22 @@ active account manager recipient; n8n raises AL-23 (internal, by email) if a cli
 Noise target: **5 or fewer P1/P2 alerts per day** across the agency in normal operation.
 
 ## Catalog (default thresholds; per-client overrides in `context.md` → `alerts`)
+Spend, cap, account, billing, approval, delivery and tracking alerts are checked **every hour** by the intraday guard
+(n8n workflow 14 + `tools/intraday_guard.py`, no AI). At 100% of the monthly cap it pauses every campaign of the client.
 | Code | Alert | Trigger | Level | Source | Portal |
 |---|---|---|---|---|---|
-| AL-01 | Monthly cap at 90% | MTD spend ≥ 90% of cap | P2 | A10 | ✓ |
-| AL-02 | Monthly cap reached | MTD spend ≥ 100% of cap (or forecast to reach it today) → **auto-pause** | P1 | A10 + optimizers | ✓ |
-| AL-03 | Abnormal daily spend | Today > 150% of the daily budget or > 2× the 7-day average | P1 | A8/A9/A14 | ✓ |
+| AL-01 | Monthly cap at 90% | MTD spend ≥ 90% of cap | P2 | Intraday guard (hourly) + A10 | ✓ |
+| AL-02 | Monthly cap reached | MTD spend ≥ 100% of cap (or forecast to reach it today) → **auto-pause** | P1 | Intraday guard (hourly) + A10 + optimizers | ✓ |
+| AL-03 | Abnormal daily spend | Today > 150% of the daily budget or > 2× the 7-day average | P1 | Intraday guard (hourly) + A8/A9/A14 | ✓ |
 | AL-04 | Forecast off plan | Outside ±25% (P2) / ±10% (P3) | P2/P3 | A10 | ✓ |
 | AL-05 | Zero conversions in 24h | 0 conversions while the 7-day average is ≥ 3/day | P1 | A7 | ✓ |
 | AL-06 | Conversions dropped sharply | > 50% below the 7-day average | P2 | A7/A10 | ✓ |
-| AL-07 | Tracking down | Pixel/CAPI/Events API/server GTM failing | P1 | A7 | ✓ |
+| AL-07 | Tracking down | Pixel/CAPI/Events API/server GTM failing | P1 | Intraday guard (hourly) + A7 | ✓ |
 | AL-08 | Low event match quality | Meta EMQ < 6 | P3 | A7 | ✓ |
-| AL-09 | Account suspended/under review | Disabled, restricted, or verification pending | P1 | A8/A9/A14 | ✓ |
-| AL-10 | Billing problem | Payment declined, low balance, spending limit near | P1 | A8/A9/A14 | ✓ |
-| AL-11 | Ads disapproved | ≥ 1 disapproved (P2); campaign with no active ads (P1) | P1/P2 | A8/A9/A14 | ✓ |
-| AL-12 | Campaign not delivering | 0 impressions for 6h inside its schedule | P2 | A8/A9/A14 | ✓ |
+| AL-09 | Account suspended/under review | Disabled, restricted, or verification pending | P1 | Intraday guard (hourly) + A8/A9/A14 | ✓ |
+| AL-10 | Billing problem | Payment declined, low balance, spending limit near | P1 | Intraday guard (hourly) + A8/A9/A14 | ✓ |
+| AL-11 | Ads disapproved | ≥ 1 disapproved (P2); campaign with no active ads (P1) | P1/P2 | Intraday guard (hourly) + A8/A9/A14 | ✓ |
+| AL-12 | Campaign not delivering | 0 impressions for 6h inside its schedule | P2 | Intraday guard (hourly) + A8/A9/A14 | ✓ |
 | AL-13 | CPA far above target | > 2× target for 2 days (with minimum volume) | P2 | A8/A9/A14 | ✓ |
 | AL-14 | ROAS far below target | < 50% of target for 3 days | P2 | A8/A9/A14 | ✓ |
 | AL-15 | CTR / conversion rate drop | > 30% below the 7-day average | P3 | A10 | ✓ |
@@ -61,6 +63,7 @@ Noise target: **5 or fewer P1/P2 alerts per day** across the agency in normal op
 | AL-00 | Test alert | `/test-alert` | P3 | any | internal |
 | AL-26 | Client needs the account manager | The client assistant (A20) handed off a request or couldn't answer safely | P2 | A20 | internal |
 | AL-27 | Unknown number contacted the client assistant | Number not in `client_contacts` | P3 | A20 | internal |
+| AL-28 | Daily data not ready | By 04:30 CT the daily snapshot is missing for an active client (sync or build failed) | P2 | snapshot check (workflow 11) | internal |
 
 ## How agents raise an alert
 ```bash

@@ -237,7 +237,7 @@ steps = [
      "# escaneie o QR code com o celular do número de alertas"),
     ("Passo 7 · n8n",
      "Abra https://n8n.astoundz.com, crie o usuário dono e ative 2FA. Cadastre as credenciais (Evolution, Supabase, SMTP, segredos) "
-     "e monte os workflows na ordem: 11 (saúde do canal) → 9 (alertas) → 10 (comandos) → 5 (sincronização) → 2 (rotinas) → 12 e 13 (A20). "
+     "e monte os workflows na ordem: 11 (saúde do canal) → 9 (alertas) → 10 (comandos) → 5 (sincronização) → 14 (vigia de hora em hora) → 2 (rotinas) → 12 e 13 (A20). "
      "Use os endereços internos: http://evolution-api:8080 e http://concierge:8090.", None),
     ("Passo 8 · Testar de ponta a ponta",
      "Envie um alerta de teste pelo skill /test-alert e confira: chegou no WhatsApp do gestor, apareceu no portal, OK pelo WhatsApp fecha o alerta.",
@@ -270,8 +270,8 @@ story += [Paragraph("Rotinas automáticas no servidor", H2),
                "git clone https://github.com/tonydzn/astoundz-ads-agents.git ~/astoundz-ads-agents\n"
                "# instalar Claude Code e o Google Ads MCP (pipx); credenciais em ~/astoundz-ads-agents/.env\n"
                "crontab -e\n"
-               "0 7 * * *   cd ~/astoundz-ads-agents && claude -p \"/daily-check\" >> ~/daily-check.log 2>&1\n"
-               "0 8 * * 1   cd ~/astoundz-ads-agents && claude -p \"/weekly-review\" >> ~/weekly.log 2>&1"),
+               "0 7 * * *   cd ~/astoundz-ads-agents && claude -p \"/daily-check\" --output-format json | python3 tools/usage_log.py --task daily-check >> ~/daily-check.log 2>&1\n"
+               "0 8 * * 1   cd ~/astoundz-ads-agents && claude -p \"/weekly-review\" --output-format json | python3 tools/usage_log.py --task weekly-review >> ~/weekly.log 2>&1"),
           Spacer(1, 6),
           callout("Nas rotinas automáticas os agentes ficam no nível N3 só para o que já é permitido (ajuste de verba de até ±20% ao dia "
                   "dentro do teto, pausar no limite de 100%). Todo o resto vira pedido de aprovação no WhatsApp ou no portal. "
@@ -311,6 +311,7 @@ story += [Paragraph("Teste de recuperação: uma vez por trimestre, restaure o b
 story += [Paragraph("Monitoramento", H2)]
 story += bullets(["<b>Uptime Kuma:</b> n8n, wa, /health do concierge e portal, a cada minuto, com aviso por e-mail.",
                   "<b>Workflow 11:</b> confere a conexão do WhatsApp a cada 5 minutos e manda e-mail se cair (não depende do próprio WhatsApp).",
+                  "<b>Workflow 14 (vigia):</b> a cada hora confere gasto de hoje, teto do mês (pausa tudo em 100%), status da conta, pagamento, anúncios reprovados, entrega e rastreamento de cada cliente, sem IA.",
                   "<b>Execuções com erro no n8n:</b> o ramo de erro de cada workflow avisa o gestor por e-mail.",
                   "<b>Gasto de API:</b> alerta de uso no Anthropic Console e no Google Cloud."])
 story.append(PageBreak())
@@ -355,7 +356,7 @@ story += [table([
     ["Semana", "Entrega", "Pronto quando"],
     ["1", "Servidor, DNS, Supabase com os dois SQLs, n8n no ar com 2FA", "https://n8n.astoundz.com abre com cadeado e backup diário rodando"],
     ["2", "WhatsApp de alertas + workflows 11, 9 e 10", "Alerta de teste chega ao gestor e OK pelo WhatsApp fecha o alerta"],
-    ["3", "Sincronização diária (workflow 5) do Google, Meta, TikTok e GA4", "Métricas de ontem no Supabase às 03:30 para todos os clientes"],
+    ["3", "Sincronização diária (workflow 5) e vigia de hora em hora (workflow 14)", "Métricas de ontem no Supabase às 03:30; teto, gasto e status das contas conferidos a cada hora"],
     ["4", "Rotinas no servidor (/daily-check 07:00) + workflow 2", "Log diário com client_summary para todos os clientes"],
     ["5", "A20 em modo sombra para 2 clientes piloto (workflows 12 e 13)", "Gestor recebe os rascunhos e aprova sem precisar editar"],
     ["6 – 7", "Portal (cliente + gestor) a partir do protótipo v2", "Clientes piloto entram com login e veem os próprios dados"],

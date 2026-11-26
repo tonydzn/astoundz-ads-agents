@@ -8,6 +8,11 @@
 import re
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional, Tuple
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import snapshot as _snapshot  # noqa: E402  shared metric math (tools/snapshot.py, stdlib only)
 
 PLATFORM_NAMES = {"google": "Google Ads", "meta": "Meta Ads (Facebook & Instagram)", "tiktok": "TikTok Ads"}
 
@@ -110,17 +115,17 @@ def _sum(rows: List[Dict], key: str) -> float:
 
 
 def _kpis(rows: List[Dict]) -> Dict:
-    spend, impr, clicks = _sum(rows, "spend_usd"), _sum(rows, "impressions"), _sum(rows, "clicks")
-    conv, value = _sum(rows, "conversions"), _sum(rows, "conv_value_usd")
+    """Same math as the daily snapshot and the reports (tools/snapshot.py), so WhatsApp, portal and reports match."""
+    k = _snapshot.kpis(rows)
     return {
-        "spend": round(spend, 2),
-        "impressions": int(impr),
-        "clicks": int(clicks),
-        "ctr_pct": round(clicks / impr * 100, 2) if impr else None,
-        "conversions": round(conv, 1),
-        "cost_per_conversion": round(spend / conv, 2) if conv else None,
-        "conversion_value": round(value, 2) if value else None,
-        "roas": round(value / spend, 2) if spend and value else None,
+        "spend": k["spend"],
+        "impressions": int(k["impressions"]),
+        "clicks": int(k["clicks"]),
+        "ctr_pct": k["ctr_pct"],
+        "conversions": k["conversions"],
+        "cost_per_conversion": k["cpa"],
+        "conversion_value": k["value"] or None,
+        "roas": k["roas"],
     }
 
 
@@ -152,12 +157,8 @@ def build_daily_facts(client: Dict, report_date: date, rows: List[Dict], plan_us
             platforms[name] = _kpis(prow)
 
     mtd_k = _kpis(mtd)
-    days_in_month = (date(report_date.year + report_date.month // 12, report_date.month % 12 + 1, 1) - timedelta(days=1)).day
-    pace = None
-    if plan_usd:
-        expected = plan_usd * report_date.day / days_in_month
-        pace = {"plan": round(plan_usd, 2), "expected_by_now": round(expected, 2),
-                "pace_pct": round(mtd_k["spend"] / expected * 100, 1) if expected else None}
+    p = _snapshot.pacing(plan_usd, mtd_k["spend"], report_date)
+    pace = {k: p[k] for k in ("plan", "expected_by_now", "pace_pct")} if p else None
 
     team = [a["action"] for a in actions if a.get("action")]
     return {

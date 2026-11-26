@@ -50,3 +50,19 @@ staff roles · full audit log with export.
 
 ## Run order
 1. `supabase/schema.sql` → 2. `supabase/portal_auth.sql` → 3. create the first super admin in `agency_staff` (SQL, once).
+
+## Data access rules (enforced in the database)
+- The portal reads metrics **only through the views** `portal_daily_metrics` and `portal_ad_daily_metrics`. The raw tables
+  (`daily_metrics`, `ad_daily_metrics`) are not readable by signed-in users.
+- Members without money access (`portal_users.can_see_money = false`) get `spend_usd` and `conv_value_usd` as null, and
+  don't see forecasts or approvals. Members limited to some locations see only metric rows of those locations.
+- Free text written by the team (activity log summaries, ad notes, WhatsApp messages) is not filtered: keep money amounts
+  out of client-facing summaries when a client has members without money access.
+- `tests/db/run.sh` checks these rules on a real Postgres in CI (18 checks).
+
+## Ads page
+`select * from portal_ad_summary(:client_id, :from, :to, :limit, :offset, :search)` returns every ad of the client
+(active, paused, scheduled, in review) with its results for any period, 25 per page by default (max 100), and
+`total_count` for the "Load more" button. It reads `portal_ad_daily_metrics`, so money and location rules still apply.
+Reach, frequency and impression share come from `ad_period_stats` for the standard periods only (they can't be summed
+over a custom range).

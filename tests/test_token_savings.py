@@ -167,3 +167,124 @@ def test_period_summary_vs_previous():
 def test_period_markdown_table():
     md = snapshot.period_markdown(snapshot.period_summary(rows(days=14), DAY - timedelta(days=6), DAY))
     assert "| Total | $3,080.00 |" in md and "| Google Ads |" in md and "Source:" in md
+
+
+# ---------------------------------------------------------------- review fixes (2026-11-26)
+
+def test_cache_allows_ids_and_micros(tmp_path, monkeypatch):
+    monkeypatch.setattr(query_cache, "CACHE_DIR", str(tmp_path))
+    query_cache.put("acme", "google", "q", "customer 482-119-3307 | campaign 21456789012 | cost_micros 120000000")
+    for bad in ("call +1 713 555 0142", "(713) 555-0142", "mark@acme.com"):
+        with pytest.raises(ValueError):
+            query_cache.put("acme", "google", "q2", bad)
+
+
+def test_new_client_has_no_false_swings():
+    r = [{"date": (DAY - timedelta(days=i)).isoformat(), "platform": "google", "spend_usd": 100, "impressions": 1000,
+          "clicks": 50, "conversions": 5} for i in range(4)]
+    s = snapshot.build_snapshot({"slug": "new", "name": "New"}, DAY, r)
+    assert s["platforms"]["google"]["avg_7d"]["spend"] == 100
+    assert codes(s) == set()
+
+
+def test_missing_sync_flags_data_gap_not_swings():
+    r = [x for x in rows() if not (x["platform"] == "meta" and x["date"] == DAY.isoformat())]
+    s = snapshot.build_snapshot(CLIENT, DAY, r)
+    assert ("data_missing", "meta") in codes(s)
+    assert not any(c[1] == "meta" and c[0] != "data_missing" for c in codes(s))
+
+
+def test_assistant_and_snapshot_use_the_same_numbers():
+    from concierge import core
+    r = rows()
+    facts = core.build_daily_facts({"name": "ACME"}, DAY, r, 15000, [], {})
+    snap = snapshot.build_snapshot(CLIENT, DAY, r)
+    assert facts["yesterday_total"]["spend"] == snap["yesterday"]["spend"]
+    assert facts["yesterday_total"]["cost_per_conversion"] == snap["yesterday"]["cpa"]
+    assert facts["month_to_date"]["spend"] == snap["mtd"]["spend"]
+    assert facts["month_to_date"]["pacing"]["expected_by_now"] == snap["pace"]["expected_by_now"]
+
+
+# ---------------------------------------------------------------- ad notes and usage log (review items 6 and 8)
+import ad_notes  # noqa: E402
+import usage_log  # noqa: E402
+
+
+def test_ad_note_rules():
+    assert ad_notes.problems("Getting more budget: it is the cheapest source of leads.") == []
+    assert ad_notes.problems("We guarantee 50 leads") != []
+    assert ad_notes.problems("Call Mark at +1 713 555 0142") != []
+    assert ad_notes.problems("x" * 300) != []
+
+
+def test_usage_record_from_claude_json():
+    rec = usage_log.record_from({"total_cost_usd": 0.4123, "usage": {"input_tokens": 12000, "output_tokens": 900,
+                                 "cache_read_input_tokens": 8000}, "result": "secret text"}, "daily-check")
+    assert rec["input_tokens"] == 12000 and rec["cost_usd"] == 0.4123 and rec["cache_creation_input_tokens"] is None
+    assert "result" not in rec
+
+
+# ---------------------------------------------------------------- intraday guard + status in the snapshot
+from datetime import datetime, timezone  # noqa: E402
+import intraday_guard  # noqa: E402
+
+NOW = datetime(2026, 11, 26, 20, 0, tzinfo=timezone.utc)
+
+
+def st(platform="google", **kw):
+    base = {"platform": platform, "checked_at": NOW.isoformat(), "spend_today": 100, "daily_budget": 300,
+            "account_status": "active", "billing_ok": True, "disapproved_ads": 0, "active_ads": 5,
+            "campaigns_no_delivery_6h": 0, "tracking_ok": True}
+    base.update(kw)
+    return base
+
+
+def gcodes(res):
+    return [(a["code"], a["platform"]) for a in res["alerts"]]
+
+
+def test_guard_quiet_account():
+    res = intraday_guard.evaluate({"slug": "acme", "monthly_cap_usd": 15000}, [st()], 9000, {"google": 280}, NOW, 0.5)
+    assert res == {"alerts": [], "actions": []}
+
+
+def test_guard_pauses_at_cap():
+    res = intraday_guard.evaluate({"slug": "acme", "monthly_cap_usd": 15000}, [st(spend_today=200), st("meta", spend_today=50)],
+                                  14800, {}, NOW, 0.5)
+    assert ("AL-02", "multi") in gcodes(res)
+    assert {a["platform"] for a in res["actions"]} == {"google", "meta"}
+    assert all(a["action"] == "pause_all" for a in res["actions"])
+
+
+def test_guard_forecast_warns_without_pausing():
+    res = intraday_guard.evaluate({"slug": "acme", "monthly_cap_usd": 15000}, [st(spend_today=400)], 14400, {}, NOW, 0.5)
+    al02 = [a for a in res["alerts"] if a["code"] == "AL-02"]
+    assert al02 and al02[0]["campaign"] == "pace-forecast" and res["actions"] == []
+
+
+def test_guard_status_spend_and_stale():
+    old = NOW.replace(hour=15).isoformat()
+    res = intraday_guard.evaluate({"slug": "acme", "monthly_cap_usd": 0}, [
+        st(spend_today=700),                                               # 233% of the daily budget
+        st("meta", billing_ok=False, billing_note="card declined", disapproved_ads=2, active_ads=0, tracking_ok=False,
+           account_status="under_review", campaigns_no_delivery_6h=1),
+        st("tiktok", checked_at=old)], 0, {"google": 280}, NOW, 0.5)
+    c = gcodes(res)
+    for code in [("AL-03", "google"), ("AL-10", "meta"), ("AL-11", "meta"), ("AL-07", "meta"), ("AL-09", "meta"),
+                 ("AL-12", "meta"), ("AL-23", "tiktok")]:
+        assert code in c, code
+    assert [a for a in res["alerts"] if a["code"] == "AL-11"][0]["severity"] == "P1"  # no active ad left
+
+
+def test_guard_alerts_are_valid_for_the_router():
+    import send_alert
+    cat = send_alert.load_catalog()
+    res = intraday_guard.demo()
+    for a in res["alerts"]:
+        send_alert.build_alert(cat, a["code"], a["client"], **{k: v for k, v in a.items() if k not in ("code", "client")})
+
+
+def test_snapshot_shows_account_problems():
+    s = snapshot.build_snapshot(CLIENT, DAY, rows(), status=[{"platform": "meta", "account_status": "suspended",
+                                                               "billing_ok": False, "disapproved_ads": 3, "tracking_ok": True}])
+    assert {("account_status", "meta"), ("billing", "meta"), ("disapproved_ads", "meta")} <= codes(s)

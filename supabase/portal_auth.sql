@@ -144,9 +144,42 @@ returns text language sql stable security definer set search_path = public as $$
      and c.portal_status = 'active';
 $$;
 
+-- Money and location limits are enforced here, in the database, not only on screen.
+create or replace function public.is_staff_for(cid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_staff('{super_admin}')
+    or exists (select 1 from staff_assignments a join agency_staff s on s.user_id = a.user_id
+               where a.user_id = auth.uid() and a.client_id = cid and s.active);
+$$;
+
+-- False for portal members whose access hides money (spend, revenue, budgets, forecasts).
+create or replace function public.can_see_money(cid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_staff_for(cid)
+    or exists (select 1 from portal_users pu join clients c on c.id = pu.client_id
+               where pu.user_id = auth.uid() and pu.client_id = cid and pu.can_see_money
+                 and (pu.expires_at is null or pu.expires_at > now()) and c.portal_status = 'active');
+$$;
+
+-- True if the row's location is visible to the user (members limited to some locations see only those).
+create or replace function public.location_ok(cid uuid, loc bigint)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_staff_for(cid)
+    or exists (select 1 from portal_users pu
+               where pu.user_id = auth.uid() and pu.client_id = cid
+                 and (pu.location_ids is null or (loc is not null and loc = any(pu.location_ids))));
+$$;
+
+-- Metrics carry the location of their campaign (null = not tied to one location; hidden from location-limited members).
+alter table daily_metrics    add column if not exists location_id bigint references client_locations(id);
+alter table ad_daily_metrics add column if not exists location_id bigint references client_locations(id);
+
 -- ---------------------------------------------------------------- RLS: replace schema.sql portal policies
 drop policy if exists portal_read_client     on clients;
 drop policy if exists portal_read_metrics    on daily_metrics;
+drop policy if exists portal_read_ad_metrics on ad_daily_metrics;
+drop policy if exists portal_read_ads        on ads;
+drop policy if exists portal_read_ad_stats   on ad_period_stats;
 drop policy if exists portal_read_forecasts  on forecasts;
 drop policy if exists portal_read_actions    on action_log;
 drop policy if exists portal_read_approvals  on approvals;
@@ -155,10 +188,14 @@ drop policy if exists portal_read_alerts     on alerts;
 drop policy if exists portal_read_concierge  on concierge_messages;
 
 create policy portal_read_client    on clients            for select using (public.has_client_access(id));
-create policy portal_read_metrics   on daily_metrics      for select using (public.has_client_access(client_id));
-create policy portal_read_forecasts on forecasts          for select using (public.has_client_access(client_id));
+-- Raw metric tables have NO portal policy: the portal reads them only through the views below, which hide money
+-- columns for members without money access and filter by location.
+revoke select on daily_metrics, ad_daily_metrics from anon, authenticated;
+create policy portal_read_ads       on ads                for select using (public.has_client_access(client_id));
+create policy portal_read_ad_stats  on ad_period_stats    for select using (public.has_client_access(client_id));
+create policy portal_read_forecasts on forecasts          for select using (public.has_client_access(client_id) and public.can_see_money(client_id));
 create policy portal_read_actions   on action_log         for select using (public.has_client_access(client_id) and client_summary is not null);
-create policy portal_read_approvals on approvals          for select using (public.has_client_access(client_id));
+create policy portal_read_approvals on approvals          for select using (public.has_client_access(client_id) and public.can_see_money(client_id));
 create policy portal_read_alerts    on alerts             for select using (client_visible and public.has_client_access(client_id));
 create policy portal_read_concierge on concierge_messages for select using (kind <> 'draft' and public.has_client_access(client_id));
 
@@ -189,3 +226,67 @@ create policy csat_own on satisfaction_scores for all using (user_id = auth.uid(
 create policy audit_read on access_audit for select
   using (public.is_staff() or public.client_role(client_id) = 'owner');
 -- No insert/update/delete policies on staff, invites, policies or audit: only the server (service role) writes them.
+
+-- ---------------------------------------------------------------- portal views (money + location enforced)
+-- These views run with the owner's rights (they read the raw tables) and apply the access rules themselves.
+create or replace view public.portal_daily_metrics with (security_barrier = true) as
+  select m.client_id, m.date, m.platform, m.campaign_id, m.campaign_name, m.location_id,
+         case when public.can_see_money(m.client_id) then m.spend_usd end      as spend_usd,
+         m.impressions, m.clicks, m.conversions,
+         case when public.can_see_money(m.client_id) then m.conv_value_usd end as conv_value_usd
+    from daily_metrics m
+   where public.has_client_access(m.client_id) and public.location_ok(m.client_id, m.location_id);
+
+create or replace view public.portal_ad_daily_metrics with (security_barrier = true) as
+  select m.client_id, m.date, m.platform, m.campaign_id, m.ad_id, m.location_id,
+         case when public.can_see_money(m.client_id) then m.spend_usd end      as spend_usd,
+         m.impressions, m.clicks, m.conversions,
+         case when public.can_see_money(m.client_id) then m.conv_value_usd end as conv_value_usd,
+         m.video_views
+    from ad_daily_metrics m
+   where public.has_client_access(m.client_id) and public.location_ok(m.client_id, m.location_id);
+
+revoke all on public.portal_daily_metrics, public.portal_ad_daily_metrics from anon;
+grant select on public.portal_daily_metrics, public.portal_ad_daily_metrics to authenticated;
+
+-- AI token use: staff only.
+drop policy if exists usage_staff_read on llm_usage;
+create policy usage_staff_read on llm_usage for select using (public.is_staff('{super_admin,account_manager}'));
+create or replace view public.llm_usage_monthly with (security_barrier = true) as
+  select date_trunc('month', at)::date as month, component, task, model,
+         count(*) as calls, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens,
+         sum(cache_read_input_tokens) as cache_read_tokens, sum(cost_usd) as cost_usd
+    from llm_usage
+   where public.is_staff('{super_admin,account_manager}')
+   group by 1, 2, 3, 4;
+revoke all on public.llm_usage_monthly from anon;
+grant select on public.llm_usage_monthly to authenticated;
+
+-- ---------------------------------------------------------------- Ads page: every ad + totals for any period
+-- All of the client's ads (active, paused, scheduled, in review), each with its results for [d_from, d_to],
+-- read through portal_ad_daily_metrics so money and location rules still apply. Paged with lim/off;
+-- total_count = number of ads for the "Load more" button. Members limited to some locations see only ads
+-- that have results in their locations.
+create or replace function public.portal_ad_summary(cid uuid, d_from date, d_to date,
+                                                    lim int default 25, off int default 0, q text default null)
+returns table (platform text, ad_id text, name text, ad_type text, status text, thumbnail_url text, team_note text,
+               spend_usd numeric, impressions bigint, clicks bigint, conversions numeric, conv_value_usd numeric,
+               video_views bigint, total_count bigint)
+language sql stable security invoker set search_path = public as $$
+  select a.platform, a.ad_id, a.name, a.ad_type, a.status, a.thumbnail_url, a.team_note,
+         sum(m.spend_usd), coalesce(sum(m.impressions), 0)::bigint, coalesce(sum(m.clicks), 0)::bigint,
+         coalesce(sum(m.conversions), 0), sum(m.conv_value_usd), sum(m.video_views)::bigint,
+         count(*) over ()
+    from ads a
+    left join portal_ad_daily_metrics m
+      on m.client_id = a.client_id and m.platform = a.platform and m.ad_id = a.ad_id
+     and m.date between d_from and d_to
+   where a.client_id = cid and public.has_client_access(cid)
+     and (q is null or a.name ilike '%' || q || '%')
+   group by a.platform, a.ad_id, a.name, a.ad_type, a.status, a.thumbnail_url, a.team_note
+  having public.location_ok(cid, null) or count(m.ad_id) > 0
+   order by coalesce(sum(m.conversions), 0) desc, coalesce(sum(m.impressions), 0) desc, a.name
+   limit greatest(least(lim, 100), 1) offset greatest(off, 0);
+$$;
+revoke all on function public.portal_ad_summary(uuid, date, date, int, int, text) from anon;
+grant execute on function public.portal_ad_summary(uuid, date, date, int, int, text) to authenticated;

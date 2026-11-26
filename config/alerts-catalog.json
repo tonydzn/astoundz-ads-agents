@@ -1,6 +1,6 @@
 {
   "_doc": "Single source of truth for alert codes. Read by tools/send_alert.py and by n8n workflow 9. Human-readable version: playbooks/alerts.md. client_visible=false keeps an alert out of the client portal.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "recipients": "Only the client's account manager (WhatsApp DM). No team group, no escalation contact, no quiet hours.",
   "severities": {
     "P1": {
@@ -259,6 +259,14 @@
       "client_visible": false,
       "source": "client-concierge",
       "rule": "A number not registered in client_contacts messaged the client WhatsApp number"
+    },
+    "AL-28": {
+      "title": "Daily data not ready",
+      "category": "operations",
+      "severity": "P2",
+      "client_visible": false,
+      "source": "snapshot-check",
+      "rule": "By 04:30 CT the daily snapshot is missing for one or more active clients (sync or snapshot build failed)"
     }
   }
 }

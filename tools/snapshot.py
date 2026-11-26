@@ -10,6 +10,7 @@ Usage:
   python3 tools/snapshot.py build [--date YYYY-MM-DD] [--client SLUG]   # compute and store (needs SUPABASE_*)
   python3 tools/snapshot.py show  [--date YYYY-MM-DD] [--client SLUG | --all] [--json]
   python3 tools/snapshot.py period --client SLUG --from YYYY-MM-DD --to YYYY-MM-DD   # report numbers (vs previous period)
+  python3 tools/snapshot.py check [--date YYYY-MM-DD]                    # exit 1 if any client has no snapshot
   python3 tools/snapshot.py demo                                          # example output, no network
 
 `--date` is the data day (default: yesterday in America/Chicago). Stdlib only.
@@ -49,7 +50,10 @@ def _num(v) -> float:
 
 
 def kpis(rows: List[Dict], days: int = 1) -> Dict:
-    """Totals for rows; with days > 1 the volume fields are daily averages. Ratios are computed from totals."""
+    """Totals for rows; with days > 1 the volume fields are daily averages. Ratios are computed from totals.
+    Pass days=0 to average over the number of distinct dates that have data (new clients, paused days)."""
+    if days == 0:
+        days = len({str(r["date"]) for r in rows}) or 1
     spend = sum(_num(r.get("spend_usd")) for r in rows)
     clicks = sum(_num(r.get("clicks")) for r in rows)
     impr = sum(_num(r.get("impressions")) for r in rows)
@@ -70,8 +74,22 @@ def _days_in_month(d: date) -> int:
     return (nxt - timedelta(days=1)).day
 
 
-def build_snapshot(client: Dict, day: date, rows: List[Dict], open_alerts: int = 0) -> Dict:
-    """`rows` = daily_metrics for at least the month of `day` and the 7 days before it (any extra is ignored)."""
+def pacing(plan: Optional[float], mtd_spend: float, day: date) -> Optional[Dict]:
+    """Month pacing used by the snapshot, the reports and the client assistant (one formula everywhere)."""
+    if not plan:
+        return None
+    dim = _days_in_month(day)
+    expected = plan * day.day / dim
+    projected = mtd_spend / day.day * dim
+    return {"plan": round(plan, 2), "expected_by_now": round(expected, 2), "projected_month": round(projected, 2),
+            "projected_vs_plan_pct": round((projected / plan - 1) * 100, 1),
+            "pace_pct": round(mtd_spend / expected * 100, 1) if expected else None}
+
+
+def build_snapshot(client: Dict, day: date, rows: List[Dict], open_alerts: int = 0,
+                   status: Optional[List[Dict]] = None) -> Dict:
+    """`rows` = daily_metrics for at least the month of `day` and the 7 days before it (any extra is ignored).
+    `status` = intraday_status rows (account status, billing, disapprovals, tracking) from the hourly guard."""
     rows = [r for r in rows if r.get("platform") in PLATFORMS]
     iso = day.isoformat()
     by_date = lambda d0, d1: [r for r in rows if d0 <= str(r["date"]) <= d1]  # noqa: E731
@@ -87,18 +105,13 @@ def build_snapshot(client: Dict, day: date, rows: List[Dict], open_alerts: int =
         pw = [r for r in w_rows if r["platform"] == p]
         pm = [r for r in m_rows if r["platform"] == p]
         if py or pw or pm:
-            platforms[p] = {"yesterday": kpis(py), "avg_7d": kpis(pw, 7), "mtd": kpis(pm)}
+            platforms[p] = {"yesterday": kpis(py), "avg_7d": kpis(pw, 0), "mtd": kpis(pm),
+                            "days_with_data_7d": len({str(r["date"]) for r in pw}), "has_yesterday": bool(py)}
 
     plan = _num(client.get("monthly_plan_usd")) or None
     cap = _num(client.get("monthly_cap_usd")) or None
     mtd = kpis(m_rows)
-    dim = _days_in_month(day)
-    pace = None
-    if plan:
-        expected = plan * day.day / dim
-        projected = mtd["spend"] / day.day * dim
-        pace = {"plan": plan, "expected_by_now": round(expected, 2), "projected_month": round(projected, 2),
-                "projected_vs_plan_pct": round((projected / plan - 1) * 100, 1)}
+    pace = pacing(plan, mtd["spend"], day)
     snap = {
         "client": client.get("slug") or client.get("name"),
         "name": client.get("name"),
@@ -106,9 +119,12 @@ def build_snapshot(client: Dict, day: date, rows: List[Dict], open_alerts: int =
         "targets": {"monthly_plan_usd": plan, "monthly_cap_usd": cap,
                     "target_cpa_usd": _num(client.get("target_cpa_usd")) or None,
                     "target_roas": _num(client.get("target_roas")) or None},
-        "yesterday": kpis(y_rows), "previous_day": kpis(prev_rows), "avg_7d": kpis(w_rows, 7), "mtd": mtd,
+        "yesterday": kpis(y_rows), "previous_day": kpis(prev_rows), "avg_7d": kpis(w_rows, 0), "mtd": mtd,
         "pace": pace, "cap_used_pct": round(mtd["spend"] / cap * 100, 1) if cap else None,
         "platforms": platforms, "open_alerts": open_alerts,
+        "account_status": {s["platform"]: {k: s.get(k) for k in ("account_status", "billing_ok", "billing_note", "disapproved_ads",
+                                                                  "active_ads", "tracking_ok", "tracking_note", "checked_at")}
+                           for s in (status or []) if s.get("platform") in PLATFORMS},
     }
     snap["signals"] = signals(snap)
     return snap
@@ -137,6 +153,13 @@ def signals(s: Dict) -> List[Dict]:
 
     for p, d in s["platforms"].items():
         y, w = d["yesterday"], d["avg_7d"]
+        if not d.get("has_yesterday", True) and d.get("days_with_data_7d", 0) >= 3:
+            # No rows for yesterday after an active week: the sync failed or the account was disconnected/paused.
+            # Comparing zeros would raise false swings, so flag the data gap and skip the rest for this platform.
+            add("urgent", "data_missing", p, "No data synced for yesterday (sync failed, account disconnected or all campaigns paused)")
+            continue
+        if d.get("days_with_data_7d", 7) < 3:
+            continue  # too little history to judge swings (new account or campaign)
         if y["spend"] >= NO_CONV_MIN_SPEND and y["conversions"] == 0:
             if w["conversions"] >= 1:
                 add("urgent", "spend_no_conversions", p,
@@ -160,6 +183,17 @@ def signals(s: Dict) -> List[Dict]:
                 add("watch", "ctr_drop", p, f"Click rate {sw:+.0%} vs 7-day average")
         if t.get("target_cpa_usd") and w["cpa"] and w["conversions"] >= 1 and w["cpa"] >= t["target_cpa_usd"] * CPA_OVER_TARGET:
             add("watch", "cpa_over_target", p, f"7-day cost per conversion ${w['cpa']} vs target ${t['target_cpa_usd']}")
+
+    for p, st in (s.get("account_status") or {}).items():
+        acc = (st.get("account_status") or "active").lower()
+        if acc not in ("active", "enabled", "ok"):
+            add("urgent", "account_status", p, f"Account status: {acc}")
+        if st.get("billing_ok") is False:
+            add("urgent", "billing", p, f"Billing problem: {st.get('billing_note') or 'payment issue'}")
+        if st.get("tracking_ok") is False:
+            add("urgent", "tracking_down", p, f"Tracking check failed: {st.get('tracking_note') or 'events not received'}")
+        if st.get("disapproved_ads"):
+            add("watch", "disapproved_ads", p, f"{st['disapproved_ads']} disapproved ad(s)")
 
     if s.get("open_alerts"):
         add("watch", "open_alerts", "all", f"{s['open_alerts']} alert(s) still open")
@@ -300,11 +334,19 @@ def build_all(day: date, slug: Optional[str] = None, db: Optional[_DB] = None) -
             "select": "date,platform,spend_usd,impressions,clicks,conversions,conv_value_usd",
             "client_id": f"eq.{c['id']}", "and": f"(date.gte.{first.isoformat()},date.lte.{day.isoformat()})"})
         open_alerts = len(db.select("alerts", {"select": "id", "client_id": f"eq.{c['id']}", "status": "in.(open,acknowledged)"}))
-        s = build_snapshot(c, day, rows, open_alerts)
+        status = db.select("intraday_status", {"select": "*", "client_id": f"eq.{c['id']}"})
+        s = build_snapshot(c, day, rows, open_alerts, status)
         db.upsert("client_snapshots", [{"client_id": c["id"], "date": day.isoformat(), "payload": s,
                                         "signals_count": len(s["signals"])}])
         snaps.append(s)
     return snaps
+
+
+def missing(day: date, db: Optional[_DB] = None) -> List[str]:
+    """Slugs of active clients without a stored snapshot for `day` (checked at 04:30 by workflow 11)."""
+    db = db or _DB()
+    have = {r["client_id"] for r in db.select("client_snapshots", {"select": "client_id", "date": f"eq.{day.isoformat()}"})}
+    return [c["slug"] for c in _clients(db, None) if c["id"] not in have]
 
 
 def load(day: date, slug: Optional[str] = None, db: Optional[_DB] = None) -> List[Dict]:
@@ -344,8 +386,15 @@ def main(argv=None) -> int:
     pp.add_argument("--from", dest="start", required=True)
     pp.add_argument("--to", dest="end", required=True)
     pp.add_argument("--json", action="store_true")
+    ck = sub.add_parser("check")
+    ck.add_argument("--date")
     sub.add_parser("demo")
     a = ap.parse_args(argv)
+    if a.cmd == "check":
+        day = date.fromisoformat(a.date) if a.date else default_day()
+        miss = missing(day)
+        print(json.dumps({"date": day.isoformat(), "missing": miss}))
+        return 1 if miss else 0
     if a.cmd == "period":
         start, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
         db = _DB()

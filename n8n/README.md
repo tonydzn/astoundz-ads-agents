@@ -24,13 +24,14 @@ n8n can also expose workflows as MCP tools (MCP Server Trigger node), so the age
 | 2 | Scheduled routines | Cron (07:00 daily, Mon weekly, 1st monthly) | Trigger the `/daily-check`, `/weekly-review` and `/monthly-review` runs | A0 | 3 |
 | 3 | Alerts | *(replaced by workflow 9)* | Agents and checks send alerts to workflow 9 | A7, A10 | — |
 | 4 | Approvals | Agent posts an approval request | Message with Approve/Reject buttons → callback → executes or cancels, and logs the decision | A0, A12 | 3 |
-| 5 | Data sync | Daily 03:00 | Pull Google/Meta/TikTok/GA4 metrics → Supabase `daily_metrics` → then `POST http://concierge:8090/snapshots` (header `X-Concierge-Secret`) to build the daily client snapshots every agent reads | A10, A16 | 2 |
+| 5 | Data sync | Daily 03:00 | Pull Google/Meta/TikTok/GA4 metrics → Supabase `daily_metrics` (campaign level) + `ad_daily_metrics`, `ads` (name, type, thumbnail copied to Supabase Storage) and `ad_period_stats` (reach, frequency, impression share per standard period) → then `POST http://concierge:8090/snapshots` (header `X-Concierge-Secret`) to build the daily client snapshots every agent reads | A10, A16 | 2 |
 | 6 | Offline conversions | CRM stage change (qualified/won) | Send the conversion (with value and click ID) back to Google, Meta and TikTok | A7, A11 | 3 |
 | 7 | Onboarding | Briefing form submitted | Create the client folder/tasks, request accounts access, notify A1 | A1 | 4 |
 | 8 | Portal refresh | After workflow 5 | Refresh the portal views and attach the weekly report data | A10 | 4 |
 | 9 | **Alert router** | Webhook `POST /webhook/alerts` + crons | Validate → dedupe → route to the client's account manager → format → send through Evolution API → log in Supabase (portal) → reminders; daily/weekly digests | All | 2 |
 | 10 | **WhatsApp commands** | Evolution webhook `POST /webhook/wa-commands` | OK / RESOLVED / APPROVE / REJECT / STATUS / MUTE / HELP from allow-listed numbers | A0, A12 | 3 |
-| 11 | **Channel health** | Cron every 5 min | Evolution `connectionState` + daily self-test; email the manager if WhatsApp is down | — | 2 |
+| 11 | **Channel health** | Cron every 5 min + daily 04:30 | Evolution `connectionState` + daily self-test; email the manager if WhatsApp is down. At 04:30 CT: `POST http://concierge:8090/snapshots/check` (raises AL-28 if any client's daily data is missing) | — | 2 |
+| 14 | **Intraday guard** | Cron every 60 min (30 for clients over $20k/month) | Per client and platform: today's spend, daily budget, impressions in the last 6h per campaign, account status, billing, disapproved/active ads, tracking check → upsert Supabase `intraday_status` → `POST http://concierge:8090/guard` → execute each returned `pause_all` (pause every campaign of that platform account) and log it in `action_log`. No AI | A0 | 2 |
 | 12 | **Client assistant (inbound)** | Evolution webhook of instance `astoundz-clients` | Relay client messages to the concierge service and send its replies | A20 | 4 |
 | 13 | **Client daily recap** | Cron 08:00 America/Chicago | Ask the concierge service for each client's recap and send it | A20 | 4 |
 

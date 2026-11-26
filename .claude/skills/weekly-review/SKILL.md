@@ -16,7 +16,10 @@ Scope: all active clients, or the one named in the arguments: $ARGUMENTS
    **Numbers come from code:** run `python3 tools/snapshot.py period --client <slug> --from <Mon> --to <Sun>` and paste its table
    as is. Write only the commentary around it (what happened, why, what we did, what's next). Never retype or recompute numbers.
 7. **New business (A18):** update the proposal pipeline status if there are active prospects.
-8. **Client card:** refresh `clients/<slug>/card.md` (goals, limits, what works, what doesn't, open decisions, last 7 days in one line).
+8. **Ad notes (portal):** for each client's main ads (top 8 by spend), write or refresh the client-facing note
+   "What we are doing with it" with `python3 tools/ad_notes.py set --client <slug> --platform <p> --ad-id <id> --note "..."`
+   (one or two plain sentences, factual, positive, no promises; the tool rejects PII and guarantees).
+9. **Client card:** refresh `clients/<slug>/card.md` (goals, limits, what works, what doesn't, open decisions, last 7 days in one line).
    The daily check reads only the card and the snapshot, so it must be current. Create it from `clients/_template/card.md` if missing.
 
 Data: use `python3 tools/snapshot.py show --client <slug>` for the numbers it covers; query the platforms only for what it

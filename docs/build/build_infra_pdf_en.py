@@ -237,7 +237,7 @@ steps = [
      "# scan the QR code with the alerts phone"),
     ("Step 7 · n8n",
      "Open https://n8n.astoundz.com, create the owner user and turn on 2FA. Add the credentials (Evolution, Supabase, SMTP, secrets) "
-     "and build the workflows in this order: 11 (channel health) → 9 (alerts) → 10 (commands) → 5 (sync) → 2 (routines) → 12 and 13 (A20). "
+     "and build the workflows in this order: 11 (channel health) → 9 (alerts) → 10 (commands) → 5 (sync) → 14 (hourly guard) → 2 (routines) → 12 and 13 (A20). "
      "Use the internal addresses: http://evolution-api:8080 and http://concierge:8090.", None),
     ("Step 8 · Test end to end",
      "Send a test alert with the /test-alert skill and check: it reached the manager's WhatsApp, it shows in the portal, and replying OK closes it.",
@@ -270,8 +270,8 @@ story += [Paragraph("Automatic routines on the server", H2),
                "git clone https://github.com/tonydzn/astoundz-ads-agents.git ~/astoundz-ads-agents\n"
                "# install Claude Code and the Google Ads MCP (pipx); credentials in ~/astoundz-ads-agents/.env\n"
                "crontab -e\n"
-               "0 7 * * *   cd ~/astoundz-ads-agents && claude -p \"/daily-check\" >> ~/daily-check.log 2>&1\n"
-               "0 8 * * 1   cd ~/astoundz-ads-agents && claude -p \"/weekly-review\" >> ~/weekly.log 2>&1"),
+               "0 7 * * *   cd ~/astoundz-ads-agents && claude -p \"/daily-check\" --output-format json | python3 tools/usage_log.py --task daily-check >> ~/daily-check.log 2>&1\n"
+               "0 8 * * 1   cd ~/astoundz-ads-agents && claude -p \"/weekly-review\" --output-format json | python3 tools/usage_log.py --task weekly-review >> ~/weekly.log 2>&1"),
           Spacer(1, 6),
           callout("In the automatic routines, agents act at level N3 only for what is already allowed (budget changes up to ±20% per day "
                   "within the cap, pausing at 100%). Everything else becomes an approval request on WhatsApp or in the portal. "
@@ -311,6 +311,7 @@ story += [Paragraph("Recovery test: once a quarter, restore the backup on a temp
 story += [Paragraph("Monitoring", H2)]
 story += bullets(["<b>Uptime Kuma:</b> n8n, wa, the concierge /health and the portal, every minute, with email alerts.",
                   "<b>Workflow 11:</b> checks the WhatsApp connection every 5 minutes and emails if it drops (it doesn't rely on WhatsApp itself).",
+                  "<b>Workflow 14 (guard):</b> every hour checks each client's spend today, monthly cap (pauses everything at 100%), account status, billing, disapproved ads, delivery and tracking, with no AI.",
                   "<b>Failed executions in n8n:</b> each workflow's error branch emails the manager.",
                   "<b>API spend:</b> usage alerts in the Anthropic Console and Google Cloud."])
 story.append(PageBreak())
@@ -355,7 +356,7 @@ story += [table([
     ["Week", "Deliverable", "Done when"],
     ["1", "Server, DNS, Supabase with both SQL files, n8n online with 2FA", "https://n8n.astoundz.com opens with a padlock and the daily backup runs"],
     ["2", "Alerts WhatsApp + workflows 11, 9 and 10", "A test alert reaches the manager and replying OK closes it"],
-    ["3", "Daily sync (workflow 5) for Google, Meta, TikTok and GA4", "Yesterday's metrics in Supabase by 3:30 AM for every client"],
+    ["3", "Daily sync (workflow 5) and hourly guard (workflow 14)", "Yesterday's metrics by 3:30 AM; cap, spend and account status checked every hour"],
     ["4", "Server routines (/daily-check at 7:00 AM) + workflow 2", "Daily log with client_summary for every client"],
     ["5", "A20 in shadow mode for 2 pilot clients (workflows 12 and 13)", "The manager receives the drafts and approves them without edits"],
     ["6 – 7", "Portal (client + manager) built from prototype v2", "Pilot clients sign in and see their own data"],

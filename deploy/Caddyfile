@@ -8,7 +8,15 @@
 	reverse_proxy n8n:5678
 }
 
+# WhatsApp (Evolution API): only the office IPs in WA_ALLOWED_IPS reach it. n8n talks to it on the internal network,
+# so nothing else needs the public address. The Meta webhook (official Cloud API numbers) stays open: Meta's servers
+# must reach it, and Evolution checks the Meta signature/verify token on that path.
 {$WA_DOMAIN} {
+	@blocked {
+		not remote_ip {$WA_ALLOWED_IPS:127.0.0.1/32}
+		not path /webhook/meta /webhook/meta/*
+	}
+	respond @blocked "Forbidden" 403
 	reverse_proxy evolution-api:8080
 }
 

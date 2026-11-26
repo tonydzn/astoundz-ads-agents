@@ -27,14 +27,22 @@ def settings_for(task: str) -> Tuple[str, str]:
     return MODEL, EFFORT_CHAT
 
 
+USAGE_SINK = None  # set by server.main() to store records in Supabase `llm_usage`
+
+
 def log_usage(task: str, model: str, usage) -> None:
-    """One JSON line per call on stderr (docker logs) to measure tokens and cache hits. No message text."""
+    """Record tokens and cache hits per call: one JSON line on stderr + Supabase `llm_usage`. No message text."""
     if usage is None:
         return
     fields = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
-    rec = {"event": "llm_usage", "component": "concierge", "task": task, "model": model}
+    rec = {"component": "concierge", "task": task, "model": model}
     rec.update({f: getattr(usage, f, None) for f in fields})
-    print(json.dumps(rec), file=sys.stderr)
+    print(json.dumps({"event": "llm_usage", **rec}), file=sys.stderr)
+    if USAGE_SINK:
+        try:
+            USAGE_SINK(rec)
+        except Exception as e:  # noqa: BLE001  usage logging must never break a client reply
+            print(f"usage sink failed: {e}", file=sys.stderr)
 
 _client: Optional[anthropic.Anthropic] = None
 

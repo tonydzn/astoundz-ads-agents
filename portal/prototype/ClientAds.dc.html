@@ -14,7 +14,7 @@
 </helmet>
 <div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023">
   <header style="background: #FFFFFF; border-bottom: 1px solid #E3E4E8">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
       <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto">
       <nav aria-label="Portal" style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; font-weight: 600">
         <a href="ClientOverview.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Overview</a>
@@ -22,76 +22,365 @@
         <a href="ClientLeads.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Leads</a>
         <a href="ClientActivity.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Activity</a>
         <a href="ClientBudget.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Budget &amp; reports</a>
+        <a href="Settings.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Settings</a>
       </nav>
     </div>
   </header>
-  <main style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
-    <div style="display: flex; flex-direction: column; gap: 4px">
-      <span style="font-size: 13px; color: #5E6068">Nov 1–25 · 14 active ads</span>
-      <h1 style="margin: 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">Which ads bring you leads</h1>
+  <main style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5E6068">{{periodLabel}} · compared with {{prevLabel}}</span>
+        <h1 style="margin: 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">Which ads bring you leads</h1>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <label for="ads-period" style="font-size: 13px; font-weight: 600; color: #5E6068">Period</label>
+        <select id="ads-period" value="{{period}}" onChange="{{onPeriod}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 600 14px Inter, sans-serif; background: #FFFFFF; color: #1F2023">
+          <option value="month">This month (Nov 1–25)</option><option value="last7">Last 7 days</option><option value="yesterday">Yesterday (Nov 25)</option><option value="lastmonth">Last month (October)</option><option value="custom">Custom range…</option>
+        </select>
+        <span style="{{customStyle}}">
+          <input id="ads-from" type="date" value="{{from}}" onChange="{{onFrom}}" aria-label="From" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 8px; font: 14px Inter, sans-serif">
+          <span style="font-size: 13px; color: #5E6068">to</span>
+          <input id="ads-to" type="date" value="{{to}}" onChange="{{onTo}}" aria-label="To" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 8px; font: 14px Inter, sans-serif">
+        </span>
+      </div>
     </div>
-    <div role="group" aria-label="Platform" style="display: flex; gap: 8px; flex-wrap: wrap">
-      <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
-        <button onClick="{{f.on}}" aria-pressed="{{f.pressed}}" style="{{f.style}}">{{f.label}}</button>
+    <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center">
+      <div role="group" aria-label="Platform" style="display: flex; gap: 8px; flex-wrap: wrap">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+          <button onClick="{{f.on}}" aria-pressed="{{f.pressed}}" style="{{f.style}}">{{f.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <label for="ads-status" style="font-size: 13px; font-weight: 600; color: #5E6068">Show</label>
+        <select id="ads-status" value="{{status}}" onChange="{{onStatus}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 600 13px Inter, sans-serif; background: #FFFFFF">
+          <option value="all">All ads ({{countAll}})</option><option value="results">With results ({{countResults}})</option><option value="active">Active ({{countActive}})</option><option value="paused">Paused, scheduled or in review ({{countOther}})</option>
+        </select>
+        <input id="ads-search" type="search" placeholder="Search ads" value="{{q}}" onInput="{{onSearch}}" style="min-height: 40px; width: 200px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 13px Inter, sans-serif">
+      </div>
+    </div>
+
+    <section aria-label="Totals" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 16px 8px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+      <sc-for list="{{totals}}" as="t" hint-placeholder-count="7">
+        <div style="{{t.box}}">
+          <span style="font-size: 12px; font-weight: 600; color: #5E6068">{{t.label}}</span>
+          <span style="font: 600 22px/1.15 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums">{{t.value}}</span>
+          <span style="{{t.noteStyle}}">{{t.note}}</span>
+        </div>
       </sc-for>
-    </div>
-    <div style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 20px; align-items: start">
-      <section aria-label="Ads ranked by leads" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; overflow: hidden">
-        <div style="display: grid; grid-template-columns: 56px 1fr 80px 90px; gap: 12px; padding: 12px 16px; font-size: 12px; font-weight: 600; color: #5E6068; border-bottom: 1px solid #E3E4E8"><span></span><span>Ad</span><span style="text-align: right">Leads</span><span style="text-align: right">Per lead</span></div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 18px; align-items: start">
+      <section aria-label="Ads table" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; overflow: hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E3E4E8; flex-wrap: wrap">
+          <span style="font-size: 13px; color: #3E4047">{{countLabel}}</span>
+          <div role="group" aria-label="Sort by" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+            <span style="font-size: 12px; font-weight: 600; color: #5E6068">Sort by</span>
+            <sc-for list="{{sorts}}" as="s" hint-placeholder-count="4"><button onClick="{{s.on}}" aria-pressed="{{s.p}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 78px 82px 62px 54px 50px 74px; gap: 10px; padding: 10px 16px; font-size: 11px; font-weight: 600; color: #5E6068; border-bottom: 1px solid #E3E4E8; text-align: right">
+          <span></span><span style="text-align: left">Ad</span><span>Invested</span><span>Impressions</span><span>Clicks</span><span>CTR</span><span>Leads</span><span>Per lead</span>
+        </div>
         <sc-for list="{{ads}}" as="a" hint-placeholder-count="8">
           <button onClick="{{a.on}}" style="{{a.row}}">
             <span aria-hidden="true" style="{{a.thumb}}"></span>
-            <span style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0"><span style="font-size: 14px; font-weight: 600">{{a.name}}</span><span style="font-size: 12px; color: #5E6068">{{a.meta}}</span></span>
-            <span style="text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{a.leads}}</span>
-            <span style="text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{a.cpl}}<span style="display: block; font-size: 11px; font-weight: 600; color: {{a.tagColor}}">{{a.tag}}</span></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0"><span style="font-size: 13px; font-weight: 600; line-height: 1.3">{{a.name}}</span><span style="font-size: 11px; color: #5E6068">{{a.meta}} · <span style="{{a.stStyle}}">{{a.st}}</span></span></span>
+            <span>{{a.spend}}</span><span>{{a.impr}}</span><span>{{a.clicks}}</span><span>{{a.ctr}}</span><span style="font-weight: 700">{{a.leads}}</span>
+            <span>{{a.cpl}}<span style="display: block; font-size: 10px; font-weight: 600; color: {{a.tagColor}}">{{a.tag}}</span></span>
           </button>
         </sc-for>
+        <div style="{{emptyStyle}}">No ads match. Try another platform, status or search.</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; flex-wrap: wrap">
+          <span style="font-size: 12px; color: #5E6068">Showing {{shown}} of {{matching}} ads · CTR = clicks ÷ impressions · Per lead = invested ÷ leads</span>
+          <button onClick="{{loadMore}}" style="{{loadStyle}}">Load {{moreCount}} more</button>
+        </div>
       </section>
-      <aside aria-label="Selected ad" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 16px">
-        <div aria-hidden="true" style="{{sel.preview}}"><span style="font: 600 20px/1.25 'Space Grotesk', sans-serif; color: #FFFFFF; max-width: 80%">{{sel.headline}}</span></div>
-        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5E6068">{{sel.meta}}</span><h2 style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">{{sel.name}}</h2></div>
-        <dl style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0">
-          <sc-for list="{{sel.stats}}" as="s" hint-placeholder-count="4"><div style="background: #F4F4F6; border-radius: 10px; padding: 10px 12px"><dt style="font-size: 12px; color: #5E6068">{{s.k}}</dt><dd style="margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">{{s.v}}</dd></div></sc-for>
+
+      <aside aria-label="Selected ad" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px">
+        <div aria-hidden="true" style="{{sel.preview}}"><span style="font: 600 18px/1.25 'Space Grotesk', sans-serif; color: #FFFFFF; max-width: 85%">{{sel.name}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5E6068">{{sel.meta}}</span><h2 style="margin: 0; font: 600 17px/1.25 'Space Grotesk', sans-serif">{{sel.name}}</h2></div>
+        <dl style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0">
+          <sc-for list="{{sel.stats}}" as="s" hint-placeholder-count="8"><div style="background: #F4F4F6; border-radius: 10px; padding: 8px 10px"><dt style="font-size: 11px; color: #5E6068">{{s.k}}</dt><dd style="margin: 2px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{s.v}}</dd></div></sc-for>
         </dl>
-        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">What we are doing with it</span><span style="font-size: 14px; line-height: 1.5; color: #3E4047">{{sel.note}}</span></div>
-        <span style="font-size: 12px; color: #5E6068">Numbers reported by {{sel.source}}. Sample data.</span>
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600">What we are doing with it</span><span style="font-size: 14px; line-height: 1.5; color: #3E4047">{{sel.note}}</span></div>
+        <span style="font-size: 11px; color: #5E6068">Reported by {{sel.source}}. Sample data.</span>
       </aside>
     </div>
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { pf: 'all', id: 'a1' }; }
+  constructor(props) { super(props); this.state = { pf: 'all', id: 'a1', sort: 'leads', period: 'month', from: '2026-11-10', to: '2026-11-20', status: 'all', q: '', limit: 10 }; }
   renderVals() {
     const PC = { google: '#2a78d6', meta: '#eb6834', tiktok: '#1baf7a' };
     const SRC = { google: 'Google Ads', meta: 'Meta', tiktok: 'TikTok' };
+    // Every ad in the account. Numbers are for Nov 1–25; other periods are scaled from daily results (prototype data).
+    // id, platform, name, type, status, spend, impressions, clicks, leads, startedThisMonth, extra, note
     const A = [
-      ['a1', 'google', 'Roof Repair Houston: Free Inspection', 'Search ad', 142, 3610, 4210, 3.4, 'Getting more budget: it is the cheapest source of leads. We added 6 new search terms this week.'],
-      ['a2', 'google', 'Free inspection offer (image set)', 'Performance Max', 74, 2050, 61200, 0.9, 'Stable. Testing a new headline about financing next week.'],
-      ['a3', 'meta', 'Before/after: storm roof fixed in 1 day', 'Reel', 61, 1720, 38400, 1.6, 'Best Facebook ad. We are making 2 more versions with other houses.'],
-      ['a4', 'meta', 'Meet the crew: 20 years in Houston', 'Video', 39, 1180, 29100, 1.2, 'Working well with homeowners 45+. Kept as is.'],
-      ['a5', 'google', 'Emergency roof leak, same-day', 'Search ad', 34, 980, 1650, 4.1, 'Shown mostly on rainy days, when calls peak.'],
-      ['a6', 'meta', 'Financing from $89/month', 'Image', 28, 1080, 22800, 0.9, 'New this month. Learning phase, results look promising.'],
-      ['a7', 'tiktok', 'Drone roof check in 60 seconds', 'Video', 11, 480, 52000, 0.6, 'TikTok test. We are trying 3 new hooks before deciding the budget.'],
-      ['a8', 'tiktok', 'Hail damage? What to look for', 'Video', 5, 260, 31000, 0.4, 'Paused yesterday; the drone video works better.']
+      ['a1', 'google', 'Roof Repair Houston: Free Inspection', 'Search ad', 'Active', 3610, 61900, 4210, 142, false, { 'Impression share': '64%', 'Top of page': '81%' }, 'Getting more budget: it is the cheapest source of leads. We added 6 new search terms this week.'],
+      ['a2', 'google', 'Free inspection offer (image set)', 'Performance Max', 'Active', 2050, 98300, 1180, 74, false, { 'Shown on': 'Search, Maps, YouTube' }, 'Stable. Testing a new headline about financing next week.'],
+      ['a3', 'meta', 'Before/after: storm roof fixed in 1 day', 'Reel', 'Active', 1720, 214000, 2890, 61, false, { Reach: '88,000', Frequency: '2.4', 'Video views': '96,500' }, 'Best Facebook ad. We are making 2 more versions with other houses.'],
+      ['a4', 'meta', 'Meet the crew: 20 years in Houston', 'Video', 'Active', 1180, 166000, 2140, 39, false, { Reach: '71,000', Frequency: '2.3', 'Video views': '61,200' }, 'Working well with homeowners 45+. Kept as is.'],
+      ['a5', 'google', 'Emergency roof leak, same-day', 'Search ad', 'Active', 980, 14200, 610, 34, false, { 'Impression share': '48%', 'Top of page': '74%' }, 'Shown mostly on rainy days, when calls peak.'],
+      ['a6', 'meta', 'Financing from $89/month', 'Image', 'Active', 1080, 205000, 2700, 28, true, { Reach: '96,000', Frequency: '2.1' }, 'New this month. Learning phase, results look promising.'],
+      ['a7', 'tiktok', 'Drone roof check in 60 seconds', 'Video', 'Active', 480, 152000, 910, 11, true, { Reach: '101,000', Frequency: '1.5', 'Video views': '70,300' }, 'TikTok test. We are trying 3 new hooks before deciding the budget.'],
+      ['a9', 'google', 'Roof replacement cost in Houston', 'Search ad', 'Active', 300, 4100, 190, 11, false, { 'Impression share': '31%', 'Top of page': '66%' }, 'Small budget on purpose: people comparing prices. We watch the cost per lead weekly.'],
+      ['a10', 'google', 'Metal roofing contractor', 'Search ad', 'Active', 180, 2100, 70, 7, true, { 'Impression share': '22%', 'Top of page': '58%' }, 'New service test started Nov 12.'],
+      ['a8', 'tiktok', 'Hail damage? What to look for', 'Video', 'Paused', 260, 89000, 520, 5, true, { Reach: '64,000', Frequency: '1.4', 'Video views': '38,900' }, 'Paused yesterday; the drone video works better.'],
+      ['a11', 'meta', 'Holiday offer: $250 off', 'Image', 'Scheduled', 0, 0, 0, 0, true, {}, 'Starts Dec 1, approved by you on Nov 18.'],
+      ['a12', 'tiktok', 'Spring storm season tips', 'Video', 'In review', 0, 0, 0, 0, true, {}, 'Waiting for TikTok approval (usually under 24 hours).'],
+      ['a13', 'google', 'Gutter repair same-day', 'Search ad', 'Paused', 0, 0, 0, 0, false, {}, 'Paused in October at your request; ready to turn back on.'],
+      ['a14', 'meta', 'Customer story: Katy family', 'Video', 'Paused', 0, 0, 0, 0, false, {}, 'Paused Oct 28 after 6 weeks; we may reuse the footage.']
     ];
-    const { pf, id } = this.state;
-    const list = A.filter((a) => pf === 'all' || a[1] === pf);
-    const usd = (n) => '$' + n.toLocaleString('en-US');
-    const f = [['all', 'All platforms'], ['google', 'Google Ads'], ['meta', 'Meta Ads'], ['tiktok', 'TikTok Ads']].map(([k, label]) => ({ label, pressed: String(pf === k),
-      on: () => this.setState({ pf: k, id: (A.find((a) => k === 'all' || a[1] === k) || A[0])[0] }),
-      style: 'min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; ' + (pf === k ? 'background: #1F2023; color: #FFFFFF; border: 1px solid #1F2023' : 'background: #FFFFFF; color: #1F2023; border: 1px solid #C9CBD1') }));
-    const ads = list.map((a) => { const cpl = a[5] / a[4];
-      return { name: a[2], meta: SRC[a[1]] + ' · ' + a[3], leads: String(a[4]), cpl: '$' + cpl.toFixed(2),
-        tag: cpl <= 40 ? '✓ below $40' : '! above $40', tagColor: cpl <= 40 ? '#15803D' : '#9A5B00',
-        on: () => this.setState({ id: a[0] }),
-        thumb: 'width: 48px; height: 48px; border-radius: 8px; background: ' + PC[a[1]],
-        row: 'width: 100%; display: grid; grid-template-columns: 56px 1fr 80px 90px; gap: 12px; align-items: center; padding: 12px 16px; border: 0; border-bottom: 1px solid #EFEFF2; color: #1F2023; background: ' + (a[0] === id ? '#EEF4FC' : '#FFFFFF') }; });
-    const s = A.find((a) => a[0] === id) || A[0];
-    return { filters: f, ads, sel: { name: s[2], headline: s[2], meta: SRC[s[1]] + ' · ' + s[3], source: SRC[s[1]], note: s[8],
-      preview: 'height: 180px; border-radius: 12px; display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box; background: ' + PC[s[1]],
-      stats: [{ k: 'Leads', v: String(s[4]) }, { k: 'Cost per lead', v: '$' + (s[5] / s[4]).toFixed(2) }, { k: 'Invested', v: usd(s[5]) }, { k: 'Click rate', v: s[7] + '%' }] } };
+    const P = { month: ['Nov 1–25', 'Oct 1–25', 1], last7: ['Nov 19–25', 'Nov 12–18', 0.29], yesterday: ['Nov 25', 'Nov 24', 0.043], lastmonth: ['Oct 1–31', 'Sep 1–30', 1.2] };
+    const st = this.state;
+    let label, prevLabel, factor;
+    if (st.period === 'custom') {
+      const days = Math.max(1, Math.round((new Date(st.to) - new Date(st.from)) / 864e5) + 1);
+      factor = Math.min(days, 25) / 25; label = st.from + ' to ' + st.to; prevLabel = 'the ' + days + ' days before';
+    } else { [label, prevLabel, factor] = P[st.period]; }
+    // last month: ads started this month had no results yet (prototype data)
+    const cur = (a) => (st.period === 'lastmonth' && a[9]) ? 0 : factor;
+    const r = (v) => Math.round(v);
+    const val = (a, f) => ({ spend: r(a[5] * f), impr: r(a[6] * f), clicks: r(a[7] * f), leads: r(a[8] * f) });
+    const n = (v) => v.toLocaleString('en-US');
+    const usd = (v) => '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    const usd2 = (v) => v ? '$' + v.toFixed(2) : '—';
+    const pct = (v) => isFinite(v) && v ? (v * 100).toFixed(2) + '%' : '—';
+    const inPf = A.filter((a) => st.pf === 'all' || a[1] === st.pf);
+    const rows = inPf.map((a) => ({ a, ...val(a, cur(a)) }));
+    const sumOf = (list, k) => list.reduce((t, x) => t + (k === 'prev' ? 0 : x[k]), 0);
+    const c = { spend: sumOf(rows, 'spend'), impr: sumOf(rows, 'impr'), clicks: sumOf(rows, 'clicks'), leads: sumOf(rows, 'leads') };
+    // Previous period: platform totals (same source as the Overview), scaled to the period length.
+    const PREV = { google: { spend: 6890, impr: 170100, clicks: 5520, leads: 226 }, meta: { spend: 4150, impr: 601000, clicks: 7210, leads: 123 }, tiktok: { spend: 0, impr: 0, clicks: 0, leads: 0 } };
+    const PF = { month: 1, last7: 0.3, yesterday: 0.044, lastmonth: 1.12, custom: factor };
+    const p = (st.pf === 'all' ? Object.keys(PREV) : [st.pf]).reduce((t, k) => ({ spend: t.spend + PREV[k].spend * PF[st.period], impr: t.impr + PREV[k].impr * PF[st.period],
+      clicks: t.clicks + PREV[k].clicks * PF[st.period], leads: t.leads + PREV[k].leads * PF[st.period] }), { spend: 0, impr: 0, clicks: 0, leads: 0 });
+    const chg = (a, b, lowerBetter) => {
+      if (!b || !isFinite(b)) return { t: 'No earlier data', s: 'font-size: 11px; color: #5E6068' };
+      const d = Math.round((a / b - 1) * 100);
+      const good = lowerBetter ? d < 0 : d > 0;
+      return { t: (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '% vs before', s: 'font-size: 11px; font-weight: 600; color: ' + (d === 0 ? '#5E6068' : good ? '#15803D' : '#9A5B00') };
+    };
+    const T = [['Invested', usd(c.spend)], ['Impressions', n(c.impr), chg(c.impr, p.impr)], ['Clicks', n(c.clicks), chg(c.clicks, p.clicks)],
+      ['CTR', pct(c.clicks / c.impr), chg(c.clicks / c.impr, p.clicks / p.impr)], ['Cost per click', usd2(c.spend / c.clicks), chg(c.spend / c.clicks, p.spend / p.clicks, true)],
+      ['Leads', n(c.leads), chg(c.leads, p.leads)], ['Cost per lead', usd2(c.spend / c.leads), chg(c.spend / c.leads, p.spend / p.leads, true)]];
+    const totals = T.map(([label, value, ch], i) => ({ label, value, note: ch ? ch.t : 'Within your plan', noteStyle: ch ? ch.s : 'font-size: 11px; color: #5E6068',
+      box: 'display: flex; flex-direction: column; gap: 4px; padding: 0 14px; ' + (i ? 'border-left: 1px solid #E3E4E8' : '') }));
+    const isOther = (x) => x.a[4] !== 'Active';
+    const counts = { all: rows.length, results: rows.filter((x) => x.impr > 0).length, active: rows.filter((x) => !isOther(x)).length, other: rows.filter(isOther).length };
+    let list = rows.filter((x) => st.status === 'all' || (st.status === 'results' ? x.impr > 0 : st.status === 'active' ? !isOther(x) : isOther(x)));
+    if (st.q) list = list.filter((x) => x.a[2].toLowerCase().includes(st.q.toLowerCase()));
+    const cplOf = (x) => x.leads ? x.spend / x.leads : Infinity;
+    const SORT = { leads: (x, y) => y.leads - x.leads || y.impr - x.impr, cpl: (x, y) => cplOf(x) - cplOf(y), spend: (x, y) => y.spend - x.spend, ctr: (x, y) => (y.clicks / (y.impr || 1)) - (x.clicks / (x.impr || 1)) };
+    list.sort(SORT[st.sort]);
+    const page = list.slice(0, st.limit);
+    const btn = (on, small) => 'min-height: ' + (small ? 30 : 40) + 'px; padding: 0 ' + (small ? 10 : 14) + 'px; border-radius: 999px; font-size: ' + (small ? 12 : 14) + 'px; font-weight: 600; ' + (on ? 'background: #1F2023; color: #FFFFFF; border: 1px solid #1F2023' : 'background: #FFFFFF; color: #1F2023; border: 1px solid #C9CBD1');
+    const set = (o) => this.setState(Object.assign({ limit: 10 }, o));
+    const filters = [['all', 'All platforms'], ['google', 'Google Ads'], ['meta', 'Meta Ads'], ['tiktok', 'TikTok Ads']].map(([k, label]) => ({ label, pressed: String(st.pf === k), style: btn(st.pf === k), on: () => set({ pf: k }) }));
+    const sorts = [['leads', 'Most leads'], ['cpl', 'Lowest cost per lead'], ['spend', 'Most invested'], ['ctr', 'Best CTR']].map(([k, label]) => ({ label, p: String(st.sort === k), style: btn(st.sort === k, true), on: () => this.setState({ sort: k }) }));
+    const STC = { Active: '#15803D', Paused: '#5E6068', Scheduled: '#1F5FAD', 'In review': '#9A5B00' };
+    const ads = page.map((x) => { const a = x.a; const cpl = x.leads ? x.spend / x.leads : 0;
+      return { name: a[2], meta: SRC[a[1]] + ' · ' + a[3], st: a[4], stStyle: 'font-weight: 600; color: ' + STC[a[4]],
+        spend: x.impr ? usd(x.spend) : '—', impr: x.impr ? n(x.impr) : '—', clicks: x.impr ? n(x.clicks) : '—', ctr: x.impr ? pct(x.clicks / x.impr) : '—',
+        leads: x.impr ? String(x.leads) : '—', cpl: cpl ? usd2(cpl) : '—', tag: !cpl ? '' : cpl <= 40 ? '✓ below $40' : '! above $40', tagColor: cpl <= 40 ? '#15803D' : '#9A5B00',
+        on: () => this.setState({ id: a[0] }), thumb: 'width: 40px; height: 40px; border-radius: 8px; background: ' + PC[a[1]] + (x.impr ? '' : '; opacity: 0.45'),
+        row: 'width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 78px 82px 62px 54px 50px 74px; gap: 10px; align-items: center; padding: 10px 16px; border: 0; border-bottom: 1px solid #EFEFF2; color: #1F2023; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; background: ' + (a[0] === st.id ? '#EEF4FC' : '#FFFFFF') }; });
+    const sx = rows.find((x) => x.a[0] === st.id) || rows[0];
+    const sa = sx.a;
+    const has = sx.impr > 0;
+    const stats = (has ? [['Invested', usd(sx.spend)], ['Leads', String(sx.leads)], ['Cost per lead', usd2(sx.leads ? sx.spend / sx.leads : 0)], ['Impressions', n(sx.impr)],
+      ['Clicks', n(sx.clicks)], ['CTR', pct(sx.clicks / sx.impr)], ['Cost per click', usd2(sx.spend / sx.clicks)], ['Lead rate', pct(sx.leads / sx.clicks)]]
+      .concat(st.period === 'custom' ? [] : Object.entries(sa[10])) : [['Status', sa[4]], ['Results', 'None in this period']]).map(([k, v]) => ({ k, v }));
+    const more = Math.min(10, list.length - page.length);
+    return { filters, sorts, totals, ads,
+      period: st.period, periodLabel: label, prevLabel, from: st.from, to: st.to,
+      customStyle: st.period === 'custom' ? 'display: inline-flex; gap: 6px; align-items: center' : 'display: none',
+      onPeriod: (e) => set({ period: e.target.value }), onFrom: (e) => set({ from: e.target.value }), onTo: (e) => set({ to: e.target.value }),
+      status: st.status, onStatus: (e) => set({ status: e.target.value }), q: st.q, onSearch: (e) => set({ q: e.target.value }),
+      countAll: String(counts.all), countResults: String(counts.results), countActive: String(counts.active), countOther: String(counts.other),
+      countLabel: list.length + ' ads · ' + counts.results + ' with results in ' + label,
+      shown: String(page.length), matching: String(list.length), moreCount: String(more),
+      loadMore: () => this.setState({ limit: st.limit + 10 }),
+      loadStyle: more > 0 ? 'min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CBD1; background: #FFFFFF; font-size: 13px; font-weight: 600' : 'display: none',
+      emptyStyle: list.length ? 'display: none' : 'padding: 24px 16px; font-size: 14px; color: #5E6068',
+      sel: { name: sa[2], meta: SRC[sa[1]] + ' · ' + sa[3] + ' · ' + sa[4], source: SRC[sa[1]], note: sa[11], stats,
+        preview: 'height: 150px; border-radius: 12px; display: flex; align-items: flex-end; padding: 14px; box-sizing: border-box; background: ' + PC[sa[1]] + (has ? '' : '; opacity: 0.55') } };
+  }
+}
+</script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F4F4F6}a{color:#1F5FAD}button{font-family:Inter,sans-serif;cursor:pointer}</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F4F6; font-family: Inter, system-ui, sans-serif; color: #1F2023">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E4E8">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+      <img src="/_blob/ef0292735a6cceb980d672e8d2cff479" alt="Astoundz" style="width: 150px; height: auto">
+      <nav aria-label="Portal" style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; font-weight: 600">
+        <a href="ClientOverview.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Overview</a>
+        <a href="ClientAds.dc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #1F2023; color: #FFFFFF; text-decoration: none">Ads</a>
+        <a href="ClientLeads.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Leads</a>
+        <a href="ClientActivity.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Activity</a>
+        <a href="ClientBudget.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Budget &amp; reports</a>
+        <a href="Settings.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Settings</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5E6068">{{periodLabel}} · compared with {{prevLabel}}</span>
+        <h1 style="margin: 0; font: 600 30px/1.15 'Space Grotesk', sans-serif">Which ads bring you leads</h1>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <label for="ads-period" style="font-size: 13px; font-weight: 600; color: #5E6068">Period</label>
+        <select id="ads-period" value="{{period}}" onChange="{{onPeriod}}" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 600 14px Inter, sans-serif; background: #FFFFFF; color: #1F2023">
+          <option value="month">This month (Nov 1–25)</option><option value="last7">Last 7 days</option><option value="yesterday">Yesterday (Nov 25)</option><option value="lastmonth">Last month (October)</option><option value="custom">Custom range…</option>
+        </select>
+        <span style="{{customStyle}}">
+          <input id="ads-from" type="date" value="{{from}}" onChange="{{onFrom}}" aria-label="From" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 8px; font: 14px Inter, sans-serif">
+          <span style="font-size: 13px; color: #5E6068">to</span>
+          <input id="ads-to" type="date" value="{{to}}" onChange="{{onTo}}" aria-label="To" style="min-height: 44px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 8px; font: 14px Inter, sans-serif">
+        </span>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center">
+      <div role="group" aria-label="Platform" style="display: flex; gap: 8px; flex-wrap: wrap">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+          <button onClick="{{f.on}}" aria-pressed="{{f.pressed}}" style="{{f.style}}">{{f.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <label for="ads-status" style="font-size: 13px; font-weight: 600; color: #5E6068">Show</label>
+        <select id="ads-status" value="{{status}}" onChange="{{onStatus}}" style="min-height: 40px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 600 13px Inter, sans-serif; background: #FFFFFF">
+          <option value="all">All ads ({{countAll}})</option><option value="results">With results ({{countResults}})</option><option value="active">Active ({{countActive}})</option><option value="paused">Paused, scheduled or in review ({{countOther}})</option>
+        </select>
+        <input id="ads-search" type="search" placeholder="Search ads" value="{{q}}" onInput="{{onSearch}}" style="min-height: 40px; width: 200px; border: 1px solid #C9CBD1; border-radius: 10px; padding: 0 10px; font: 13px Inter, sans-serif">
+      </div>
+    </div>
+
+    <section aria-label="Totals" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 16px 8px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+      <sc-for list="{{totals}}" as="t" hint-placeholder-count="7">
+        <div style="{{t.box}}">
+          <span style="font-size: 12px; font-weight: 600; color: #5E6068">{{t.label}}</span>
+          <span style="font: 600 22px/1.15 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums">{{t.value}}</span>
+          <span style="{{t.noteStyle}}">{{t.note}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 18px; align-items: start">
+      <section aria-label="Ads table" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; overflow: hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E3E4E8; flex-wrap: wrap">
+          <span style="font-size: 13px; color: #3E4047">{{countLabel}}</span>
+          <div role="group" aria-label="Sort by" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+            <span style="font-size: 12px; font-weight: 600; color: #5E6068">Sort by</span>
+            <sc-for list="{{sorts}}" as="s" hint-placeholder-count="4"><button onClick="{{s.on}}" aria-pressed="{{s.p}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 78px 82px 62px 54px 50px 74px; gap: 10px; padding: 10px 16px; font-size: 11px; font-weight: 600; color: #5E6068; border-bottom: 1px solid #E3E4E8; text-align: right">
+          <span></span><span style="text-align: left">Ad</span><span>Invested</span><span>Impressions</span><span>Clicks</span><span>CTR</span><span>Leads</span><span>Per lead</span>
+        </div>
+        <sc-for list="{{ads}}" as="a" hint-placeholder-count="8">
+          <button onClick="{{a.on}}" style="{{a.row}}">
+            <span aria-hidden="true" style="{{a.thumb}}"></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0"><span style="font-size: 13px; font-weight: 600; line-height: 1.3">{{a.name}}</span><span style="font-size: 11px; color: #5E6068">{{a.meta}} · <span style="{{a.stStyle}}">{{a.st}}</span></span></span>
+            <span>{{a.spend}}</span><span>{{a.impr}}</span><span>{{a.clicks}}</span><span>{{a.ctr}}</span><span style="font-weight: 700">{{a.leads}}</span>
+            <span>{{a.cpl}}<span style="display: block; font-size: 10px; font-weight: 600; color: {{a.tagColor}}">{{a.tag}}</span></span>
+          </button>
+        </sc-for>
+        <div style="{{emptyStyle}}">No ads match. Try another platform, status or search.</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; flex-wrap: wrap">
+          <span style="font-size: 12px; color: #5E6068">Showing {{shown}} of {{matching}} ads · CTR = clicks ÷ impressions · Per lead = invested ÷ leads</span>
+          <button onClick="{{loadMore}}" style="{{loadStyle}}">Load {{moreCount}} more</button>
+        </div>
+      </section>
+
+      <aside aria-label="Selected ad" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px">
+        <div aria-hidden="true" style="{{sel.preview}}"><span style="font: 600 18px/1.25 'Space Grotesk', sans-serif; color: #FFFFFF; max-width: 85%">{{sel.name}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5E6068">{{sel.meta}}</span><h2 style="margin: 0; font: 600 17px/1.25 'Space Grotesk', sans-serif">{{sel.name}}</h2></div>
+        <dl style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0">
+          <sc-for list="{{sel.stats}}" as="s" hint-placeholder-count="8"><div style="background: #F4F4F6; border-radius: 10px; padding: 8px 10px"><dt style="font-size: 11px; color: #5E6068">{{s.k}}</dt><dd style="margin: 2px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{s.v}}</dd></div></sc-for>
+        </dl>
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600">What we are doing with it</span><span style="font-size: 14px; line-height: 1.5; color: #3E4047">{{sel.note}}</span></div>
+        <span style="font-size: 11px; color: #5E6068">Reported by {{sel.source}}. Sample data.</span>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pf: 'all', id: 'a1', sort: 'leads' }; }
+  renderVals() {
+    const PC = { google: '#2a78d6', meta: '#eb6834', tiktok: '#1baf7a' };
+    const SRC = { google: 'Google Ads', meta: 'Meta', tiktok: 'TikTok' };
+    // platform totals for the period (all ads, including small ones) and the previous period
+    const TOT = { google: { spend: 7120, impr: 182400, clicks: 6240, leads: 268 }, meta: { spend: 3980, impr: 585000, clicks: 7730, leads: 128 }, tiktok: { spend: 740, impr: 241000, clicks: 1430, leads: 16 } };
+    const PREV = { google: { spend: 6890, impr: 170100, clicks: 5520, leads: 226 }, meta: { spend: 4150, impr: 601000, clicks: 7210, leads: 123 }, tiktok: { spend: 0, impr: 0, clicks: 0, leads: 0 } };
+    // id, platform, name, type, spend, impressions, clicks, leads, extra, note
+    const A = [
+      ['a1', 'google', 'Roof Repair Houston: Free Inspection', 'Search ad', 3610, 61900, 4210, 142, { 'Impression share': '64%', 'Top of page': '81%' }, 'Getting more budget: it is the cheapest source of leads. We added 6 new search terms this week.'],
+      ['a2', 'google', 'Free inspection offer (image set)', 'Performance Max', 2050, 98300, 1180, 74, { 'Shown on': 'Search, Maps, YouTube' }, 'Stable. Testing a new headline about financing next week.'],
+      ['a3', 'meta', 'Before/after: storm roof fixed in 1 day', 'Reel', 1720, 214000, 2890, 61, { Reach: '88,000', Frequency: '2.4', 'Video views': '96,500' }, 'Best Facebook ad. We are making 2 more versions with other houses.'],
+      ['a4', 'meta', 'Meet the crew: 20 years in Houston', 'Video', 1180, 166000, 2140, 39, { Reach: '71,000', Frequency: '2.3', 'Video views': '61,200' }, 'Working well with homeowners 45+. Kept as is.'],
+      ['a5', 'google', 'Emergency roof leak, same-day', 'Search ad', 980, 14200, 610, 34, { 'Impression share': '48%', 'Top of page': '74%' }, 'Shown mostly on rainy days, when calls peak.'],
+      ['a6', 'meta', 'Financing from $89/month', 'Image', 1080, 205000, 2700, 28, { Reach: '96,000', Frequency: '2.1' }, 'New this month. Learning phase, results look promising.'],
+      ['a7', 'tiktok', 'Drone roof check in 60 seconds', 'Video', 480, 152000, 910, 11, { Reach: '101,000', Frequency: '1.5', 'Video views': '70,300' }, 'TikTok test. We are trying 3 new hooks before deciding the budget.'],
+      ['a8', 'tiktok', 'Hail damage? What to look for', 'Video', 260, 89000, 520, 5, { Reach: '64,000', Frequency: '1.4', 'Video views': '38,900' }, 'Paused yesterday; the drone video works better.']
+    ];
+    const { pf, id, sort } = this.state;
+    const n = (v) => v.toLocaleString('en-US');
+    const usd = (v) => '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    const usd2 = (v) => '$' + v.toFixed(2);
+    const pct = (v) => (v * 100).toFixed(2) + '%';
+    const keys = pf === 'all' ? Object.keys(TOT) : [pf];
+    const sum = (o) => keys.reduce((a, k) => ({ spend: a.spend + o[k].spend, impr: a.impr + o[k].impr, clicks: a.clicks + o[k].clicks, leads: a.leads + o[k].leads }), { spend: 0, impr: 0, clicks: 0, leads: 0 });
+    const c = sum(TOT), p = sum(PREV);
+    const chg = (a, b, lowerBetter) => {
+      if (!b) return { t: 'New this period', s: 'font-size: 11px; color: #5E6068' };
+      const d = Math.round((a / b - 1) * 100);
+      const good = lowerBetter ? d < 0 : d > 0;
+      return { t: (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '% vs Oct', s: 'font-size: 11px; font-weight: 600; color: ' + (d === 0 ? '#5E6068' : good ? '#15803D' : '#9A5B00') };
+    };
+    const T = [
+      ['Invested', usd(c.spend), chg(c.spend, p.spend, false), true],
+      ['Impressions', n(c.impr), chg(c.impr, p.impr, false)],
+      ['Clicks', n(c.clicks), chg(c.clicks, p.clicks, false)],
+      ['CTR', pct(c.clicks / c.impr), chg(c.clicks / c.impr, p.impr ? p.clicks / p.impr : 0, false)],
+      ['Cost per click', usd2(c.spend / c.clicks), chg(c.spend / c.clicks, p.clicks ? p.spend / p.clicks : 0, true)],
+      ['Leads', n(c.leads), chg(c.leads, p.leads, false)],
+      ['Cost per lead', usd2(c.spend / c.leads), chg(c.spend / c.leads, p.leads ? p.spend / p.leads : 0, true)]
+    ];
+    const totals = T.map(([label, value, ch], i) => ({ label, value, note: label === 'Invested' ? 'Neutral: within your plan' : ch.t,
+      noteStyle: label === 'Invested' ? 'font-size: 11px; color: #5E6068' : ch.s,
+      box: 'display: flex; flex-direction: column; gap: 4px; padding: 0 14px; ' + (i ? 'border-left: 1px solid #E3E4E8' : '') }));
+    const list = A.filter((a) => pf === 'all' || a[1] === pf).map((a) => ({ a, spend: a[4], impr: a[5], clicks: a[6], leads: a[7], ctr: a[6] / a[5], cpl: a[4] / a[7] }));
+    const SORT = { leads: (x, y) => y.leads - x.leads, cpl: (x, y) => x.cpl - y.cpl, spend: (x, y) => y.spend - x.spend, ctr: (x, y) => y.ctr - x.ctr };
+    list.sort(SORT[sort]);
+    const btn = (on, small) => 'min-height: ' + (small ? 30 : 40) + 'px; padding: 0 ' + (small ? 10 : 14) + 'px; border-radius: 999px; font-size: ' + (small ? 12 : 14) + 'px; font-weight: 600; ' + (on ? 'background: #1F2023; color: #FFFFFF; border: 1px solid #1F2023' : 'background: #FFFFFF; color: #1F2023; border: 1px solid #C9CBD1');
+    const filters = [['all', 'All platforms'], ['google', 'Google Ads'], ['meta', 'Meta Ads'], ['tiktok', 'TikTok Ads']].map(([k, label]) => ({ label, pressed: String(pf === k), style: btn(pf === k),
+      on: () => this.setState({ pf: k, id: (A.find((a) => k === 'all' || a[1] === k) || A[0])[0] }) }));
+    const sorts = [['leads', 'Most leads'], ['cpl', 'Lowest cost per lead'], ['spend', 'Most invested'], ['ctr', 'Best CTR']].map(([k, label]) => ({ label, p: String(sort === k), style: btn(sort === k, true), on: () => this.setState({ sort: k }) }));
+    const ads = list.map(({ a, ctr, cpl }) => ({ name: a[2], meta: SRC[a[1]] + ' · ' + a[3], spend: usd(a[4]), impr: n(a[5]), clicks: n(a[6]), ctr: pct(ctr), leads: String(a[7]), cpl: usd2(cpl),
+      tag: cpl <= 40 ? '✓ below $40' : '! above $40', tagColor: cpl <= 40 ? '#15803D' : '#9A5B00',
+      on: () => this.setState({ id: a[0] }),
+      thumb: 'width: 40px; height: 40px; border-radius: 8px; background: ' + PC[a[1]],
+      row: 'width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 78px 82px 62px 54px 50px 74px; gap: 10px; align-items: center; padding: 10px 16px; border: 0; border-bottom: 1px solid #EFEFF2; color: #1F2023; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; background: ' + (a[0] === id ? '#EEF4FC' : '#FFFFFF') }));
+    const s = (list.find((x) => x.a[0] === id) || list[0]);
+    const sa = s.a;
+    const stats = [['Invested', usd(sa[4])], ['Leads', String(sa[7])], ['Cost per lead', usd2(sa[4] / sa[7])], ['Impressions', n(sa[5])],
+      ['Clicks', n(sa[6])], ['CTR', pct(sa[6] / sa[5])], ['Cost per click', usd2(sa[4] / sa[6])], ['Lead rate', pct(sa[7] / sa[6])]]
+      .concat(Object.entries(sa[8])).map(([k, v]) => ({ k, v }));
+    return { filters, sorts, totals, ads, countLabel: list.length + ' main ads · ' + (pf === 'all' ? '14 active in total' : SRC[pf]),
+      sel: { name: sa[2], meta: SRC[sa[1]] + ' · ' + sa[3], source: SRC[sa[1]], note: sa[9], stats,
+        preview: 'height: 150px; border-radius: 12px; display: flex; align-items: flex-end; padding: 14px; box-sizing: border-box; background: ' + PC[sa[1]] } };
   }
 }
 </script>

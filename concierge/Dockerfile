@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir -r concierge/requirements.txt
 COPY concierge/ concierge/
 COPY tools/send_alert.py tools/send_alert.py
 COPY tools/snapshot.py tools/snapshot.py
+COPY tools/intraday_guard.py tools/intraday_guard.py
 COPY config/alerts-catalog.json config/alerts-catalog.json
 ENV PORT=8090
 EXPOSE 8090

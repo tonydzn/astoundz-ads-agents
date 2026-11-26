@@ -1,42 +1,320 @@
 {
   "v": 3,
-  "createdOnFiles": {"v": 1, "at": "2026-11-26T15:40:00Z"},
-  "title": "Astoundz Client Portal",
-  "launch": {"view": "canvas", "page": "client"},
-  "pages": [{"id": "client", "name": "Cliente (v2)"}, {"id": "manager", "name": "Gestor (v2)"}, {"id": "archive", "name": "Arquivo v1"}],
-  "boards": {
-    "ClientOverview.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1900, "title": "C1 Visão geral", "expand": "fill", "is_interactive": true, "page": "client"},
-    "ClientAds.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1500, "title": "C2 Anúncios", "expand": "fill", "is_interactive": true, "page": "client"},
-    "ClientLeads.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1400, "title": "C3 Leads", "expand": "fill", "page": "client"},
-    "ClientActivity.dc.html": {"x": 0, "y": 2140, "w": 1440, "h": 1700, "title": "C4 Atividade (aprovações, pedidos, otimizações)", "expand": "fill", "is_interactive": true, "page": "client"},
-    "ClientBudget.dc.html": {"x": 1520, "y": 2140, "w": 1440, "h": 1500, "title": "C5 Verba e relatórios", "expand": "fill", "is_interactive": true, "page": "client"},
-    "ClientMobile.dc.html": {"x": 3040, "y": 2140, "w": 390, "h": 1900, "title": "C6 Celular", "page": "client"},
-    "MgrDashboard.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1700, "title": "G1 Painel da carteira", "expand": "fill", "is_interactive": true, "page": "manager"},
-    "MgrClient.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1700, "title": "G2 Página do cliente", "expand": "fill", "page": "manager"},
-    "MgrNewClient.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1900, "title": "G3 Cadastrar cliente (uma página)", "expand": "fill", "is_interactive": true, "page": "manager"},
-    "ChangeHistory.dc.html": {"x": 0, "y": 2140, "w": 1440, "h": 1500, "title": "G4 Histórico de alterações", "expand": "fill", "is_interactive": true, "page": "manager"},
-    "AdminSettings.dc.html": {"x": 1520, "y": 2140, "w": 1440, "h": 1500, "title": "G5 Configurações da agência", "expand": "fill", "page": "manager"},
-    "Login.dc.html": {"x": 3040, "y": 2140, "w": 1440, "h": 900, "title": "G6 Login (cliente e equipe)", "expand": "fill", "is_interactive": true, "page": "manager"},
-    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 4700, "title": "v1 Portal do cliente", "expand": "fill", "is_interactive": true, "page": "archive"},
-    "ReviewMainNoCRM.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 4300, "title": "v1 Portal sem CRM", "page": "archive"},
-    "Mobile.dc.html": {"x": 3040, "y": 0, "w": 390, "h": 2760, "title": "v1 Celular", "page": "archive"},
-    "ReviewLogin.dc.html": {"x": 0, "y": 5200, "w": 1440, "h": 6700, "title": "v1 Login, todos os estados", "page": "archive"},
-    "ReviewClientTabs.dc.html": {"x": 1520, "y": 5200, "w": 1440, "h": 7500, "title": "v1 Ficha do cliente, todas as abas", "page": "archive"},
-    "ReviewWizard.dc.html": {"x": 3040, "y": 5200, "w": 1440, "h": 6300, "title": "v1 Cadastro, todas as etapas", "page": "archive"},
-    "AdminHome.dc.html": {"x": 0, "y": 13100, "w": 1440, "h": 1900, "title": "v1 Painel do gestor", "expand": "fill", "is_interactive": true, "page": "archive"},
-    "Admin.dc.html": {"x": 4560, "y": 13100, "w": 1440, "h": 1900, "title": "v1 Gerenciador de acessos", "expand": "fill", "is_interactive": true, "page": "archive"},
-    "Settings.dc.html": {"x": 6080, "y": 13100, "w": 1440, "h": 2000, "title": "v1 Configurações do cliente", "expand": "fill", "is_interactive": true, "page": "archive"},
-    "AdminClient.dc.html": {"x": 1520, "y": 15500, "w": 1440, "h": 1700, "title": "v1 Ficha do cliente (interativo)", "expand": "fill", "is_interactive": true, "page": "archive"},
-    "AdminNewClient.dc.html": {"x": 3040, "y": 15500, "w": 1440, "h": 1200, "title": "v1 Cadastro (interativo)", "expand": "fill", "is_interactive": true, "page": "archive"}
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-26T15:40:00Z"
   },
-  "order": ["ClientOverview.dc.html", "ClientAds.dc.html", "ClientLeads.dc.html", "ClientActivity.dc.html", "ClientBudget.dc.html", "ClientMobile.dc.html", "MgrDashboard.dc.html", "MgrClient.dc.html", "MgrNewClient.dc.html", "ChangeHistory.dc.html", "AdminSettings.dc.html", "Login.dc.html", "Main.dc.html", "ReviewMainNoCRM.dc.html", "Mobile.dc.html", "ReviewLogin.dc.html", "ReviewClientTabs.dc.html", "ReviewWizard.dc.html", "AdminHome.dc.html", "Admin.dc.html", "Settings.dc.html", "AdminClient.dc.html", "AdminNewClient.dc.html"],
+  "title": "Astoundz Client Portal",
+  "launch": {
+    "view": "canvas",
+    "page": "client"
+  },
+  "pages": [
+    {
+      "id": "client",
+      "name": "Cliente (v2)"
+    },
+    {
+      "id": "manager",
+      "name": "Gestor (v2)"
+    },
+    {
+      "id": "archive",
+      "name": "Arquivo v1"
+    }
+  ],
+  "boards": {
+    "ClientOverview.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "C1 Visão geral",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "client"
+    },
+    "ClientAds.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1500,
+      "title": "C2 Anúncios",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "client"
+    },
+    "ClientLeads.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1400,
+      "title": "C3 Leads",
+      "expand": "fill",
+      "page": "client"
+    },
+    "ClientActivity.dc.html": {
+      "x": 0,
+      "y": 2140,
+      "w": 1440,
+      "h": 1700,
+      "title": "C4 Atividade (aprovações, pedidos, otimizações)",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "client"
+    },
+    "ClientBudget.dc.html": {
+      "x": 1520,
+      "y": 2140,
+      "w": 1440,
+      "h": 1500,
+      "title": "C5 Verba e relatórios",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "client"
+    },
+    "ClientMobile.dc.html": {
+      "x": 3040,
+      "y": 2140,
+      "w": 390,
+      "h": 1900,
+      "title": "C6 Celular",
+      "page": "client"
+    },
+    "MgrDashboard.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2050,
+      "title": "G1 Painel da carteira",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "manager"
+    },
+    "MgrClient.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1700,
+      "title": "G2 Página do cliente",
+      "expand": "fill",
+      "page": "manager"
+    },
+    "MgrNewClient.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "G3 Cadastrar cliente (uma página)",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "manager"
+    },
+    "ChangeHistory.dc.html": {
+      "x": 0,
+      "y": 2140,
+      "w": 1440,
+      "h": 1500,
+      "title": "G4 Histórico de alterações",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "manager"
+    },
+    "AdminSettings.dc.html": {
+      "x": 1520,
+      "y": 2140,
+      "w": 1440,
+      "h": 1500,
+      "title": "G5 Configurações da agência",
+      "expand": "fill",
+      "page": "manager"
+    },
+    "Login.dc.html": {
+      "x": 3040,
+      "y": 2140,
+      "w": 1440,
+      "h": 900,
+      "title": "G6 Login (cliente e equipe)",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "manager"
+    },
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4700,
+      "title": "v1 Portal do cliente",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "archive"
+    },
+    "ReviewMainNoCRM.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 4300,
+      "title": "v1 Portal sem CRM",
+      "page": "archive"
+    },
+    "Mobile.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 390,
+      "h": 2760,
+      "title": "v1 Celular",
+      "page": "archive"
+    },
+    "ReviewLogin.dc.html": {
+      "x": 0,
+      "y": 5200,
+      "w": 1440,
+      "h": 6700,
+      "title": "v1 Login, todos os estados",
+      "page": "archive"
+    },
+    "ReviewClientTabs.dc.html": {
+      "x": 1520,
+      "y": 5200,
+      "w": 1440,
+      "h": 7500,
+      "title": "v1 Ficha do cliente, todas as abas",
+      "page": "archive"
+    },
+    "ReviewWizard.dc.html": {
+      "x": 3040,
+      "y": 5200,
+      "w": 1440,
+      "h": 6300,
+      "title": "v1 Cadastro, todas as etapas",
+      "page": "archive"
+    },
+    "AdminHome.dc.html": {
+      "x": 0,
+      "y": 13100,
+      "w": 1440,
+      "h": 1900,
+      "title": "v1 Painel do gestor",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "archive"
+    },
+    "Admin.dc.html": {
+      "x": 4560,
+      "y": 13100,
+      "w": 1440,
+      "h": 1900,
+      "title": "v1 Gerenciador de acessos",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "archive"
+    },
+    "Settings.dc.html": {
+      "x": 1520,
+      "y": 3800,
+      "w": 1440,
+      "h": 2000,
+      "title": "C7 Configurações e acessos",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "client"
+    },
+    "AdminClient.dc.html": {
+      "x": 1520,
+      "y": 15500,
+      "w": 1440,
+      "h": 1700,
+      "title": "v1 Ficha do cliente (interativo)",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "archive"
+    },
+    "AdminNewClient.dc.html": {
+      "x": 3040,
+      "y": 15500,
+      "w": 1440,
+      "h": 1200,
+      "title": "v1 Cadastro (interativo)",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "archive"
+    }
+  },
+  "order": [
+    "ClientOverview.dc.html",
+    "ClientAds.dc.html",
+    "ClientLeads.dc.html",
+    "ClientActivity.dc.html",
+    "ClientBudget.dc.html",
+    "ClientMobile.dc.html",
+    "MgrDashboard.dc.html",
+    "MgrClient.dc.html",
+    "MgrNewClient.dc.html",
+    "ChangeHistory.dc.html",
+    "AdminSettings.dc.html",
+    "Login.dc.html",
+    "Main.dc.html",
+    "ReviewMainNoCRM.dc.html",
+    "Mobile.dc.html",
+    "ReviewLogin.dc.html",
+    "ReviewClientTabs.dc.html",
+    "ReviewWizard.dc.html",
+    "AdminHome.dc.html",
+    "Admin.dc.html",
+    "Settings.dc.html",
+    "AdminClient.dc.html",
+    "AdminNewClient.dc.html"
+  ],
   "notes": {
-    "tc1": {"x": 0, "y": -300, "text": "Portal do cliente: uma pergunta por tela", "kind": "title1", "maxW": 4480, "page": "client"},
-    "tc2": {"x": 0, "y": 1840, "text": "Ações e acompanhamento", "kind": "title1", "maxW": 3430, "page": "client"},
-    "tm1": {"x": 0, "y": -300, "text": "Portal do gestor", "kind": "title1", "maxW": 4480, "page": "manager"},
-    "tm2": {"x": 0, "y": 1840, "text": "Histórico, configurações e login", "kind": "title1", "maxW": 4480, "page": "manager"},
-    "rules": {"x": 3520, "y": 2140, "w": 420, "text": "Regras do v2: 1) uma pergunta por tela; 2) no máximo 4 números grandes; 3) status sempre com ícone e texto; 4) cores das plataformas validadas para daltonismo (Google azul, Meta laranja, TikTok verde); 5) vermelho só na marca; 6) indicador sem dados some.", "fill": "blue", "size": "s", "page": "client"},
-    "archive": {"x": 0, "y": -300, "text": "Arquivo: versão 1 (para comparar)", "kind": "title1", "maxW": 4480, "page": "archive"}
+    "tc1": {
+      "x": 0,
+      "y": -300,
+      "text": "Portal do cliente: uma pergunta por tela",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "client"
+    },
+    "tc2": {
+      "x": 0,
+      "y": 1840,
+      "text": "Ações e acompanhamento",
+      "kind": "title1",
+      "maxW": 3430,
+      "page": "client"
+    },
+    "tm1": {
+      "x": 0,
+      "y": -300,
+      "text": "Portal do gestor",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "manager"
+    },
+    "tm2": {
+      "x": 0,
+      "y": 1840,
+      "text": "Histórico, configurações e login",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "manager"
+    },
+    "rules": {
+      "x": 3520,
+      "y": 2140,
+      "w": 420,
+      "text": "Regras do v2: 1) uma pergunta por tela; 2) no máximo 4 números grandes; 3) status sempre com ícone e texto; 4) cores das plataformas validadas para daltonismo (Google azul, Meta laranja, TikTok verde); 5) vermelho só na marca; 6) indicador sem dados some.",
+      "fill": "blue",
+      "size": "s",
+      "page": "client"
+    },
+    "archive": {
+      "x": 0,
+      "y": -300,
+      "text": "Arquivo: versão 1 (para comparar)",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "archive"
+    }
   },
   "designSystems": []
 }

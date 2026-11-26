@@ -1,6 +1,7 @@
 # Astoundz production stack (one server). Usage: see deploy/README.md
 #   cp .env.example .env  (fill in, chmod 600)  &&  docker compose up -d
 # Only Caddy is published to the internet (80/443). Everything else talks on the private "astoundz" network.
+name: astoundz                    # fixed project name, so volume names (astoundz_*) don't depend on the folder name
 services:
   caddy:
     image: caddy:2
@@ -10,6 +11,7 @@ services:
       ACME_EMAIL: ${ACME_EMAIL}
       N8N_DOMAIN: ${N8N_DOMAIN}
       WA_DOMAIN: ${WA_DOMAIN}
+      WA_ALLOWED_IPS: ${WA_ALLOWED_IPS:-127.0.0.1/32}
       PORTAL_DOMAIN: ${PORTAL_DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
@@ -88,6 +90,7 @@ services:
       CACHE_LOCAL_ENABLED: "false"
       CONFIG_SESSION_PHONE_CLIENT: Astoundz
       LOG_LEVEL: ERROR,WARN,INFO
+    ports: ["127.0.0.1:8080:8080"]          # for an SSH tunnel (QR code, manager screen) without opening it to the internet
     volumes: [evolution_instances:/evolution/instances]
     networks: [astoundz]
 
@@ -111,7 +114,7 @@ services:
     networks: [astoundz]
 
   uptime:                         # health monitor (Uptime Kuma). Open through an SSH tunnel: ssh -L 3001:localhost:3001 ...
-    image: louislam/uptime-kuma:1
+    image: louislam/uptime-kuma:${UPTIME_KUMA_VERSION:-1.23.16}   # pin a tested version
     restart: unless-stopped
     ports: ["127.0.0.1:3001:3001"]
     volumes: [uptime_data:/app/data]

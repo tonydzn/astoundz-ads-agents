@@ -13,6 +13,9 @@ To keep token use low, the review reads data that was already fetched once (see 
 python3 tools/snapshot.py show            # all clients: yesterday, 7-day avg, month to date, pacing, signals
 python3 tools/snapshot.py show --client <slug>   # one client
 ```
+The snapshot also carries each platform's **account status, billing, disapproved ads and tracking health** from the
+hourly intraday guard, so status problems show up as signals without extra platform queries. Spend, cap and status
+alerts during the day are raised by the guard itself (every hour); the daily check doesn't need to repeat them.
 If the snapshot for yesterday is missing (sync late), the command builds it. If Supabase is unreachable, say so,
 fall back to platform queries for that run, and list it as skipped data in the output. Never imply data was read.
 
@@ -36,6 +39,8 @@ Specialists query the platform only for what the snapshot doesn't cover (search 
 ## 4. Log the daily review for every client
 Write the action log + Supabase `action_log` entry for **every** client reviewed, with this exact `client_summary`:
 **"We reviewed budgets, pacing and results on every platform."**
+If a platform had no data (signal `data_missing`) or a connector was down, name only the platforms actually reviewed
+(e.g. "We reviewed budgets, pacing and results on Google and Meta.") and raise the matching alert.
 Add one more `client_summary` per meaningful change actually made (e.g. "Blocked 6 irrelevant searches to focus budget on
 homeowners"). The client assistant (A20) quotes only these entries, so never log a change that didn't happen.
 

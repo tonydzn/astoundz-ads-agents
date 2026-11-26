@@ -36,10 +36,16 @@
     </section>
 
     <section aria-labelledby="att-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
-      <h2 id="att-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Do first ({{todoCount}})</h2>
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="att-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">Do first ({{todoCount}})</h2>
+        <span style="font-size: 12px; color: #5E6068">From today's 3:30 AM check of every client · {{quiet}} with nothing to flag</span>
+      </div>
+      <div role="group" aria-label="Filter" style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.on}}" aria-pressed="{{c.p}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+      </div>
       <sc-for list="{{todo}}" as="t" hint-placeholder-count="4">
-        <div style="display: grid; grid-template-columns: 110px 170px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid #EFEFF2; font-size: 14px">
-          <span style="{{t.pill}}">{{t.sev}}</span><strong>{{t.client}}</strong><span style="min-width: 0">{{t.text}}</span>
+        <div style="display: grid; grid-template-columns: 100px 170px 190px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid #EFEFF2; font-size: 14px">
+          <span style="{{t.pill}}">{{t.sev}}</span><strong>{{t.client}}</strong><span style="font-size: 13px; font-weight: 600; color: #3E4047">{{t.kind}}</span><span style="min-width: 0">{{t.text}}</span>
           <button style="min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9CBD1; background: #FFFFFF; font-size: 13px; font-weight: 600">{{t.cta}}</button>
         </div>
       </sc-for>
@@ -67,30 +73,52 @@
       </div>
       <span style="font-size: 12px; color: #5E6068">Black line on the bars = how much of the month has passed (83%). Sample data.</span>
     </section>
+    <section aria-labelledby="ai-h" style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><h2 id="ai-h" style="margin: 0; font: 600 18px/1.25 'Space Grotesk', sans-serif">AI usage this month</h2><span style="font-size: 12px; color: #5E6068">Nov 1–25 · all clients · recorded on every call</span></div>
+      <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap"><div style="position: relative; flex: 1 1 320px; height: 12px; background: #EFEFF2; border-radius: 999px"><div style="position: absolute; inset: 0 auto 0 0; width: 44%; background: #2a78d6; border-radius: 999px"></div><div aria-hidden="true" style="position: absolute; left: 83%; top: -4px; width: 2px; height: 20px; background: #1F2023"></div></div><span style="font-size: 14px"><strong>$88</strong> of the $200 monthly limit · <span style="color: #15803D; font-weight: 600">✓ on track</span></span></div>
+      <div style="overflow-x: auto"><table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px">
+        <thead><tr style="text-align: left; color: #5E6068; font-size: 12px"><th style="padding: 8px">Where</th><th style="padding: 8px; text-align: right">Runs / calls</th><th style="padding: 8px; text-align: right">Tokens</th><th style="padding: 8px; text-align: right">From cache</th><th style="padding: 8px; text-align: right">Est. cost</th></tr></thead>
+        <tbody style="font-variant-numeric: tabular-nums">
+          <tr style="border-top: 1px solid #EFEFF2"><td style="padding: 9px 8px">Daily reviews (all clients)</td><td style="padding: 9px 8px; text-align: right">125</td><td style="padding: 9px 8px; text-align: right">11.2M</td><td style="padding: 9px 8px; text-align: right">46%</td><td style="padding: 9px 8px; text-align: right">$51</td></tr>
+          <tr style="border-top: 1px solid #EFEFF2"><td style="padding: 9px 8px">Client WhatsApp assistant</td><td style="padding: 9px 8px; text-align: right">2,140</td><td style="padding: 9px 8px; text-align: right">7.9M</td><td style="padding: 9px 8px; text-align: right">38%</td><td style="padding: 9px 8px; text-align: right">$24</td></tr>
+          <tr style="border-top: 1px solid #EFEFF2"><td style="padding: 9px 8px">Weekly and monthly reviews</td><td style="padding: 9px 8px; text-align: right">22</td><td style="padding: 9px 8px; text-align: right">2.6M</td><td style="padding: 9px 8px; text-align: right">41%</td><td style="padding: 9px 8px; text-align: right">$13</td></tr>
+          <tr style="border-top: 1px solid #D6D8DD; font-weight: 700"><td style="padding: 9px 8px">Total</td><td style="padding: 9px 8px; text-align: right">2,287</td><td style="padding: 9px 8px; text-align: right">21.7M</td><td style="padding: 9px 8px; text-align: right">43%</td><td style="padding: 9px 8px; text-align: right">$88</td></tr>
+        </tbody></table></div>
+      <span style="font-size: 12px; color: #5E6068">Black line = how much of the month has passed. Source: llm_usage. Sample data.</span>
+    </section>
   </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { mine: true }; }
+  constructor(props) { super(props); this.state = { mine: true, sev: 'all' }; }
   renderVals() {
     const { mine } = this.state;
     const SEV = { Urgent: ['#B42318', '#FDECEA', '⬤ Urgent'], Today: ['#9A5B00', '#FEF3E2', '▲ Today'], OK: ['#15803D', '#E5F4EA', '✓ OK'], Watch: ['#9A5B00', '#FEF3E2', '▲ Watch'] };
     const pill = (k) => 'display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: ' + SEV[k][0] + '; background: ' + SEV[k][1];
-    const todo = [
-      ['Urgent', 'Gulf Coast HVAC', 'Meta ad account disconnected 3 h ago. Ads still running, data is not syncing.', 'Reconnect'],
-      ['Today', 'Bayou City Roofing', 'Client has not answered the Google budget increase (expires in 2 days).', 'Send reminder'],
-      ['Today', 'Lone Star Dental', 'Spend at 96% of the monthly cap with 5 days left. Auto-pause at 100%.', 'Review budget'],
-      ['Today', 'Clear Lake Plumbing', 'Cost per lead $58, target $45, for 3 days in a row.', 'Open client']
-    ].map(([s, client, text, cta]) => ({ sev: SEV[s][2], pill: pill(s), client, text, cta }));
+    // Filled automatically from the daily snapshot signals (tools/snapshot.py, 3:30 AM) + approvals waiting on clients. No AI needed.
+    const ALL = [
+      ['Urgent', 'Gulf Coast HVAC', 'Tracking check · Meta', '0 conversions yesterday after a steady week (avg 6/day). Ads still spending $210/day.', 'Check tracking'],
+      ['Urgent', 'Lone Star Dental', 'Near monthly cap', 'Spend at 96% of the cap with 5 days left. Ads pause automatically at 100%.', 'Review budget'],
+      ['Watch', 'Clear Lake Plumbing', 'Cost above target · Google', '7-day cost per lead $58 vs $45 target.', 'Open client'],
+      ['Watch', 'Katy Kitchen Remodel', 'Spend swing · Meta', 'Spend +42% vs the 7-day average ($310 vs $218).', 'Open client'],
+      ['Today', 'Bayou City Roofing', 'Approval waiting', 'Client has not answered the Google budget increase (expires in 2 days).', 'Send reminder']
+    ];
+    const sevKey = { Urgent: 'urgent', Watch: 'watch', Today: 'watch' };
+    const visible = ALL.filter((t) => this.state.sev === 'all' || sevKey[t[0]] === this.state.sev);
+    const todo = visible.map(([s, client, kind, text, cta]) => ({ sev: SEV[s][2], pill: pill(s), client, kind, text, cta }));
+    const chip = (key, label) => ({ label, p: String(this.state.sev === key), on: () => this.setState({ sev: key }),
+      style: 'min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (this.state.sev === key ? 'background: #1F2023; color: #FFFFFF; border: 1px solid #1F2023' : 'background: #FFFFFF; color: #1F2023; border: 1px solid #C9CBD1') });
+    const nU = ALL.filter((t) => t[0] === 'Urgent').length;
+    const chips = [chip('all', 'All (' + ALL.length + ')'), chip('urgent', '⬤ Urgent (' + nU + ')'), chip('watch', '▲ Watch (' + (ALL.length - nU) + ')')];
     const R = [
-      ['Gulf Coast HVAC', 'Jessica', 'Urgent', 0.71, '$41.20', 45, 288, 'Google · Meta', '!  Meta not synced', true],
+      ['Gulf Coast HVAC', 'Jessica', 'Urgent', 0.71, '$41.20', 45, 288, 'Google · Meta', 'Today 6:10 AM', true],
       ['Lone Star Dental', 'Jessica', 'Watch', 0.96, '$62.10', 70, 141, 'Google · Meta', 'Today 6:10 AM', true],
       ['Clear Lake Plumbing', 'Marcus', 'Watch', 0.80, '$58.00', 45, 173, 'Google', 'Today 6:08 AM', false],
       ['Bayou City Roofing', 'Jessica', 'OK', 0.79, '$28.74', 40, 412, 'Google · Meta · TikTok', 'Today 6:12 AM', true],
       ['Heights Pet Clinic', 'Jessica', 'OK', 0.84, '$19.30', 25, 226, 'Google · Meta', 'Today 6:11 AM', true],
       ['Memorial Law Group', 'Marcus', 'OK', 0.81, '$96.40', 120, 64, 'Google', 'Today 6:09 AM', false],
-      ['Katy Kitchen Remodel', 'Jessica', 'OK', 0.78, '$44.80', 55, 97, 'Meta · TikTok', 'Today 6:12 AM', true],
+      ['Katy Kitchen Remodel', 'Jessica', 'Watch', 0.78, '$44.80', 55, 97, 'Meta · TikTok', 'Today 6:12 AM', true],
       ['Spring Auto Glass', 'Ana', 'OK', 0.82, '$22.10', 30, 310, 'Google · Meta', 'Today 6:07 AM', false]
     ].filter((r) => !mine || r[9]);
     const rows = R.map(([name, mgr, h, used, cpl, tgt, leads, pf, rev]) => { const v = Number(cpl.slice(1)); const over = v > tgt;
@@ -102,9 +130,9 @@ class Component extends DCLogic {
     const btn = (on) => 'min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; ' + (on ? 'background: #1F2023; color: #FFFFFF; border: 1px solid #1F2023' : 'background: #FFFFFF; color: #1F2023; border: 1px solid #C9CBD1');
     return {
       scopes: [{ label: 'My clients (5)', p: String(mine), on: () => this.setState({ mine: true }), style: btn(mine) }, { label: 'All clients (18)', p: String(!mine), on: () => this.setState({ mine: false }), style: btn(!mine) }],
-      kpis: mine ? [{ l: 'Clients', v: '5', n: '4 healthy · 1 urgent' }, { l: 'Spend this month', v: '$48,920', n: 'of $61,500 planned' }, { l: 'Leads this month', v: '1,164', n: '▲ 12% vs October' }, { l: 'Waiting on clients', v: '3', n: 'approvals not answered' }]
+      kpis: mine ? [{ l: 'Clients', v: '5', n: '2 urgent · 2 to watch · 1 ok' }, { l: 'Spend this month', v: '$48,920', n: 'of $61,500 planned' }, { l: 'Leads this month', v: '1,164', n: '▲ 12% vs October' }, { l: 'Waiting on clients', v: '3', n: 'approvals not answered' }]
         : [{ l: 'Clients', v: '18', n: '15 healthy · 2 watch · 1 urgent' }, { l: 'Spend this month', v: '$163,400', n: 'of $201,000 planned' }, { l: 'Leads this month', v: '4,082', n: '▲ 9% vs October' }, { l: 'Waiting on clients', v: '7', n: 'approvals not answered' }],
-      todo, todoCount: String(todo.length), rows
+      todo, todoCount: String(todo.length), chips, quiet: mine ? '1 client' : '13 clients', rows
     };
   }
 }

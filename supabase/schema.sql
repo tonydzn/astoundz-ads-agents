@@ -235,6 +235,93 @@ alter table alert_recipients enable row level security;
 alter table alert_events     enable row level security;
 alter table clients        enable row level security;
 alter table portal_users   enable row level security;
+-- Ad-level results for the portal's Ads page (synced daily by n8n workflow 5, same run as daily_metrics).
+-- Additive numbers only: they can be summed over any period.
+create table if not exists ad_daily_metrics (
+  client_id      uuid not null references clients(id) on delete cascade,
+  date           date not null,
+  platform       text not null check (platform in ('google','meta','tiktok')),
+  campaign_id    text not null,
+  ad_id          text not null,
+  spend_usd      numeric(12,2) not null default 0,
+  impressions    bigint not null default 0,
+  clicks         bigint not null default 0,
+  conversions    numeric(12,2) not null default 0,
+  conv_value_usd numeric(12,2) not null default 0,
+  video_views    bigint,                               -- Meta/TikTok video ads
+  primary key (client_id, date, platform, ad_id)
+);
+create index if not exists ad_daily_metrics_client_date on ad_daily_metrics (client_id, date);
+
+-- One row per ad: name, format and preview image (stored in Supabase Storage, never hot-linked to the platform).
+create table if not exists ads (
+  client_id     uuid not null references clients(id) on delete cascade,
+  platform      text not null check (platform in ('google','meta','tiktok')),
+  ad_id         text not null,
+  campaign_id   text not null,
+  name          text not null,
+  ad_type       text,                                  -- Search ad, Performance Max, Reel, Video, Image...
+  status        text,                                  -- active | paused | removed
+  thumbnail_url text,
+  team_note     text,                                  -- "What we are doing with it" (written by the team, client-facing)
+  updated_at    timestamptz not null default now(),
+  primary key (client_id, platform, ad_id)
+);
+
+-- Non-additive numbers (reach, frequency, impression share) can't be summed across days: the sync asks the
+-- platform for each standard period (yesterday, last 7 days, this month, last month) and stores the result here.
+create table if not exists ad_period_stats (
+  client_id         uuid not null references clients(id) on delete cascade,
+  platform          text not null check (platform in ('google','meta','tiktok')),
+  ad_id             text not null,
+  period            text not null check (period in ('yesterday','last_7d','this_month','last_month')),
+  reach             bigint,
+  frequency         numeric(6,2),
+  impression_share  numeric(5,2),                      -- Google Search, %
+  top_of_page_rate  numeric(5,2),                      -- Google Search, %
+  updated_at        timestamptz not null default now(),
+  primary key (client_id, platform, ad_id, period)
+);
+
+-- Token use per model call (concierge) or per routine run (Claude Code headless), to follow AI cost month by month.
+-- Internal: staff only (policy in portal_auth.sql). No message text is stored.
+create table if not exists llm_usage (
+  id            bigint generated always as identity primary key,
+  at            timestamptz not null default now(),
+  component     text not null,                      -- concierge | claude-code
+  task          text,                               -- report | chat | retry | daily-check | weekly-review ...
+  model         text,
+  client_id     uuid references clients(id) on delete set null,
+  input_tokens  bigint,
+  output_tokens bigint,
+  cache_read_input_tokens     bigint,
+  cache_creation_input_tokens bigint,
+  cost_usd      numeric(10,4)                       -- when the tool reports it (Claude Code JSON output)
+);
+create index if not exists llm_usage_at on llm_usage (at);
+alter table llm_usage enable row level security;
+
+-- Latest intraday check per client and platform (n8n workflow 14, hourly). Read by tools/intraday_guard.py (alerts,
+-- auto-pause at the cap) and by the morning snapshot (account status, billing, disapprovals, tracking). Internal only.
+create table if not exists intraday_status (
+  client_id      uuid not null references clients(id) on delete cascade,
+  platform       text not null check (platform in ('google','meta','tiktok')),
+  checked_at     timestamptz not null default now(),
+  spend_today    numeric(12,2) not null default 0,
+  daily_budget   numeric(12,2),
+  impressions_today bigint,
+  account_status text,                       -- active | suspended | under_review | disabled ...
+  billing_ok     boolean,
+  billing_note   text,
+  disapproved_ads int not null default 0,
+  active_ads     int,
+  campaigns_no_delivery_6h int not null default 0,
+  tracking_ok    boolean,
+  tracking_note  text,
+  primary key (client_id, platform)
+);
+alter table intraday_status enable row level security;
+
 -- Daily client snapshot (tools/snapshot.py): one compact view per client and data day, built after the sync and read
 -- by every agent and routine, so the same numbers are fetched once. Internal: no portal policy.
 create table if not exists client_snapshots (
@@ -248,6 +335,9 @@ create table if not exists client_snapshots (
 alter table client_snapshots enable row level security;
 
 alter table daily_metrics  enable row level security;
+alter table ad_daily_metrics enable row level security;
+alter table ads              enable row level security;
+alter table ad_period_stats  enable row level security;
 alter table forecasts      enable row level security;
 alter table action_log     enable row level security;
 alter table approvals      enable row level security;
@@ -258,6 +348,12 @@ alter table agent_scores   enable row level security;
 create policy portal_read_client on clients for select
   using (id in (select client_id from portal_users where user_id = auth.uid()));
 create policy portal_read_metrics on daily_metrics for select
+  using (client_id in (select client_id from portal_users where user_id = auth.uid()));
+create policy portal_read_ad_metrics on ad_daily_metrics for select
+  using (client_id in (select client_id from portal_users where user_id = auth.uid()));
+create policy portal_read_ads on ads for select
+  using (client_id in (select client_id from portal_users where user_id = auth.uid()));
+create policy portal_read_ad_stats on ad_period_stats for select
   using (client_id in (select client_id from portal_users where user_id = auth.uid()));
 create policy portal_read_forecasts on forecasts for select
   using (client_id in (select client_id from portal_users where user_id = auth.uid()));

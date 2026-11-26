@@ -22,6 +22,7 @@
         <a href="ClientLeads.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Leads</a>
         <a href="ClientActivity.dc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #1F2023; color: #FFFFFF; text-decoration: none">Activity</a>
         <a href="ClientBudget.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Budget &amp; reports</a>
+        <a href="Settings.dc.html" style="padding: 10px 12px; color: #3E4047; text-decoration: none">Settings</a>
       </nav>
     </div>
   </header>
@@ -94,9 +95,9 @@ class Component extends DCLogic {
     const PC = { Google: '#2a78d6', Meta: '#eb6834', TikTok: '#1baf7a', All: '#5E6068' };
     const it = (pf, text) => ({ pf, text, dot: 'width: 8px; height: 8px; border-radius: 50%; background: ' + PC[pf] });
     const days = [
-      { day: 'Today', items: [it('All', 'Daily review: budgets, bids and search terms checked on every platform'), it('Google', 'Raised bids 10% on "roof repair near me" between 7 and 10 AM')] },
+      { day: 'Today', items: [it('All', 'We reviewed budgets, pacing and results on every platform'), it('Google', 'Raised bids 10% on "roof repair near me" between 7 and 10 AM')] },
       { day: 'Yesterday', items: [it('Google', 'Blocked 6 irrelevant searches, like "roofing jobs" and "DIY shingles"'), it('TikTok', 'Paused the hail video; the drone video brings leads cheaper')] },
-      { day: 'Nov 24', items: [it('Meta', 'Added 2 new before/after photos to the Facebook ads'), it('All', 'Daily review: all platforms within plan')] },
+      { day: 'Nov 24', items: [it('Meta', 'Added 2 new before/after photos to the Facebook ads'), it('All', 'We reviewed budgets, pacing and results on every platform')] },
       { day: 'Nov 22', items: [it('Meta', 'Moved $40/day to Facebook Feed, where leads cost less')] }
     ];
     const pill = (c, bg) => 'flex: none; align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: ' + c + '; background: ' + bg;

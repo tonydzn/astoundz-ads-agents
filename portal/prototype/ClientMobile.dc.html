@@ -39,12 +39,19 @@
       </sc-for>
     </section>
     <section style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 600 16px 'Space Grotesk', sans-serif">Your ads this month</h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 8px">
+        <sc-for list="{{adStats}}" as="s" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #5E6068">{{s.k}}</span><span style="font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{s.v}}</span></div></sc-for>
+      </div>
+      <span style="font-size: 12px; color: #1F5FAD; font-weight: 600">See every ad →</span>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
       <h2 style="margin: 0; font: 600 16px 'Space Grotesk', sans-serif">What your team did</h2>
       <sc-for list="{{act}}" as="a" hint-placeholder-count="3"><div style="font-size: 14px; line-height: 1.45; padding-top: 8px; border-top: 1px solid #EFEFF2"><span style="display: block; font-size: 12px; color: #5E6068">{{a.w}}</span>{{a.t}}</div></sc-for>
     </section>
     <section style="background: #FFFFFF; border: 1px solid #E3E4E8; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
       <h2 style="margin: 0; font: 600 16px 'Space Grotesk', sans-serif">Best ad</h2>
-      <div style="display: flex; gap: 12px; align-items: center"><span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 10px; background: #2a78d6; flex: none"></span><span style="font-size: 14px"><strong>Roof Repair Houston: Free Inspection</strong><span style="display: block; color: #3E4047">142 leads · $25.42 each</span></span></div>
+      <div style="display: flex; gap: 12px; align-items: center"><span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 10px; background: #2a78d6; flex: none"></span><span style="font-size: 14px"><strong>Roof Repair Houston: Free Inspection</strong><span style="display: block; color: #3E4047">142 leads · $25.42 each</span><span style="display: block; font-size: 12px; color: #5E6068">$3,610 invested · 61,900 impressions · 6.80% CTR</span></span></div>
     </section>
   </main>
   <nav aria-label="Portal" style="margin-top: auto; position: sticky; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3E4E8; display: grid; grid-template-columns: repeat(5, 1fr); font-size: 11px; font-weight: 600; text-align: center">
@@ -62,7 +69,8 @@ class Component extends DCLogic {
         { label: 'Invested', value: '$11,840', note: '79% of plan', c: '#5E6068' }, { label: 'Revenue', value: '$184,200', note: '41 jobs won', c: '#5E6068' }],
       bars: s.map((v) => 'flex: 1; border-radius: 3px 3px 0 0; background: #2a78d6; height: ' + Math.round(v / 21 * 100) + 'px'),
       ch: [['Google', '$26.57', '✓ below target'], ['Facebook', '$31.09', '✓ below target'], ['TikTok (test)', '$46.25', '! testing']].map(([name, cpl, s], i) => ({ name, cpl, s, sc: i < 2 ? '#15803D' : '#9A5B00', dot: 'width: 10px; height: 10px; border-radius: 50%; background: ' + PC[i] })),
-      act: [{ w: 'Today', t: 'Daily review on every platform' }, { w: 'Yesterday', t: 'Blocked 6 irrelevant searches' }, { w: 'Nov 24', t: 'New before/after photos on Facebook' }]
+      adStats: [['Invested', '$11,840'], ['Impressions', '1,008,400'], ['Clicks', '15,400'], ['CTR', '1.53%'], ['Cost per click', '$0.77'], ['Leads', '412']].map(([k, v]) => ({ k, v })),
+      act: [{ w: 'Today', t: 'We reviewed budgets, pacing and results on every platform' }, { w: 'Yesterday', t: 'Blocked 6 irrelevant searches' }, { w: 'Nov 24', t: 'New before/after photos on Facebook' }]
     };
   }
 }

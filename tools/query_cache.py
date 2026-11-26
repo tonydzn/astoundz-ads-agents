@@ -28,7 +28,9 @@ except ImportError:  # pragma: no cover
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE_DIR = os.environ.get("QUERY_CACHE_DIR", os.path.join(ROOT, ".cache", "queries"))
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
-PII_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s().-]{8,}\d")
+# Emails, and phone numbers written the way people write them: "+1 713 555 0142", "+17135550142", "(713) 555-0142".
+# Plain digit runs (campaign IDs, cost_micros) and Google customer IDs (482-119-3307) are allowed.
+PII_RE = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}|\+\d[\d\s().-]{9,16}\d|\(\d{3}\)\s?\d{3}[\s.-]\d{4}", re.I)
 
 
 def _now() -> datetime:

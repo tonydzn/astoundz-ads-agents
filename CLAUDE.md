@@ -76,6 +76,8 @@ Queue items (budget changes, pauses, adjustments) are also sent to WhatsApp with
 `APPROVE <code>` / `REJECT <code>` there (n8n workflow 10). Launches, targeting changes and page publishing are approved here or in the portal, never over WhatsApp.
 
 ## Alerts
+The **intraday guard** (n8n workflow 14 + `tools/intraday_guard.py`, hourly, no AI) already raises spend, cap, account,
+billing, disapproval, delivery and tracking alerts and pauses a client at 100% of the cap; don't duplicate those.
 When you or a subagent detects a problem from the catalog (`playbooks/alerts.md`), raise it with
 `python3 tools/send_alert.py --code AL-xx --client <slug> ...`. Alerts go to WhatsApp (Evolution API via n8n), **in English**,
 and are logged in the client portal. One alert per problem, with evidence, what was done, and what's suggested. Never include lead PII.

@@ -3,6 +3,9 @@
 POST /inbound        {"from": "<jid or phone>", "text": "..."}   -> {"deliver": [{"instance","to","text"}], ...}
 POST /daily-reports  {}                                           -> {"deliver": [...]}
 POST /snapshots      {"date": "YYYY-MM-DD"?}                      -> {"built": n, "with_signals": n}  (after the daily sync)
+POST /guard           {}                                           -> {"checked", "alerts", "actions": [{"client","platform","action":"pause_all"}]}
+                     hourly intraday guard (workflow 14): raises alerts; n8n executes the returned pauses
+POST /snapshots/check {"date"?}                                   -> {"missing": [...]}; raises AL-28 if any (04:30)
 GET  /health
 
 Every request must carry the header X-Concierge-Secret = $CONCIERGE_SECRET. n8n sends each `deliver` item through
@@ -15,6 +18,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .data import Supabase
+from . import llm
 from .llm import generate
 from .service import Concierge
 
@@ -49,6 +53,28 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, concierge.handle_inbound(payload["from"], text))
             if self.path == "/daily-reports":
                 return self._send(200, concierge.daily_reports())
+            if self.path == "/guard":
+                import intraday_guard
+                import snapshot
+                import send_alert
+                from .service import raise_alert
+                res = intraday_guard.run_all(snapshot._DB())
+                sent = 0
+                for a in res["alerts"]:
+                    kw = {k: v for k, v in a.items() if k not in ("code", "client")}
+                    sent += bool(raise_alert(a["code"], a["client"], **kw))
+                return self._send(200, {"checked": res["checked"], "alerts": sent, "actions": res["actions"]})
+            if self.path == "/snapshots/check":
+                import snapshot
+                from datetime import date as _date
+                from .service import raise_alert, AGENCY_SLUG
+                day = _date.fromisoformat(payload["date"]) if payload.get("date") else snapshot.default_day()
+                miss = snapshot.missing(day)
+                if miss:
+                    raise_alert("AL-28", AGENCY_SLUG, platform="multi",
+                                evidence=f"No snapshot for {day.isoformat()}: {', '.join(miss[:20])}",
+                                suggested_action="Check workflow 5 (sync) and POST /snapshots")
+                return self._send(200, {"date": day.isoformat(), "missing": miss})
             if self.path == "/snapshots":
                 import snapshot  # tools/snapshot.py (on sys.path via service.py)
                 from datetime import date as _date
@@ -68,7 +94,9 @@ def main() -> None:
     global concierge
     if not SECRET:
         sys.exit("CONCIERGE_SECRET is required")
-    concierge = Concierge(Supabase(), generate)
+    db = Supabase()
+    llm.USAGE_SINK = lambda rec: db.insert("llm_usage", rec)
+    concierge = Concierge(db, generate)
     port = int(os.environ.get("PORT", "8090"))
     print(f"concierge listening on :{port}", file=sys.stderr)
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

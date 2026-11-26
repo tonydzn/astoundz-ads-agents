@@ -11,7 +11,7 @@ mkdir -p "$DIR"
 
 docker compose exec -T postgres pg_dumpall -U "$PG_USER" | gzip > "$DIR/postgres.sql.gz"
 for v in n8n_data evolution_instances uptime_data; do
-  docker run --rm -v "deploy_${v}:/v:ro" -v "$DIR:/out" alpine tar czf "/out/${v}.tgz" -C /v .
+  docker run --rm -v "astoundz_${v}:/v:ro" -v "$DIR:/out" alpine tar czf "/out/${v}.tgz" -C /v .
 done
 
 restic snapshots >/dev/null 2>&1 || restic init

@@ -29,8 +29,17 @@ crontab -e   # 30 2 * * *  /opt/astoundz/astoundz-ads-agents/deploy/backup.sh >>
 | Concierge | `http://concierge:8090` (header `X-Concierge-Secret`) |
 | Alerts webhook (from tools on the server) | `http://n8n:5678/webhook/alerts` |
 
-Public: `https://N8N_DOMAIN` (n8n editor + webhooks) and `https://WA_DOMAIN` (Evolution API, protected by its API key).
+Public: `https://N8N_DOMAIN` (n8n editor + webhooks). `https://WA_DOMAIN` (Evolution API) answers only the IPs in
+`WA_ALLOWED_IPS` (plus Meta's webhook path); from anywhere else use the SSH tunnel:
+`ssh -L 8080:localhost:8080 <admin-user>@<server>` and open http://localhost:8080/manager to scan the QR code.
 Uptime Kuma is only on localhost: `ssh -L 3001:localhost:3001 <admin-user>@<server>` and open http://localhost:3001.
+
+## Agent routines on the server (user `agents`)
+```bash
+0 7 * * *  cd ~/astoundz-ads-agents && claude -p "/daily-check" --output-format json | python3 tools/usage_log.py --task daily-check >> ~/daily-check.log 2>&1
+0 8 * * 1  cd ~/astoundz-ads-agents && claude -p "/weekly-review" --output-format json | python3 tools/usage_log.py --task weekly-review >> ~/weekly.log 2>&1
+```
+Token use of every run (and of every WhatsApp reply) goes to Supabase `llm_usage`; monthly totals in the view `llm_usage_monthly`.
 
 ## Update
 ```bash
