@@ -1,0 +1,140 @@
+# Astoundz production stack (one server). Usage: see deploy/README.md
+#   cp .env.example .env  (fill in, chmod 600)  &&  docker compose up -d
+# Only Caddy is published to the internet (80/443). Everything else talks on the private "astoundz" network.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      N8N_DOMAIN: ${N8N_DOMAIN}
+      WA_DOMAIN: ${WA_DOMAIN}
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [astoundz]
+
+  postgres:                       # internal database for n8n and Evolution API (client data lives in Supabase)
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: n8n
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER}"]
+      interval: 10s
+      retries: 5
+    networks: [astoundz]
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis_data:/data]
+    networks: [astoundz]
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+    restart: unless-stopped
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: ${PG_USER}
+      DB_POSTGRESDB_PASSWORD: ${PG_PASSWORD}
+      N8N_HOST: ${N8N_DOMAIN}
+      N8N_PROTOCOL: https
+      WEBHOOK_URL: https://${N8N_DOMAIN}/
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      GENERIC_TIMEZONE: America/Chicago
+      TZ: America/Chicago
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_RUNNERS_ENABLED: "true"
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "336"
+    volumes: [n8n_data:/home/node/.n8n]
+    networks: [astoundz]
+
+  evolution-api:                  # WhatsApp: instance "astoundz-alerts" (team) and "astoundz-clients" (A20)
+    image: ${EVOLUTION_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+    environment:
+      SERVER_URL: https://${WA_DOMAIN}
+      SERVER_PORT: "8080"
+      LANGUAGE: en
+      TELEMETRY_ENABLED: "false"
+      DEL_INSTANCE: "false"
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://${PG_USER}:${PG_PASSWORD}@postgres:5432/evolution?schema=evolution_api
+      DATABASE_CONNECTION_CLIENT_NAME: astoundz
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: evolution
+      CACHE_LOCAL_ENABLED: "false"
+      CONFIG_SESSION_PHONE_CLIENT: Astoundz
+      LOG_LEVEL: ERROR,WARN,INFO
+    volumes: [evolution_instances:/evolution/instances]
+    networks: [astoundz]
+
+  concierge:                      # A20 WhatsApp client assistant. Not public: only n8n calls it (http://concierge:8090)
+    build:
+      context: ..
+      dockerfile: concierge/Dockerfile
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      CONCIERGE_SECRET: ${CONCIERGE_SECRET}
+      CONCIERGE_MODEL: ${CONCIERGE_MODEL:-claude-sonnet-5-5}              # writes recaps and answers
+      CONCIERGE_ESCALATION_MODEL: ${CONCIERGE_ESCALATION_MODEL:-claude-opus-5-5}  # only for guardrail rewrites
+      CONCIERGE_EFFORT_CHAT: ${CONCIERGE_EFFORT_CHAT:-medium}
+      CONCIERGE_EFFORT_REPORT: ${CONCIERGE_EFFORT_REPORT:-low}
+      ALERTS_WEBHOOK_URL: http://n8n:5678/webhook/alerts
+      ALERTS_WEBHOOK_SECRET: ${ALERTS_WEBHOOK_SECRET}
+      AGENCY_CLIENT_SLUG: astoundz
+    networks: [astoundz]
+
+  uptime:                         # health monitor (Uptime Kuma). Open through an SSH tunnel: ssh -L 3001:localhost:3001 ...
+    image: louislam/uptime-kuma:1
+    restart: unless-stopped
+    ports: ["127.0.0.1:3001:3001"]
+    volumes: [uptime_data:/app/data]
+    networks: [astoundz]
+
+  # portal:                       # phase 2: client + manager portal (Next.js + Supabase Auth), built from portal/
+  #   build: ../portal
+  #   restart: unless-stopped
+  #   environment:
+  #     NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL}
+  #     NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+  #     SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}   # server-side only, never in the browser bundle
+  #   networks: [astoundz]
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:
+  redis_data:
+  n8n_data:
+  evolution_instances:
+  uptime_data:
+
+networks:
+  astoundz:
+    name: astoundz

@@ -24,7 +24,7 @@ n8n can also expose workflows as MCP tools (MCP Server Trigger node), so the age
 | 2 | Scheduled routines | Cron (07:00 daily, Mon weekly, 1st monthly) | Trigger the `/daily-check`, `/weekly-review` and `/monthly-review` runs | A0 | 3 |
 | 3 | Alerts | *(replaced by workflow 9)* | Agents and checks send alerts to workflow 9 | A7, A10 | — |
 | 4 | Approvals | Agent posts an approval request | Message with Approve/Reject buttons → callback → executes or cancels, and logs the decision | A0, A12 | 3 |
-| 5 | Data sync | Daily 03:00 | Pull Google/Meta/TikTok/GA4 metrics → Supabase `daily_metrics` | A10, A16 | 2 |
+| 5 | Data sync | Daily 03:00 | Pull Google/Meta/TikTok/GA4 metrics → Supabase `daily_metrics` → then `POST http://concierge:8090/snapshots` (header `X-Concierge-Secret`) to build the daily client snapshots every agent reads | A10, A16 | 2 |
 | 6 | Offline conversions | CRM stage change (qualified/won) | Send the conversion (with value and click ID) back to Google, Meta and TikTok | A7, A11 | 3 |
 | 7 | Onboarding | Briefing form submitted | Create the client folder/tasks, request accounts access, notify A1 | A1 | 4 |
 | 8 | Portal refresh | After workflow 5 | Refresh the portal views and attach the weekly report data | A10 | 4 |

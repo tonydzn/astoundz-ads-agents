@@ -55,7 +55,7 @@ def _mode(c: Dict) -> str:
 class Concierge:
     def __init__(self, db, llm_generate):
         self.db = db
-        self.generate = llm_generate  # (facts_text, history, instruction) -> Optional[str]
+        self.generate = llm_generate  # (facts_text, history, instruction, task) -> Optional[str]
 
     # ---------------------------------------------------------------- facts
     def facts_for(self, clients: List[Dict]) -> Dict:
@@ -70,9 +70,9 @@ class Concierge:
         return per_client[0] if len(per_client) == 1 else {"clients": per_client}
 
     # ---------------------------------------------------------------- generation with guardrails
-    def _safe_text(self, facts: Dict, history: List[Dict], instruction: str, others: List[str]) -> Dict:
+    def _safe_text(self, facts: Dict, history: List[Dict], instruction: str, others: List[str], task: str = "chat") -> Dict:
         facts_text = core.facts_to_text(facts)
-        draft = self.generate(facts_text, history, instruction)
+        draft = self.generate(facts_text, history, instruction, task)
         if draft is None:
             return {"text": None, "handoff": "assistant could not generate an answer", "problems": ["no model output"]}
         text, handoff = core.split_handoff(draft)
@@ -80,7 +80,7 @@ class Concierge:
         if problems:
             retry_instr = (instruction + "\n\n(Your previous draft broke these rules: " + "; ".join(problems) +
                            ". Rewrite it following every rule, using only numbers from the FACTS.)")
-            draft = self.generate(facts_text, history, retry_instr)
+            draft = self.generate(facts_text, history, retry_instr, "retry")  # stronger model for the rewrite
             if draft is not None:
                 text, handoff2 = core.split_handoff(draft)
                 handoff = handoff or handoff2
@@ -144,11 +144,20 @@ class Concierge:
             self._log_out(primary, primary_contact, reply, "command", None)
             return {"deliver": self._deliver(primary, from_jid, reply)}
 
+        # REPORT on a day the recap already went out: resend the approved recap, no new model call.
+        if cmd == "REPORT" and len(active) == 1 and _mode(primary) == "live" and hasattr(self.db, "todays_report"):
+            tz = primary.get("timezone") or DEFAULT_TZ
+            today = datetime.now(ZoneInfo(tz)).date() if ZoneInfo else date.today()
+            saved = self.db.todays_report(primary["id"], today, tz)
+            if saved:
+                self._log_out(primary, primary_contact, saved, "chat", "reused daily recap")
+                return {"deliver": self._deliver(primary, from_jid, saved), "handoff": None}
+
         facts = self.facts_for(active)
         others = self.db.client_names_except([c["id"] for c in all_clients])
         history = self.db.history([c["id"] for c in contacts if c["client_id"] in active_ids])
         instruction = DAILY_REPORT_INSTRUCTION if cmd == "REPORT" else text
-        result = self._safe_text(facts, history, instruction, others)
+        result = self._safe_text(facts, history, instruction, others, "report" if cmd == "REPORT" else "chat")
 
         if result["text"] is None:
             reply = core.fallback_report(facts) if (cmd == "REPORT" and "clients" not in facts) else core.ERROR_REPLY
@@ -174,7 +183,7 @@ class Concierge:
                 continue
             facts = self.facts_for([client])
             others = self.db.client_names_except([client["id"]])
-            result = self._safe_text(facts, [], DAILY_REPORT_INSTRUCTION, others)
+            result = self._safe_text(facts, [], DAILY_REPORT_INSTRUCTION, others, "report")
             text = result["text"] or core.fallback_report(facts)
             for r in recipients:
                 phone = core.safe_phone(r.get("phone") or "")

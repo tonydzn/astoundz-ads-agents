@@ -39,9 +39,19 @@ Everything is logged in Supabase `concierge_messages` and shown in the client po
      -e ANTHROPIC_API_KEY=... -e SUPABASE_URL=... -e SUPABASE_SERVICE_ROLE_KEY=... \
      -e CONCIERGE_SECRET=... -e ALERTS_WEBHOOK_URL=... -e ALERTS_WEBHOOK_SECRET=... astoundz-concierge
    ```
-   Optional: `CONCIERGE_MODEL` (default `claude-opus-5-5`), `CONCIERGE_EFFORT` (default `medium`).
+   Optional: `CONCIERGE_MODEL` (default `claude-sonnet-5-5`), `CONCIERGE_ESCALATION_MODEL` (default `claude-opus-5-5`, used only
+   to rewrite a draft that failed the guardrails), `CONCIERGE_EFFORT_CHAT` (default `medium`), `CONCIERGE_EFFORT_REPORT` (default `low`).
 4. **n8n:** build workflows 12 and 13 (`n8n/README.md`).
 5. **Rollout per client:** `concierge_mode = 'shadow'` for 2 weeks (drafts go to the account manager on WhatsApp) → review → `'live'`.
+
+## Token use (approved 2026-11-26)
+- Recaps run at low effort and answers at medium on Sonnet; Opus is used only for the guardrail rewrite.
+  Watch the edit rate in shadow mode before going live: if managers edit more than 10% of drafts, set `CONCIERGE_MODEL=claude-opus-5-5`.
+- `REPORT` on a day the recap was already sent resends that recap (no new model call).
+- The fixed system prompt (~1k tokens) is cached (minimum for these models is 512 tokens).
+- Every call logs one JSON line on stderr: `{"event":"llm_usage","task":...,"input_tokens":...,"cache_read_input_tokens":...}`.
+  `docker compose logs concierge | grep llm_usage` gives the real numbers.
+- `POST /snapshots` builds the daily client snapshots (`tools/snapshot.py`); n8n calls it after the 03:00 sync (workflow 5).
 
 ## Client commands
 `REPORT` (yesterday's recap now) · `STOP` (no more daily recaps; questions still answered) · `START` (resume recaps).

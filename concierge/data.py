@@ -97,6 +97,14 @@ class Supabase:
             merged.pop()
         return merged
 
+    def todays_report(self, client_id: str, day: date, tz: str = "America/Chicago") -> Optional[str]:
+        """Text of the daily recap already sent to this client today (live mode), to reuse instead of regenerating."""
+        start, end = local_day_bounds(day, tz)
+        rows = self.select("concierge_messages", {
+            "select": "text", "client_id": f"eq.{client_id}", "direction": "eq.out", "kind": "eq.daily_report",
+            "and": f"(at.gte.{start},at.lt.{end})", "order": "at.desc", "limit": "1"})
+        return rows[0]["text"] if rows else None
+
     def log_message(self, client_id: Optional[str], contact_id: Optional[int], direction: str, text: str,
                     kind: str = "chat", flagged: Optional[str] = None) -> None:
         rows = self._req("POST", "/concierge_messages", {"client_id": client_id, "contact_id": contact_id,

@@ -1,0 +1,20 @@
+# Automatic HTTPS (Let's Encrypt) for each domain. DNS A records must point to this server first.
+{
+	email {$ACME_EMAIL}
+}
+
+{$N8N_DOMAIN} {
+	encode gzip
+	reverse_proxy n8n:5678
+}
+
+{$WA_DOMAIN} {
+	reverse_proxy evolution-api:8080
+}
+
+# Phase 2: uncomment when the portal service exists.
+# {$PORTAL_DOMAIN} {
+# 	encode gzip
+# 	header Strict-Transport-Security "max-age=31536000"
+# 	reverse_proxy portal:3000
+# }

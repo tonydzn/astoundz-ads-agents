@@ -33,3 +33,6 @@ tmp/
 
 # Prospect audits contain account data
 sales/prospects/
+
+# Same-day platform query cache (tools/query_cache.py)
+.cache/

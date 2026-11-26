@@ -13,6 +13,13 @@ Scope: all active clients, or the one named in the arguments: $ARGUMENTS
 4. **Landing pages (A17):** read the running tests; ask A19 for the next variants if needed.
 5. **Experiments and learnings (A16):** update running tests, use `tools/bandit.py` where relevant, and write learning cards for concluded ones.
 6. **Weekly report (A10):** one-page draft per client in `clients/<slug>/reports/YYYY-MM-DD-weekly.md`, **for the manager to review**.
+   **Numbers come from code:** run `python3 tools/snapshot.py period --client <slug> --from <Mon> --to <Sun>` and paste its table
+   as is. Write only the commentary around it (what happened, why, what we did, what's next). Never retype or recompute numbers.
 7. **New business (A18):** update the proposal pipeline status if there are active prospects.
+8. **Client card:** refresh `clients/<slug>/card.md` (goals, limits, what works, what doesn't, open decisions, last 7 days in one line).
+   The daily check reads only the card and the snapshot, so it must be current. Create it from `clients/_template/card.md` if missing.
+
+Data: use `python3 tools/snapshot.py show --client <slug>` for the numbers it covers; query the platforms only for what it
+doesn't (search terms, creatives, ad-level detail), with `tools/query_cache.py` before and after each query.
 
 Output: a summary table per client (spend, results, CPA vs. target, top issue, next action) + approvals needed + report draft links.

@@ -235,6 +235,18 @@ alter table alert_recipients enable row level security;
 alter table alert_events     enable row level security;
 alter table clients        enable row level security;
 alter table portal_users   enable row level security;
+-- Daily client snapshot (tools/snapshot.py): one compact view per client and data day, built after the sync and read
+-- by every agent and routine, so the same numbers are fetched once. Internal: no portal policy.
+create table if not exists client_snapshots (
+  client_id     uuid not null references clients(id) on delete cascade,
+  date          date not null,
+  payload       jsonb not null,
+  signals_count int not null default 0,
+  created_at    timestamptz not null default now(),
+  primary key (client_id, date)
+);
+alter table client_snapshots enable row level security;
+
 alter table daily_metrics  enable row level security;
 alter table forecasts      enable row level security;
 alter table action_log     enable row level security;

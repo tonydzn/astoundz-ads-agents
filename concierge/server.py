@@ -2,6 +2,7 @@
 
 POST /inbound        {"from": "<jid or phone>", "text": "..."}   -> {"deliver": [{"instance","to","text"}], ...}
 POST /daily-reports  {}                                           -> {"deliver": [...]}
+POST /snapshots      {"date": "YYYY-MM-DD"?}                      -> {"built": n, "with_signals": n}  (after the daily sync)
 GET  /health
 
 Every request must carry the header X-Concierge-Secret = $CONCIERGE_SECRET. n8n sends each `deliver` item through
@@ -48,6 +49,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, concierge.handle_inbound(payload["from"], text))
             if self.path == "/daily-reports":
                 return self._send(200, concierge.daily_reports())
+            if self.path == "/snapshots":
+                import snapshot  # tools/snapshot.py (on sys.path via service.py)
+                from datetime import date as _date
+                day = _date.fromisoformat(payload["date"]) if payload.get("date") else snapshot.default_day()
+                snaps = snapshot.build_all(day)
+                return self._send(200, {"built": len(snaps), "with_signals": sum(1 for x in snaps if x["signals"])})
             return self._send(404, {"error": "not found"})
         except Exception as e:  # noqa: BLE001
             print(f"error: {e!r}", file=sys.stderr)
