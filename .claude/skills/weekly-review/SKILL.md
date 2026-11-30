@@ -8,7 +8,7 @@ description: Weekly routine - search term mining, creative fatigue review, lead 
 Scope: all active clients, or the one named in the arguments: $ARGUMENTS
 
 1. **Search terms (A8):** last 7 days. Add negatives (N3) and propose new keywords (N2).
-2. **Creative fatigue (A9, A14):** list fatigued ads → request replacement variants from A4 (TikTok: new hooks every week for active ad groups). For a deeper Meta read (changes, learning, audience overlap, CPA drivers), run `/meta-review <client>`.
+2. **Creative fatigue (A9, A14):** list fatigued ads → request replacement variants from A4 (TikTok: new hooks every week for active ad groups). For a deeper read (delivery, changes, learning, placements, CPA drivers), run `/meta-review`, `/google-review` or `/tiktok-review <client>`.
 3. **Lead quality (A11):** qualified rate and cost per qualified lead by campaign. Flag slow speed-to-lead.
 4. **Landing pages (A17):** read the running tests; ask A19 for the next variants if needed.
 5. **Experiments and learnings (A16):** update running tests (Supabase `experiments`, see below), use `tools/bandit.py` where relevant, and write learning cards for concluded ones.

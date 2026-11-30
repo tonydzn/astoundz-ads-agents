@@ -1,7 +1,7 @@
 # Evidence file (`evidence.json`)
 
 Analyses write their findings here **before** any narrative is written. Reports, approval requests and client summaries
-quote this file; A12 checks it. Used by `/meta-review` (and any review that wants the same discipline).
+quote this file; A12 checks it. Used by `/meta-review`, `/google-review` and `/tiktok-review` (shared rules: `playbooks/account-review.md`).
 
 Path: `clients/<slug>/reviews/YYYY-MM-DD-<platform>-evidence.json`. Aggregates only, never lead PII.
 
@@ -11,7 +11,8 @@ Path: `clients/<slug>/reviews/YYYY-MM-DD-<platform>-evidence.json`. Aggregates o
   "platform": "meta",
   "created": "2026-11-30",
   "window": {"from": "2026-11-16", "to": "2026-11-29", "compare_from": "2026-11-02", "compare_to": "2026-11-15"},
-  "targets": {"primary_kpi": "cpa", "target_cpa_usd": 85, "monthly_cap_usd": 6000, "conversion_lag_days": 3},
+  "currency": "USD",
+  "targets": {"primary_kpi": "cpa", "target_cpa": 85, "monthly_cap": 6000, "conversion_lag_days": 3},
   "changes": [
     {"date": "2026-11-21", "entity": "adset:123", "type": "budget", "old": "5000", "new": "7000", "author": "A9"}
   ],
@@ -43,12 +44,14 @@ Path: `clients/<slug>/reviews/YYYY-MM-DD-<platform>-evidence.json`. Aggregates o
 ```
 
 ## Fields
-- `source`: where the number came from (`snapshot`, `meta:insights`, `meta:activity_log`, `meta:dataset_quality`, `crm`, ...).
+- `platform`: `meta` | `google` | `tiktok`. `currency`: the account currency; all money in the file is in it.
+- `source`: where the number came from (`snapshot`, `meta:insights`, `meta:activity_log`, `google:gaql:<resource>`, `tiktok:<report>`,
+  `export:<file>`, `crm`, ...).
   Numbers are copied from the tool output, never retyped or estimated.
 - `impact` (1–3): 1 = under 5% of monthly spend affected · 2 = 5–20% · 3 = over 20%, or a tracking/policy/cap risk.
 - `confidence` (1–3): 1 = anecdotal / immature data · 2 = consistent over the window · 3 = confirmed by a test or by two independent sources.
 - `priority = impact × confidence` (1–9). Sort findings by it.
-- `owner`: one agent (A2, A4, A7, A9, A11, A16, A17). `autonomy`: N1 / N2 / N3 per `playbooks/governance.md`.
+- `owner`: one agent (A2, A4, A7, A8, A9, A11, A14, A15, A16, A17) or the account manager. `autonomy`: N1 / N2 / N3 per `playbooks/governance.md`.
 - `status`: `proposed` → `approved` / `rejected` → `done` (updated by whoever applies it).
 - `skipped`: anything that could not be checked. Say it; never fill the gap with a guess.
 

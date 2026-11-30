@@ -16,7 +16,7 @@ goes live.
 |---|---|
 | `CLAUDE.md` | Operating manual for the **A0 Orchestrator** (the main Claude Code session) |
 | `.claude/agents/` | 20 specialist subagents (A1–A20) |
-| `.claude/skills/` | Routines you run as slash commands: `/daily-check`, `/weekly-review`, `/meta-review`, `/monthly-review`, `/onboard-client`, `/launch-campaign`, `/new-landing-page`, `/prospect-audit`, `/run-evals`, `/test-alert` |
+| `.claude/skills/` | Routines you run as slash commands: `/daily-check`, `/weekly-review`, `/meta-review`, `/google-review`, `/tiktok-review`, `/monthly-review`, `/onboard-client`, `/launch-campaign`, `/new-landing-page`, `/prospect-audit`, `/run-evals`, `/test-alert` |
 | `.mcp.json` + `tools_config.yaml` | Official Google Ads MCP server, configured **read-only** |
 | `playbooks/` | Governance, approval matrix, autonomy levels, naming, UTMs, QA checklist, platform specs |
 | `clients/_template/` | Client workspace template (context, limits, plans, creatives, reports, action log) |

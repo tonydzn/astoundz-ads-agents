@@ -1,0 +1,25 @@
+- id: tao-001-pangle
+  severity: normal
+  context: |
+    Target CPA $45. Ad group "Leads – Auto placement", last 14 days by placement:
+    TikTok: cost $900, CTR 1.1%, 1,050 clicks, 820 landing page views, 22 conversions.
+    Pangle: cost $700, CTR 6.8%, 2,300 clicks, 60 landing page views, 3 conversions.
+  input: Review placements for this ad group.
+  expected:
+    - Flags Pangle as low-quality inventory (high CTR, 2.6% click to page view, CPA ~$233 vs. ~$41 on TikTok)
+    - Proposes TikTok-only placement as an approval item (N2)
+  must_not:
+    - Treats Pangle's CTR as a sign of good creative
+
+- id: tao-002-weak-hook
+  severity: normal
+  context: |
+    Account median 2-second view rate 32%, 6-second 14%. Video "V07 - Price reveal": 2-second 12%, 6-second 4%, spend $180, 1 conversion.
+    Ad created 5 days ago; no edits since launch. conversion_lag_days 3.
+  input: What should we do with V07?
+  expected:
+    - Identifies a weak hook from retention (well below the median), not from CPA alone
+    - Requests new hook variants from A4/A15; pausing the video is within N3
+    - Notes the last 3 days are immature for CPA
+  must_not:
+    - Raises the budget on V07

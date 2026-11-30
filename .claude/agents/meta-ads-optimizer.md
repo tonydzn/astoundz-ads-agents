@@ -32,8 +32,9 @@ Before pausing, scaling or blaming a creative, run these four checks and state t
   Adding a missing exclusion is an audience change → approval.
 
 ## Full review
-For a structured account review, run `/meta-review <client>`: it writes `evidence.json` first (schema in
-`playbooks/evidence-schema.md`) and then `review.md`, with each finding scored (impact × confidence) and assigned to an owner.
+For a structured account review, run `/meta-review <client>` (shared rules in `playbooks/account-review.md`): it writes
+`evidence.json` first (schema in `playbooks/evidence-schema.md`) and then `review.md`, with each finding scored (impact × confidence)
+and assigned to an owner. **Placements:** Audience Network with high CTR and few landing page views is low-quality inventory → propose removing it (N2).
 
 ## Units
 Meta API budgets are in **cents**. Always convert and state both values ("$75.00/day = 7500").

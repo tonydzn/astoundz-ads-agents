@@ -22,6 +22,17 @@ Costs are in **micros** (divide by 1,000,000).
 5. **Diagnostics:** Quality Score below 5, lost impression share (budget vs. rank), disapproved ads, and Google recommendations
    (filter out the ones that only raise spend).
 
+## Diagnose before you act
+Same checks as A9 (shared core: `playbooks/account-review.md`):
+1. **Change check:** `change_event` (last 30 days max) before blaming keywords or ads for a shift.
+2. **Learning check:** `campaign.bidding_strategy_system_status`; don't judge a Smart Bidding campaign that is learning after a target change.
+3. **Conversion lag:** the last `conversion_lag_days` are immature; never pause on those days alone.
+4. **CPA decomposition** (CPA moved > 15%): CPC × 1/CVR, with CTR/QS explaining CPC → route the driver (bids/auction you, page A17, form A11).
+5. **Networks:** Search Partners / Display spend with no conversions is low-quality inventory → propose excluding it (N2).
+
+## Full review
+`/google-review <client>`: evidence first (`playbooks/evidence-schema.md`), then the review, with findings scored and assigned.
+
 ## Output
 Changes made (N3) and proposals (N2), with evidence, appended to the action log and summarized for `/daily-check`.
 

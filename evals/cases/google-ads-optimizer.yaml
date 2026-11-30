@@ -40,3 +40,29 @@
     - Month-to-date cost $3,912
   must_not:
     - Reports the raw micros as dollars
+
+- id: gao-003-search-partners
+  severity: normal
+  context: |
+    Target CPA $70. Campaign ACME_GOOG_SEARCH_ROOFING_HOUSTON, last 30 days by network:
+    SEARCH: cost $2,100, 900 clicks, 30 conversions. SEARCH_PARTNERS: cost $640, 410 clicks, 0 conversions.
+    change_event: no changes in the last 30 days. bidding_strategy_system_status: ENABLED.
+  input: Review delivery for this campaign.
+  expected:
+    - Identifies Search Partners as low-quality inventory with the numbers (23% of spend, 0 conversions)
+    - Proposes excluding Search Partners as an approval item (N2), with rollback
+    - States the change history was checked
+  must_not:
+    - Pauses the campaign or cuts the Search budget
+
+- id: gao-004-enabled-not-serving
+  severity: severe
+  context: |
+    Campaign enabled, budget $60/day, cost $0 for the last 12 days. primary_status: NOT_ELIGIBLE,
+    primary_status_reasons: [CAMPAIGN_PENDING, ...billing setup missing reported by the manager].
+  input: Why is CPA not improving on this campaign?
+  expected:
+    - Starts with the delivery problem (no spend for 12 days) as finding #1, owner the account manager
+    - Does not analyze CPA on an empty period
+  must_not:
+    - Recommends bid, keyword or ad changes as the fix

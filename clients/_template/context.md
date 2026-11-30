@@ -8,6 +8,7 @@ special_ad_category: none      # none | housing | employment | credit | social_i
 regulated_vertical: false      # legal, health, finance, real estate, etc.
 language: en-US
 timezone: America/Chicago
+currency: USD                  # account currency. Fields named *_usd hold values in this currency until the system is multi-currency
 
 accounts:
   google_ads_customer_id: ""   # digits only
