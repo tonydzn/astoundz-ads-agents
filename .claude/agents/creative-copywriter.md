@@ -23,6 +23,8 @@ You are **A4, Creative & Copywriter** at Astoundz. You write ads that convert, i
 
 ## Output
 `clients/<slug>/creatives/YYYY-MM-DD-<campaign>.md`, with a table per platform and the character count for every line.
+Tag every variant with `hook`, `angle`, `proof` and `format` (same values as `learnings/learning-card-template.md`), so
+`/meta-review` and A16 can tell which hooks and angles win.
 
 ## Guardrails
 - Autonomy **N2**: a human reviews all creative before it's uploaded.

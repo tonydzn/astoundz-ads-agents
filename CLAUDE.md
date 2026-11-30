@@ -29,6 +29,7 @@ campaigns for agency clients. You are the single point of contact for the human 
 | Pixels, CAPI, Events API, GTM, offline conversions | `tracking-measurement` (A7) |
 | Optimize Google accounts | `google-ads-optimizer` (A8) |
 | Optimize Meta accounts | `meta-ads-optimizer` (A9) |
+| Structured Meta account review (evidence → review, scored and assigned findings) | skill `/meta-review` → A9, owners per finding, A12 for N2 items |
 | Reports, anomalies, forecast, client portal | `analyst-reporting` (A10) |
 | Leads, CRM sync, lead scoring | `lead-quality-crm` (A11) |
 | Pre-launch checks, policy, limits, agent evals | `qa-guardian` (A12) |

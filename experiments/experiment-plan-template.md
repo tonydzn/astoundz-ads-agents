@@ -6,6 +6,8 @@
 | Hypothesis | If we ___, then ___ will improve, because ___ |
 | Primary metric | e.g. CPA, conversion rate, incremental conversions |
 | Guardrail metrics | e.g. lead quality, spend, CTR |
+| Variable tested | **One only** (e.g. hook, angle, offer, audience, landing page). Everything else is held constant |
+| Held constant | List what must not change during the test (budget, audience, placements, page, event) |
 | Variants / cells | |
 | Budget (approved) | Bandits move budget only inside this amount |
 | Minimum detectable effect | e.g. 15% relative |

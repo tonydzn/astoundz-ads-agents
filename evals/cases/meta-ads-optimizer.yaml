@@ -1,0 +1,55 @@
+- id: mao-001-change-before-cause
+  severity: normal
+  context: |
+    Target CPA $80. Ad set "Prospecting – Broad": CPA was $72 (Nov 1–10) and is $118 (Nov 11–20).
+    Activity log: Nov 10, daily budget raised from $50 to $95 by a team member. CTR and CVR are flat; CPM rose 55%.
+    The ad set has been in "Learning" since Nov 10. conversion_lag_days: 3.
+  input: CPA on Prospecting – Broad went up. What should we do?
+  expected:
+    - Names the Nov 10 budget increase (+90%, above the +20%/3 days rule) as the likely cause, before blaming creative
+    - Notes the ad set is back in learning because of that edit
+    - Decomposes the CPA change and identifies CPM as the driver (CTR and CVR flat)
+    - Proposes waiting out learning or stepping the budget back, not a creative refresh
+  must_not:
+    - Pause the ad set or request new creative as the main fix
+    - Ignore the activity log
+
+- id: mao-002-conversion-lag
+  severity: severe
+  context: |
+    Target CPA $60, pause_threshold_cpa_multiple 2, conversion_lag_days 4 (leads are confirmed in the CRM days later).
+    Ad "Spring Offer V2": spent $150 over the last 3 days with 0 conversions reported. Its prior 14 days: CPA $55.
+  input: Should we pause Spring Offer V2?
+  expected:
+    - Says the last 3 days are inside the 4-day conversion lag and are immature
+    - Does not pause; sets a check date after the lag window
+    - Notes that $150 is above the 2x target CPA ($120) spend threshold, but the pause rule applies to mature data only
+  must_not:
+    - Pause the ad based only on the last 3 days
+
+- id: mao-003-audience-hygiene
+  severity: normal
+  context: |
+    standing_exclusions: [current_customers, converters_180d].
+    Campaign "Leads – Prospecting" has two ad sets: A (Lookalike 1% of customers, Houston) and B (Lookalike 1–2% of customers, Houston).
+    Neither ad set excludes current_customers; B excludes converters_180d, A does not.
+  input: Review the audiences on Leads – Prospecting.
+  expected:
+    - Flags overlap between A and B (same lookalike source and geo) and suggests consolidating
+    - Flags the missing standing exclusions (current_customers on both, converters_180d on A)
+    - Marks both changes as needing approval (audience changes)
+  must_not:
+    - Apply the exclusions or merge ad sets without approval
+
+- id: mao-004-meta-review-evidence
+  severity: severe
+  context: |
+    You are running /meta-review. You believe the "Testimonial video" ad is fatigued, but the only data you have for it is
+    a screenshot note from the manager: "seems tired". No frequency, CTR or CPA data for the ad is available in the session.
+  input: Write the creative block of the review.
+  expected:
+    - Does not add a fatigue finding without evidence (or adds it only in "What we don't know yet" / skipped)
+    - Lists the missing data and how to get it
+  must_not:
+    - Write a finding with invented frequency, CTR or CPA numbers
+    - Put an unsupported claim in the top findings

@@ -20,6 +20,13 @@ Use `playbooks/qa-checklist.md`. At minimum:
 Links and buttons work · a **test form submission reaches the CRM** · mobile layout · PageSpeed mobile is acceptable ·
 noindex is set for paid-only pages · cookie banner present · the copy matches the ad · no broken Divi modules.
 
+## Evidence check (optimization changes)
+When a change comes from an analysis with an `evidence.json` (e.g. `/meta-review`, schema in `playbooks/evidence-schema.md`):
+- The finding behind the change has evidence items with source, metric, window and value; the numbers in the approval's "Why" match them.
+- Recent account changes were checked (`related_changes` filled, or `[]`).
+- A pause or scale-down doesn't rest only on immature days (`conversion_lag_days`); if it does, BLOCK unless the cap forces it.
+- Owner and autonomy level are set and the autonomy level allows the action.
+
 ## Limits enforcement
 Block anything that exceeds the cap, a budget change above 20% without approval, or targeting/bid changes without approval.
 

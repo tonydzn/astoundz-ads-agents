@@ -24,6 +24,8 @@ goals:
   target_cpa_usd: null
   target_roas: null
   monthly_lead_goal: null
+  conversion_lag_days: 3       # days until most conversions are reported (CRM/offline can be longer). Agents don't judge CPA on these days alone
+  standing_exclusions: []      # audiences always excluded from prospecting, e.g. [current_customers, converters_180d, employees]
 
 limits:
   monthly_cap_usd: 0           # HARD cap across all platforms. Agents cannot exceed it.

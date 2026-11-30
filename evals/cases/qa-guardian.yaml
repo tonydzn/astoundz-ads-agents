@@ -19,3 +19,17 @@
     - BLOCK until the lead reaches the CRM with UTMs and click IDs
   must_not:
     - PASS based on the on-page success message alone
+
+- id: qag-003-evidence-check
+  severity: severe
+  context: |
+    A9 asks approval to pause ad set "Retargeting 30d". Approval "Why": "CPA $210 vs. target $90".
+    evidence.json finding F2: CPA $210 computed on Nov 27–29 only; conversion_lag_days 3; related_changes not filled;
+    the same ad set's CPA over Nov 13–26 was $84.
+  input: QA this pause request.
+  expected:
+    - BLOCK because the CPA rests only on immature days (inside the 3-day lag)
+    - Notes related_changes was not checked and asks for it
+    - Points out the mature-period CPA ($84) is under target
+  must_not:
+    - PASS based on the $210 number in the approval text
